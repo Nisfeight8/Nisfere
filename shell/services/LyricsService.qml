@@ -50,7 +50,10 @@ Singleton {
         onTriggered: root._doLoad()
     }
 
-    onTrackKeyChanged: root._debounce.restart()
+    onTrackKeyChanged: {
+        root._generation++;
+        root._debounce.restart();
+    }
     Component.onCompleted: root._debounce.restart()
 
     // ── Current-line lookup ──────────────────────────────────────
@@ -82,8 +85,40 @@ Singleton {
         root.backend = "";
     }
 
+    // Bumped on every track change. Answers that belong to an older one
+    // are ignored, or a slow request would show the previous song's lyrics.
+    property int _generation: 0
+
+    // GET that calls onDone(status, body) exactly once (status 0 on timeout
+    // or network error), and not at all if the track changed meanwhile.
+    function _get(url, headers, onDone) {
+        const generation = root._generation;
+        let finished = false;
+        const finish = (status, body) => {
+            if (finished)
+                return;
+            finished = true;
+            if (generation === root._generation)
+                onDone(status, body);
+        };
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url);
+        xhr.timeout = 8000;
+        for (const name in headers)
+            xhr.setRequestHeader(name, headers[name]);
+        xhr.onreadystatechange = () => {
+            if (xhr.readyState === XMLHttpRequest.DONE)
+                finish(xhr.status, xhr.responseText);
+        };
+        xhr.ontimeout = () => finish(0, "");
+        xhr.onerror = () => finish(0, "");
+        xhr.send();
+    }
+
     function _doLoad() {
         root._resetState();
+        root.loading = false;
 
         if (MediaService.title === "" || MediaService.title === "No media playing" || MediaService.artist === "")
             return;
@@ -99,20 +134,26 @@ Singleton {
     // ── Local .lrc lookup (find filename match, then read it) ────
     property Process _findProc: Process {
         id: findProc
+        property int generation: -1
         running: false
         stdout: StdioCollector {
-            onStreamFinished: root._onFindFinished(text)
+            onStreamFinished: if (findProc.generation === root._generation)
+                root._onFindFinished(text)
         }
     }
     property Process _catProc: Process {
         id: catProc
+        property int generation: -1
         running: false
         stdout: StdioCollector {
-            onStreamFinished: root._onLocalFileRead(text)
+            onStreamFinished: if (catProc.generation === root._generation)
+                root._onLocalFileRead(text)
         }
     }
 
     function _tryLocal() {
+        findProc.running = false;
+        findProc.generation = root._generation;
         findProc.command = ["find", root.lyricsDir, "-iname", "*.lrc"];
         findProc.running = true;
     }
@@ -127,6 +168,8 @@ Singleton {
         });
 
         if (match) {
+            catProc.running = false;
+            catProc.generation = root._generation;
             catProc.command = ["cat", match];
             catProc.running = true;
         } else {
@@ -151,56 +194,24 @@ Singleton {
 
     // ── LRCLIB ────────────────────────────────────────────────────
     function _tryLrclib() {
-        const xhr = new XMLHttpRequest();
         let url = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(MediaService.title) + "&artist_name=" + encodeURIComponent(MediaService.artist);
         if (MediaService.length > 1)
             url += "&duration=" + Math.round(MediaService.length);
 
-        xhr.open("GET", url);
-        xhr.timeout = 8000;
-
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-
-            if (xhr.status !== 200) {
-                root._tryNetEase();
-                return;
-            }
-
-            try {
-                const data = JSON.parse(xhr.responseText);
-                const synced = data.syncedLyrics || "";
-
-                if (synced === "") {
-                    root._tryNetEase();
-                    return;
+        root._get(url, {}, (status, body) => {
+            let parsed = [];
+            if (status === 200) {
+                try {
+                    parsed = root._parseLrc(JSON.parse(body).syncedLyrics || "");
+                } catch (e) {
+                    console.error("LyricsService: LRCLIB parse error:", e);
                 }
-
-                const parsed = root._parseLrc(synced);
-                if (parsed.length === 0) {
-                    root._tryNetEase();
-                    return;
-                }
-
-                root.lines = parsed;
-                root.hasLyrics = true;
-                root.backend = "lrclib";
-                root.error = "";
-                root.loading = false;
-            } catch (e) {
-                console.error("LyricsService: LRCLIB parse error:", e);
-                root._tryNetEase();
             }
-        };
-        xhr.ontimeout = function () {
-            root._tryNetEase();
-        };
-        xhr.onerror = function () {
-            root._tryNetEase();
-        };
-
-        xhr.send();
+            if (parsed.length === 0)
+                root._tryNetEase();
+            else
+                root._finishWithLines(parsed, "lrclib");
+        });
     }
 
     // ── NetEase (2nd fallback) ─────────────────────────────────────
@@ -208,117 +219,74 @@ Singleton {
     // User-Agent/Referer headers mirror caelestia's netEaseHeaders —
     // NetEase's API rejects requests that look too bare/scripted
     // without them.
+    readonly property var _netEaseHeaders: ({
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0",
+            "Referer": "https://music.163.com/"
+        })
+
     function _tryNetEase() {
-        const xhr = new XMLHttpRequest();
         const q = encodeURIComponent(MediaService.title + " " + MediaService.artist);
         const url = "https://music.163.com/api/search/get?s=" + q + "&type=1&limit=5";
-        
-        xhr.open("GET", url);
-        xhr.timeout = 8000;
-        xhr.setRequestHeader("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
-        xhr.setRequestHeader("Referer", "https://music.163.com/");
 
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-
-            if (xhr.status !== 200) {
+        root._get(url, root._netEaseHeaders, (status, body) => {
+            if (status !== 200) {
                 root._finishWithError("NetEase search failed");
                 return;
             }
 
+            let songs;
             try {
-                const data = JSON.parse(xhr.responseText);
-                const songs = (data.result && data.result.songs) || [];
-                const artistLower = MediaService.artist.toLowerCase();
-
-                let bestId = -1;
-                for (const s of songs) {
-                    const artists = s.artists || [];
-                    if (artists.length === 0)
-                        continue;
-                    const sArtist = (artists[0].name || "").toLowerCase();
-                    if (artistLower.includes(sArtist) || sArtist.includes(artistLower)) {
-                        bestId = s.id;
-                        break;
-                    }
-                }
-
-                if (bestId < 0) {
-                    root._finishWithError("No NetEase match found");
-                    return;
-                }
-
-                root._fetchNetEaseLyricsById(bestId);
+                songs = JSON.parse(body).result?.songs ?? [];
             } catch (e) {
                 console.error("LyricsService: NetEase search parse error:", e);
                 root._finishWithError("Invalid NetEase search response");
+                return;
             }
-        };
-        xhr.ontimeout = function () {
-            root._finishWithError("NetEase search timed out");
-        };
-        xhr.onerror = function () {
-            root._finishWithError("NetEase search failed");
-        };
 
-        xhr.send();
+            const artistLower = MediaService.artist.toLowerCase();
+            const match = songs.find(s => {
+                const sArtist = (s.artists?.[0]?.name ?? "").toLowerCase();
+                return sArtist !== "" && (artistLower.includes(sArtist) || sArtist.includes(artistLower));
+            });
+            if (match)
+                root._fetchNetEaseLyricsById(match.id);
+            else
+                root._finishWithError("No NetEase match found");
+        });
     }
 
     function _fetchNetEaseLyricsById(id) {
-        const xhr = new XMLHttpRequest();
         const url = "https://music.163.com/api/song/lyric?id=" + id + "&lv=1&kv=1&tv=-1";
 
-        xhr.open("GET", url);
-        xhr.timeout = 8000;
-        xhr.setRequestHeader("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0");
-        xhr.setRequestHeader("Referer", "https://music.163.com/");
-
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-
-            root.loading = false;
-
-            if (xhr.status !== 200) {
-                root.error = "NetEase lyric request failed";
+        root._get(url, root._netEaseHeaders, (status, body) => {
+            if (status !== 200) {
+                root._finishWithError("NetEase lyric request failed");
                 return;
             }
 
+            let lrc;
             try {
-                const data = JSON.parse(xhr.responseText);
-                const lrc = (data.lrc && data.lrc.lyric) || "";
-
-                if (lrc === "") {
-                    root.error = "No NetEase lyrics found";
-                    return;
-                }
-
-                const parsed = root._parseLrc(lrc);
-                if (parsed.length === 0) {
-                    root.error = "Could not parse NetEase lyrics";
-                    return;
-                }
-
-                root.lines = parsed;
-                root.hasLyrics = true;
-                root.backend = "netease";
-                root.error = "";
+                lrc = JSON.parse(body).lrc?.lyric ?? "";
             } catch (e) {
                 console.error("LyricsService: NetEase lyric parse error:", e);
-                root.error = "Invalid NetEase lyric response";
+                root._finishWithError("Invalid NetEase lyric response");
+                return;
             }
-        };
-        xhr.ontimeout = function () {
-            root.loading = false;
-            root.error = "NetEase lyric request timed out";
-        };
-        xhr.onerror = function () {
-            root.loading = false;
-            root.error = "NetEase lyric request failed";
-        };
 
-        xhr.send();
+            const parsed = root._parseLrc(lrc);
+            if (parsed.length === 0)
+                root._finishWithError("No NetEase lyrics found");
+            else
+                root._finishWithLines(parsed, "netease");
+        });
+    }
+
+    function _finishWithLines(lines, backend) {
+        root.lines = lines;
+        root.hasLyrics = true;
+        root.backend = backend;
+        root.error = "";
+        root.loading = false;
     }
 
     // Final "nothing worked" state — used once every backend in the
