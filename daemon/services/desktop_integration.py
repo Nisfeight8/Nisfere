@@ -14,6 +14,9 @@ from .color_utils import hue_to_papirus_color
 
 logger = logging.getLogger(__name__)
 
+# Same UI font as qtengine's config.json, so GTK and Qt apps match.
+GTK_FONT = "Noto Sans 11"
+
 
 class DesktopIntegration:
     def apply_wallpaper(self, path: str) -> None:
@@ -194,6 +197,21 @@ class DesktopIntegration:
         except Exception as e:
             logger.warning("gsettings color-scheme set failed (non-fatal): %s", e)
 
+        try:
+            # On Wayland this overrides gtk-font-name from settings.ini.
+            subprocess.run(
+                [
+                    "gsettings",
+                    "set",
+                    "org.gnome.desktop.interface",
+                    "font-name",
+                    GTK_FONT,
+                ],
+                check=False,
+            )
+        except Exception as e:
+            logger.warning("gsettings font-name set failed (non-fatal): %s", e)
+
         if cursor_theme:
             try:
                 subprocess.run(
@@ -215,6 +233,7 @@ class DesktopIntegration:
             "gtk-icon-theme-name=Papirus\n"
             f"gtk-cursor-theme-name={cursor_theme}\n"
             f"gtk-cursor-theme-size={cursor_size}\n"
+            f"gtk-font-name={GTK_FONT}\n"
             f"gtk-application-prefer-dark-theme={'1' if mode == 'dark' else '0'}\n"
             "gtk-button-images=1\n"
             "gtk-menu-images=1\n"
