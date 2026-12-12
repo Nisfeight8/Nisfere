@@ -131,6 +131,15 @@ Singleton {
     property string liveRam: "0B"
     property string liveLogs: ""
 
+    // Keeps only the newest part of a followed log, cut at a line start.
+    readonly property int _maxLogChars: 100000
+    function _trimLogs(text) {
+        if (text.length <= _maxLogChars)
+            return text;
+        const tail = text.slice(-_maxLogChars);
+        return tail.slice(tail.indexOf("\n") + 1);
+    }
+
     // ==========================================
     // SOCKET MESSAGE ROUTER
     // ==========================================
@@ -173,7 +182,7 @@ Singleton {
                 root.activeContainerDetails = payload;
                 root.dataRefreshed();
             } else if (type === "stream_log") {
-                root.liveLogs += payload;
+                root.liveLogs = root._trimLogs(root.liveLogs + payload);
             } else if (type === "stream_stat") {
                 root.liveCpu = payload.CPUPerc;
                 root.liveRam = payload.MemUsage;

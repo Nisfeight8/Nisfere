@@ -34,5 +34,8 @@ hl.on("hyprland.start", function()
 
     -- ── Daemon + shell ──────────────────────────────────────────
     hl.exec_cmd("systemctl --user start nisfere-daemon")
-    hl.exec_cmd("quickshell > ~/.cache/nisfere/quickshell.log 2>&1")
+    -- MALLOC_CONF: quickshell uses jemalloc, whose defaults keep a lot of
+    -- freed memory around (one set of arenas per CPU core). Fewer arenas
+    -- and a faster purge return it to the system.
+    hl.exec_cmd("MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true quickshell > ~/.cache/nisfere/quickshell.log 2>&1")
 end)
