@@ -43,6 +43,7 @@ Item {
             }
 
             NavTile {
+                visible: BluetoothService.isEnabled
                 Layout.preferredWidth: 90 * root.uiScale
                 Layout.preferredHeight: 28 * root.uiScale
                 // loading gives the spin visual back — but
