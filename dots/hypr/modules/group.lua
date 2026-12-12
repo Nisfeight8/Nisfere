@@ -3,7 +3,7 @@ local vars = require("modules.variables")
 
 hl.config({
     group = {
-        auto_group = true,                  -- Automatically group new windows into the focused unlocked group
+        auto_group = false,                 -- New windows never join the focused group on their own
         insert_after_current = true,        -- New windows spawn after the current one
         focus_removed_window = true,
         drag_into_group = 1,                -- Allow dragging windows to merge them
