@@ -9,5 +9,5 @@ SliderRow {
     visible: BrightnessService.isAvailable
     isMuteable: false
 
-    onFinalValueChanged: newValue => BrightnessService.setPercentage(newValue)
+    onLiveValueMoved: newValue => BrightnessService.setPercentage(newValue)
 }

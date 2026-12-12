@@ -16,7 +16,6 @@ RowLayout {
 
     signal toggleMuteClicked
     signal liveValueMoved(real newValue)
-    signal finalValueChanged(real newValue)
 
     Layout.fillWidth: true
     spacing: 12 * root.uiScale
@@ -83,8 +82,6 @@ RowLayout {
         }
 
         onMoved: root.liveValueMoved(internalSlider.value)
-        onPressedChanged: if (!pressed)
-            root.finalValueChanged(internalSlider.value)
     }
 
     Text {
