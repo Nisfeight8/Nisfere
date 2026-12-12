@@ -441,7 +441,7 @@ Singleton {
     property int workspacesPerMonitor: ThemeState.shared.workspacesPerMonitor || 10
     property bool overviewOpen: false
     property int overviewRows: 2
-    property int overviewColumns: workspacesPerMonitor / overviewRows
+    property int overviewColumns: Math.ceil(workspacesPerMonitor / overviewRows)
     property bool overviewPreviewsEnabled: true
     property bool overviewLivePreviews: false
 

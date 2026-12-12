@@ -91,11 +91,12 @@ Item {
 
         let row = Math.floor(idxInGroup / root.columns);
         let col = idxInGroup % root.columns;
+        const rowLength = Math.min(root.columns, root.workspacesShown - row * root.columns);
 
         if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
-            col = (col - 1 + root.columns) % root.columns;
+            col = (col - 1 + rowLength) % rowLength;
         } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-            col = (col + 1) % root.columns;
+            col = (col + 1) % rowLength;
         } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
             row = (row - 1 + root.rows) % root.rows;
         } else if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
@@ -104,9 +105,12 @@ Item {
             return;
         }
 
-        const targetId = root.baseWorkspaceId + (row * root.columns) + col;
-        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${targetId}" })`);
         event.accepted = true;
+        const targetIndex = row * root.columns + col;
+        if (targetIndex >= root.workspacesShown)
+            return;
+        const targetId = root.baseWorkspaceId + targetIndex;
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${targetId}" })`);
     }
 
     // ── Layer for Drag & Drop ─────────────────────────────────────────────
@@ -162,7 +166,8 @@ Item {
             columnSpacing: root.tileGap
 
             Repeater {
-                model: root.rows * root.columns
+                // Not rows * columns: the last row can be shorter.
+                model: root.workspacesShown
 
                 Rectangle {
                     id: wsTile
@@ -270,7 +275,7 @@ Item {
                                 const col = Math.floor(pt.x / cellW);
                                 const row = Math.floor(pt.y / cellH);
 
-                                if (row < 0 || row >= root.rows || col < 0 || col >= root.columns) {
+                                if (row < 0 || row >= root.rows || col < 0 || col >= root.columns || row * root.columns + col >= root.workspacesShown) {
                                     root.draggingTargetWorkspace = -1;
                                     return;
                                 }
