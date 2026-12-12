@@ -1,5 +1,3 @@
-// @pragma UseQApplication
-
 import QtQuick
 import Quickshell
 import qs.modules.ScreenBorder
@@ -44,4 +42,6 @@ ShellRoot {
     }
 
     property var _desktopEntryWarmup: DesktopEntryService
+    // Loaded at startup to restore the saved night light state.
+    property var _nightLight: NightLightService
 }
