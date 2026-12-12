@@ -1,8 +1,8 @@
 {
   "theme": {
-    "colorScheme": "/home/nisfeight/.config/qtengine/nisfere.colors",
+    "colorScheme": "~/.config/qtengine/nisfere.colors",
     "iconTheme": "Papirus",
-    "style": "Darkly",
+    "style": "Breeze",
     "font": {
       "family": "Noto Sans",
       "size": 11,
