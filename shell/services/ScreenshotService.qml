@@ -119,7 +119,13 @@ Singleton {
             break;
         case "window":
             root.lastCapture = root._outputPath();
-            root._scheduleCapture(`grim -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" '${root.lastCapture}'`);
+            // Falls back to the whole monitor when no window is focused.
+            root._scheduleCapture(`geom=$(hyprctl activewindow -j | jq -r 'select(.size) | "\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])"')
+if [ -n "$geom" ]; then
+    grim -g "$geom" '${root.lastCapture}'
+else
+    grim -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" '${root.lastCapture}'
+fi`);
             break;
         case "delay2":
             root.isCapturing = true;
