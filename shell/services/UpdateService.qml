@@ -12,7 +12,16 @@ Singleton {
     property bool loading: false
     property bool updateRunning: false
     property var updateLog: []
+    // Time of the last successful check, empty if there hasn't been one.
     property string lastCheck: ""
+    // Why the last check failed, empty if it didn't.
+    property string checkError: ""
+
+    // pacman prints a lot of progress lines, keep only the newest ones.
+    readonly property int _maxLogLines: 500
+    function _appendLog(line) {
+        root.updateLog = [...root.updateLog, line].slice(-root._maxLogLines);
+    }
 
     signal updatesLoaded(int count)
     signal updateLogLine(string line, string status)
@@ -25,8 +34,13 @@ Singleton {
             case "arch_updates":
                 root.updates = payload.updates ?? [];
                 root.count = payload.count ?? 0;
-                root.loading = false;
-                root.lastCheck = Qt.formatTime(new Date(), "HH:mm");
+                root.updateRunning = payload.updateRunning ?? false;
+                root.lastCheck = payload.checkedAt ? Qt.formatTime(new Date(payload.checkedAt * 1000), "HH:mm") : "";
+                // A cached answer is not the result of a check.
+                if (!payload.cached) {
+                    root.loading = false;
+                    root.checkError = payload.error ?? "";
+                }
                 root.updatesLoaded(root.count);
                 break;
             case "update_stream":
@@ -37,14 +51,21 @@ Singleton {
                     root.updateLog = [line];
                     root.updateRunning = true;
                 } else if (status === "done" || status === "error") {
-                    root.updateLog = [...root.updateLog, line];
+                    root._appendLog(line);
                     root.updateRunning = false;
                 } else {
-                    root.updateLog = [...root.updateLog, line];
+                    root._appendLog(line);
                 }
                 root.updateLogLine(line, status);
                 break;
             }
+        }
+
+        // The answer to a check or the end of an update is lost if the
+        // daemon restarts meanwhile, so ask again what is really going on.
+        function onConnected() {
+            root.loading = false;
+            root.loadCached();
         }
     }
 

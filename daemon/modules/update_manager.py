@@ -1,33 +1,115 @@
 import asyncio
 import logging
+import os
+import signal
+import subprocess
+import time
+
+from services.config import NisfereConfig
 
 logger = logging.getLogger(__name__)
 
+# A dead network can make checkupdates wait for a very long time.
+_CHECK_TIMEOUT_SECONDS = 120.0
+
+# pacman runs in this systemd scope instead of the daemon's own service, so
+# that restarting the daemon can't kill it in the middle of an update.
+_SCOPE = "nisfere-update.scope"
+_LOG_PATH = NisfereConfig().cache_dir / "update.log"
+
 _cached_updates: list[dict] = []
+_last_check: float | None = None  # time.time() of the last successful check
+
+_check_task: asyncio.Task | None = None
+_update_task: asyncio.Task | None = None
+
+
+class CheckError(Exception):
+    """The check itself failed, so the number of updates is unknown."""
+
+
+# ── Checking ─────────────────────────────────────────────────────────────────
 
 
 async def _run_checkupdates() -> list[dict]:
     try:
         proc = await asyncio.create_subprocess_exec(
             "checkupdates",
+            "--nocolor",
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.PIPE,
+            start_new_session=True,
         )
-        stdout, _ = await proc.communicate()
-        if proc.returncode not in (0, 2):
-            return []
-        updates = []
-        for line in stdout.decode().strip().splitlines():
-            parts = line.split()
-            if len(parts) >= 4:
-                updates.append({"name": parts[0], "current": parts[1], "new": parts[3]})
-        return updates
     except FileNotFoundError:
-        logger.warning("checkupdates not found — install pacman-contrib")
-        return []
+        raise CheckError("checkupdates not found, install pacman-contrib") from None
+
+    try:
+        stdout, stderr = await asyncio.wait_for(
+            proc.communicate(), timeout=_CHECK_TIMEOUT_SECONDS
+        )
+    except asyncio.TimeoutError:
+        try:
+            # The whole group, it runs pacman through fakeroot.
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        await proc.wait()
+        raise CheckError("Timed out, check your connection") from None
+
+    # 2 means there are no updates.
+    if proc.returncode not in (0, 2):
+        message = stderr.decode(errors="replace").strip().removeprefix("==> ERROR: ")
+        raise CheckError(message or f"checkupdates failed (exit {proc.returncode})")
+
+    updates = []
+    for line in stdout.decode(errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) >= 4:
+            updates.append({"name": parts[0], "current": parts[1], "new": parts[3]})
+    return updates
+
+
+async def _send_updates(sock, error: str = "", cached: bool = False) -> None:
+    await sock.send(
+        {
+            "type": "arch_updates",
+            "payload": {
+                "updates": _cached_updates,
+                "count": len(_cached_updates),
+                "checkedAt": _last_check,
+                "updateRunning": await _is_update_running(sock),
+                "error": error,
+                "cached": cached,
+            },
+        }
+    )
+
+
+async def _check(sock) -> None:
+    global _cached_updates, _last_check
+
+    error = ""
+    try:
+        _cached_updates = await _run_checkupdates()
+        _last_check = time.time()
+        logger.info("Arch updates: %d available", len(_cached_updates))
     except Exception as e:
-        logger.error("check_updates failed: %s", e)
-        return []
+        # Keeps the previous list: "unknown" must not look like "no updates".
+        logger.warning("Update check failed: %s", e)
+        error = str(e)
+    await _send_updates(sock, error)
+
+
+def _start_check(sock) -> asyncio.Task:
+    # Two checks at once would fight over the same temporary database.
+    global _check_task
+    if _check_task is None or _check_task.done():
+        _check_task = asyncio.create_task(_check(sock))
+    return _check_task
+
+
+# ── Updating ─────────────────────────────────────────────────────────────────
 
 
 async def _stream_line(sock, line: str, status: str = "running") -> None:
@@ -36,163 +118,160 @@ async def _stream_line(sock, line: str, status: str = "running") -> None:
     )
 
 
-async def _can_sudo_nopasswd() -> bool:
+async def _succeeds(*cmd: str) -> bool:
     try:
         proc = await asyncio.create_subprocess_exec(
-            "sudo",
-            "-n",
-            "pacman",
-            "--version",
+            *cmd,
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
         )
-        await proc.wait()
-        return proc.returncode == 0
-    except Exception:
+        return await proc.wait() == 0
+    except OSError:
         return False
 
 
-async def _stream_proc_output(proc, sock) -> None:
+async def _is_scope_active() -> bool:
+    return await _succeeds("systemctl", "--user", "--quiet", "is-active", _SCOPE)
+
+
+async def _is_update_running(sock) -> bool:
+    if _update_task is not None and not _update_task.done():
+        return True
+    if not await _is_scope_active():
+        return False
+    # Started before the daemon was restarted: report when it ends.
+    _start_update_task(_wait_for_scope(), sock)
+    return True
+
+
+async def _wait_for_scope() -> None:
+    while await _is_scope_active():
+        await asyncio.sleep(2)
+
+
+def _start_update_task(coro, sock) -> None:
+    """Only one at a time, every end of an update is followed by a check."""
+    global _update_task
+    if _update_task is not None and not _update_task.done():
+        coro.close()
+        return
+    _update_task = asyncio.create_task(coro)
+    _update_task.add_done_callback(
+        lambda t: None if t.cancelled() else _start_check(sock)
+    )
+
+
+async def _stream_log(proc: subprocess.Popen, log, sock) -> None:
     """
-    Reads stdout in chunks to handle both \\n and \\r line endings.
-    pacman uses \\r for download progress bars — readline() would block
-    since \\r doesn't flush the stream. Chunk reading captures everything.
-    Deduplicates consecutive identical lines (download progress spam).
+    Follows the log file until the update ends.
+    pacman separates its progress lines with \\r, so both \\r and \\n end
+    a line here. Skips consecutive identical lines (download progress spam).
     """
     buffer = b""
     last_line = ""
 
     while True:
-        chunk = await proc.stdout.read(512)
-        if not chunk:
-            break
-
+        # Before reading: whatever was written up to the exit is still read.
+        finished = proc.poll() is not None
+        chunk = log.read()
         buffer += chunk
-        # Split on \r and \n — handles both progress bars and regular output
         parts = buffer.replace(b"\r", b"\n").split(b"\n")
-        buffer = parts[-1]  # keep incomplete last chunk
+        # Keep the incomplete last line for the next round.
+        buffer = b"" if finished else parts.pop()
 
-        for part in parts[:-1]:
+        for part in parts:
             line = part.decode("utf-8", errors="replace").strip()
-            # Skip empty lines and duplicate progress lines
             if line and line != last_line:
                 await _stream_line(sock, line)
                 last_line = line
 
-    # Flush remaining buffer
-    if buffer:
-        line = buffer.decode("utf-8", errors="replace").strip()
-        if line and line != last_line:
-            await _stream_line(sock, line)
+        if finished:
+            return
+        await asyncio.sleep(0.2)
 
 
-async def _run_stream_updates(sock) -> None:
+async def _run_update(sock) -> None:
     """
-    Streams pacman -Syu output live via socket.
+    Runs pacman -Syu and streams its output live via socket.
 
     Auth strategy:
-      1. sudo -n NOPASSWD  → no dialog, full streaming
-         Setup: echo "$USER ALL=(ALL) NOPASSWD: /usr/bin/pacman"
-                | sudo tee /etc/sudoers.d/nisfere-pacman
-      2. pkexec            → polkit GUI dialog
-         Requires polkit agent in hyprland.conf:
-         exec-once = /usr/lib/polkit-kde-authentication-agent-1
+      1. sudo -n  → no dialog, if the user accepted install.sh's sudoers
+         rule. The rule allows exactly these two pacman commands, so they
+         must stay the same as in install.sh.
+      2. pkexec   → polkit GUI dialog, needs a running polkit agent.
     """
     global _cached_updates
 
     await _stream_line(sock, "Checking authentication...", "start")
 
-    if await _can_sudo_nopasswd():
-        await _stream_line(sock, "Using sudo (NOPASSWD)", "running")
-        # No --noprogressbar: we want the output so we can stream it.
-        # Chunk reading handles the \r-based progress lines.
-        cmd = ["sudo", "-n", "pacman", "-Syu", "--noconfirm"]
+    if await _succeeds("sudo", "-n", "/usr/bin/pacman", "--version"):
+        await _stream_line(sock, "Using sudo (NOPASSWD)")
+        auth = ["sudo", "-n"]
     else:
-        await _stream_line(sock, "Requesting polkit authorization...", "running")
-        cmd = ["pkexec", "pacman", "-Syu", "--noconfirm"]
+        await _stream_line(sock, "Requesting polkit authorization...")
+        auth = ["pkexec"]
 
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            *cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
+    _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(_LOG_PATH, "wb") as output, open(_LOG_PATH, "rb") as log:
+        # Writes to a file, not to a pipe: a pipe would break together with
+        # the daemon and take pacman down. Popen instead of asyncio, because
+        # asyncio kills its child processes when the loop closes.
+        proc = subprocess.Popen(
+            # fmt: off
+            [
+                "systemd-run", "--user", "--scope", "--quiet", "--collect",
+                f"--unit={_SCOPE}", "--",
+                *auth, "/usr/bin/pacman", "-Syu", "--noconfirm",
+            ],
+            # fmt: on
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        await _stream_log(proc, log, sock)
+
+    if proc.returncode == 0:
+        _cached_updates = []
+        await _stream_line(sock, "System is up to date ✓", "done")
+    elif auth == ["pkexec"] and proc.returncode == 126:
+        await _stream_line(sock, "Update cancelled, nothing was changed", "error")
+    elif auth == ["pkexec"] and proc.returncode == 127:
+        await _stream_line(
+            sock, "Authorization failed. Is a polkit agent running?", "error"
+        )
+    else:
+        await _stream_line(
+            sock, f"Update failed (exit {proc.returncode}), see {_LOG_PATH}", "error"
         )
 
-        await _stream_proc_output(proc, sock)
-        await proc.wait()
 
-        if proc.returncode == 0:
-            _cached_updates = []
-            await _stream_line(sock, "System is up to date ✓", "done")
-        elif proc.returncode == 127:
-            await _stream_line(
-                sock,
-                'Authorization failed. Run: echo "$USER ALL=(ALL) NOPASSWD: /usr/bin/pacman"'
-                " | sudo tee /etc/sudoers.d/nisfere-pacman",
-                "error",
-            )
-        else:
-            await _stream_line(sock, f"Update failed (exit {proc.returncode})", "error")
-
-    except asyncio.CancelledError:
-        proc.terminate()
-        await _stream_line(sock, "Update cancelled", "error")
+async def _update(sock) -> None:
+    try:
+        await _run_update(sock)
     except Exception as e:
-        logger.error("stream_updates error: %s", e)
+        logger.error("Update error: %s", e)
         await _stream_line(sock, f"Error: {e}", "error")
 
 
-async def handle_command(action: str, payload: dict, sock) -> None:
-    global _cached_updates
+# ── Command handler ───────────────────────────────────────────────────────────
 
+
+async def handle_command(action: str, payload: dict, sock) -> None:
     match action:
         case "check_updates":
-
-            async def _do_check():
-                global _cached_updates
-                _cached_updates = await _run_checkupdates()
-                logger.info("Arch updates: %d available", len(_cached_updates))
-                await sock.send(
-                    {
-                        "type": "arch_updates",
-                        "payload": {
-                            "updates": _cached_updates,
-                            "count": len(_cached_updates),
-                        },
-                    }
-                )
-
-            asyncio.create_task(_do_check())
+            _start_check(sock)
 
         case "get_cached_updates":
-            await sock.send(
-                {
-                    "type": "arch_updates",
-                    "payload": {
-                        "updates": _cached_updates,
-                        "count": len(_cached_updates),
-                        "cached": True,
-                    },
-                }
-            )
+            await _send_updates(sock, cached=True)
 
         case "run_updates":
-
-            async def _do_update():
-                global _cached_updates
-                await _run_stream_updates(sock)
-                _cached_updates = await _run_checkupdates()
-                await sock.send(
-                    {
-                        "type": "arch_updates",
-                        "payload": {
-                            "updates": _cached_updates,
-                            "count": len(_cached_updates),
-                        },
-                    }
-                )
-
-            asyncio.create_task(_do_update())
+            if await _is_update_running(sock):
+                logger.warning("An update is already running")
+                await _send_updates(sock, cached=True)
+                return
+            _start_update_task(_update(sock), sock)
 
         case _:
             logger.warning("Unknown update action: '%s'", action)

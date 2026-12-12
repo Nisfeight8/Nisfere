@@ -29,7 +29,7 @@ Item {
             }
 
             Text {
-                text: UpdateService.loading ? "Checking..." : UpdateService.updateRunning ? "Updating..." : UpdateService.count > 0 ? UpdateService.count + " update" + (UpdateService.count !== 1 ? "s" : "") + " available" : "System up to date"
+                text: UpdateService.loading ? "Checking..." : UpdateService.updateRunning ? "Updating..." : UpdateService.checkError ? "Check failed" : !UpdateService.lastCheck ? "Not checked yet" : UpdateService.count > 0 ? UpdateService.count + " update" + (UpdateService.count !== 1 ? "s" : "") + " available" : "System up to date"
                 color: Theme.foreground
                 font.family: Theme.fontName
                 font.pixelSize: 13 * root.uiScale
@@ -86,6 +86,16 @@ Item {
                 tooltipText: "Clear log"
                 onTapped: UpdateService.clearLog()
             }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: UpdateService.checkError !== "" && !UpdateService.loading
+            text: UpdateService.checkError
+            color: Theme.color1
+            font.family: Theme.fontName
+            font.pixelSize: 11 * root.uiScale
+            wrapMode: Text.WordWrap
         }
 
         // ── Live update log ───────────────────────────────────────
