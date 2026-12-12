@@ -27,16 +27,9 @@ Singleton {
     property real netDownMbps: 0.0
     property real netUpMbps: 0.0
 
-    // Session-accumulated totals — the daemon only reports instantaneous
-    // rates (netDownMbps/netUpMbps), not cumulative bytes transferred.
-    // We approximate a running total client-side by integrating the
-    // rate over elapsed time between updates. This is an estimate (not
-    // exact metering — depends on update cadence catching bursts), but
-    // good enough for an at-a-glance "how much have I used this
-    // session" figure.
+    // Transferred since the shell started.
     property real totalDownBytes: 0
     property real totalUpBytes: 0
-    property real _lastUpdateMs: 0
 
     function formatBytes(bytes) {
         if (bytes < 1024)
@@ -83,15 +76,8 @@ Singleton {
             root.netDownMbps = payload.netDownMbps ?? 0;
             root.netUpMbps = payload.netUpMbps ?? 0;
 
-            // Accumulate session totals — integrate rate × elapsed time
-            const now = Date.now();
-            if (root._lastUpdateMs > 0) {
-                const deltaSeconds = (now - root._lastUpdateMs) / 1000;
-                // Mbps = megabits/sec → ÷8 for megabytes, ×1e6 for bytes
-                root.totalDownBytes += (root.netDownMbps * 1e6 / 8) * deltaSeconds;
-                root.totalUpBytes += (root.netUpMbps * 1e6 / 8) * deltaSeconds;
-            }
-            root._lastUpdateMs = now;
+            root.totalDownBytes += payload.netDownBytes ?? 0;
+            root.totalUpBytes += payload.netUpBytes ?? 0;
 
             root.cpuHistory = root._pushHistory(root.cpuHistory, root.cpuUsage);
             root.ramHistory = root._pushHistory(root.ramHistory, root.ramUsage);

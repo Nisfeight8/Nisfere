@@ -121,7 +121,6 @@ Item {
 
     Component.onCompleted: {
         ProcessMonitorService.polling = true;
-        ProcessMonitorService.refresh();
         _updateDisplayListSorted();
     }
     Component.onDestruction: ProcessMonitorService.polling = false
@@ -175,7 +174,7 @@ Item {
                         font.bold: true
                     }
                     Text {
-                        text: "Up " + SystemInfo.uptime + " · " + root.displayList.length + " processes"
+                        text: SystemInfo.uptime.replace(/^up /, "Up ") + " · " + root.displayList.reduce((n, g) => n + g.count, 0) + " processes"
                         color: Theme.foreground
                         font.family: Theme.fontName
                         font.pixelSize: 11 * root.uiScale
@@ -251,6 +250,38 @@ Item {
                     }
                 }
             }
+
+            // Refresh: how often, pause, and once by hand while paused
+            RowLayout {
+                spacing: 6 * root.uiScale
+
+                NavTile {
+                    implicitWidth: 66 * root.uiScale
+                    icon: "timer"
+                    label: ProcessMonitorService.intervalSeconds + "s"
+                    uiScale: root.uiScale
+                    tooltipText: "Refreshes every " + ProcessMonitorService.intervalSeconds + "s, click to change"
+                    opacity: ProcessMonitorService.paused ? 0.5 : 1.0
+                    onTapped: ProcessMonitorService.cycleInterval()
+                }
+                IconButton {
+                    icon: ProcessMonitorService.paused ? "play" : "pause"
+                    size: 36 * root.uiScale
+                    iconSize: 15 * root.uiScale
+                    normalColor: Theme.backgroundAlt
+                    isActive: ProcessMonitorService.paused
+                    tooltipText: ProcessMonitorService.paused ? "Resume auto refresh" : "Pause auto refresh"
+                    onTapped: ProcessMonitorService.paused = !ProcessMonitorService.paused
+                }
+                IconButton {
+                    icon: "refresh-cw"
+                    size: 36 * root.uiScale
+                    iconSize: 15 * root.uiScale
+                    normalColor: Theme.backgroundAlt
+                    tooltipText: "Refresh now"
+                    onTapped: ProcessMonitorService.refresh()
+                }
+            }
         }
 
         // ── Table header ─────────────────────────────────────────
@@ -286,9 +317,8 @@ Item {
                     size: 11 * root.uiScale
                     color: Theme.selected
                 }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: root.sortBy("cpuPercent")
+                TapHandler {
+                    onTapped: root.sortBy("cpuPercent")
                 }
             }
             RowLayout {
@@ -308,9 +338,8 @@ Item {
                     size: 11 * root.uiScale
                     color: Theme.selected
                 }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: root.sortBy("memMb")
+                TapHandler {
+                    onTapped: root.sortBy("memMb")
                 }
             }
             Text {
@@ -442,7 +471,9 @@ Item {
                             size: 20 * root.uiScale
                             iconSize: 13 * root.uiScale
                             icon: row.isExpanded ? "chevron-up" : "chevron-down"
-                            visible: row.hasMultiple
+                            // Not `visible`, which would shift the other columns
+                            opacity: row.hasMultiple ? 1 : 0
+                            enabled: row.hasMultiple
                             normalColor: "transparent"
                             onTapped: root.toggleExpanded(modelData.name)
                         }

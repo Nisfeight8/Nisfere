@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 import qs.services
 
@@ -14,10 +15,35 @@ Singleton {
     property var processes: []
     property bool polling: false
 
+    // Stops the automatic refresh, refresh() still works. Not saved: the
+    // list is live again the next time the tool opens.
+    property bool paused: false
+    onPollingChanged: paused = false
+
+    readonly property var intervalChoices: [1, 3, 5, 10]
+    property int intervalSeconds: 3
+
+    function cycleInterval() {
+        const next = root.intervalChoices.indexOf(root.intervalSeconds) + 1;
+        root.intervalSeconds = root.intervalChoices[next % root.intervalChoices.length];
+        _intervalFile.setText(String(root.intervalSeconds));
+        root.paused = false;
+    }
+
+    property FileView _intervalFile: FileView {
+        blockLoading: true
+        path: Quickshell.env("HOME") + "/.cache/nisfere/process_refresh_interval"
+        onLoaded: {
+            const saved = parseInt(text());
+            if (root.intervalChoices.includes(saved))
+                root.intervalSeconds = saved;
+        }
+    }
+
     property Timer _pollTimer: Timer {
-        interval: 3000
+        interval: root.intervalSeconds * 1000
         repeat: true
-        running: root.polling
+        running: root.polling && !root.paused
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
