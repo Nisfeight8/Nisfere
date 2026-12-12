@@ -39,15 +39,16 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 
 `install.sh` pulls everything through `yay`, grouped roughly like this:
 
-- **Core** — Hyprland, hypridle, Quickshell
+- **Core** — Hyprland, hypridle, Quickshell, qt6-5compat
 - **Session/portals** — xdg-desktop-portal (+ hyprland/gtk backends), polkit-kde-agent, xdg-user-dirs
 - **Networking & Bluetooth** — NetworkManager, bluez/bluez-utils
 - **Audio** — PipeWire (+ pulse/alsa/jack compat), WirePlumber
-- **Theming** — adw-gtk-theme, Papirus icons (+ papirus-folders), Breeze, qtengine, Bibata cursors, Noto (+ Nerd Font) fonts
-- **File management** — Thunar (+ volman/archive-plugin), gvfs (+ mtp/gphoto2), udisks2, Tumbler thumbnails, zip/unzip/p7zip/unrar
+- **Theming** — adw-gtk-theme, Papirus icons (+ papirus-folders), Breeze, qtengine, Bibata cursors, Noto (+ Nerd Font, emoji, CJK) fonts
+- **File management** — Thunar (+ volman/archive-plugin), gvfs (+ mtp/gphoto2), udisks2, Tumbler thumbnails, zip/unzip/7zip/unrar
 - **Terminal & shell** — Alacritty, Zsh, bpytop, fastfetch, cava
 - **Screenshots & recording** — grim, slurp, wf-recorder, hyprpicker
-- **Utilities** — cliphist, wlsunset, brightnessctl, wl-clipboard, trash-cli, jq, pacman-contrib
+- **Browser** — Firefox (`SUPER + B`)
+- **Utilities** — cliphist, wlsunset, brightnessctl, wl-clipboard, libnotify, trash-cli, jq, pacman-contrib
 - **Daemon dependencies** — python-jinja, python-psutil, python-pillow, python-numpy
 
 
@@ -62,7 +63,7 @@ bash <(curl -fsSL https://gist.githubusercontent.com/Nisfeight8/da3b7a7f7e89beea
 **Manual install:**
 ```bash
 git clone https://github.com/Nisfeight8/Nisfere.git
-cd Νisfere
+cd Nisfere
 chmod +x install.sh
 ./install.sh
 ```
@@ -78,7 +79,13 @@ git pull
 ./install.sh --update
 ```
 
-Full details, what each step does, and troubleshooting: see [INSTALL.md](<link-to-your-install-gist-or-file>).
+This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't install new packages or touch your dotfiles (`~/.config/hypr` and friends); run `./install.sh` without flags for those — it backs up the existing files first.
+
+**If something goes wrong:**
+- A failed install step prints the end of its log and the path to the full one
+- Daemon — `journalctl --user -u nisfere-daemon -f`
+- Shell — `~/.cache/nisfere/quickshell.log`
+- Qt apps lost their icons or colors after a Qt update — rebuild the theme plugin: `yay -S --rebuild qtengine`
 
 ## Keybinds (defaults)
 
