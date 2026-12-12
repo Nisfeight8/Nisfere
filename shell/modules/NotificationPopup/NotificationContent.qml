@@ -112,7 +112,7 @@ Item {
                         color: content.isCritical ? Theme.color1 : Theme.selected
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * content.uiScale
+                        font.pixelSize: Theme.fontBody * content.uiScale
                     }
 
                     Item {
@@ -124,7 +124,7 @@ Item {
                         text: content.hasNotif ? content.currentNotif.timeReceived : ""
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * content.uiScale
+                        font.pixelSize: Theme.fontCaption * content.uiScale
                         opacity: 0.6
                     }
 
@@ -155,7 +155,7 @@ Item {
                     elide: Text.ElideRight
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 15 * content.uiScale
+                    font.pixelSize: Theme.fontTitle * content.uiScale
                 }
 
                 Text {
@@ -164,7 +164,7 @@ Item {
                     color: Theme.foreground
                     elide: Text.ElideRight
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * content.uiScale
+                    font.pixelSize: Theme.fontBody * content.uiScale
                     maximumLineCount: 3
                     opacity: 0.8
                     wrapMode: Text.Wrap
@@ -203,7 +203,7 @@ Item {
                         color: actionBtn.isHovered ? Theme.background : Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * content.uiScale
+                        font.pixelSize: Theme.fontBody * content.uiScale
                         Behavior on color {
                             AnimColor {
                                 type: Anim.FastEffects

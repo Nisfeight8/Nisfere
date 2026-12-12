@@ -112,13 +112,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Usage"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: Math.round(SystemStatsService.cpuUsage * 100) + "%"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -128,13 +128,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Temperature"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.cpuTempText
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -155,13 +155,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Used"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.ramUsedText
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -171,13 +171,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Total"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.ramTotalText
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -203,13 +203,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Download"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.netDownText
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -224,13 +224,13 @@ Item {
                             Layout.fillWidth: true
                             text: "Upload"
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.netUpText
                             color: Theme.foreground
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }

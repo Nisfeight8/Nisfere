@@ -42,7 +42,7 @@ GlassCard {
                 text: root.title
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
                 font.bold: true
             }
         }

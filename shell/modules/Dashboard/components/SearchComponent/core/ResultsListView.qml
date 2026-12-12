@@ -78,7 +78,7 @@ Item {
         color: Theme.foreground
         opacity: 0.4
         font.family: Theme.fontName
-        font.pixelSize: 13 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         horizontalAlignment: Text.AlignHCenter
     }
 

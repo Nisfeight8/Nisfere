@@ -95,13 +95,13 @@ Column {
                 Text {
                     color: Theme.color4
                     font.bold: true
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     text: root.proj.name
                 }
                 Text {
                     color: Theme.foregroundAlt
                     elide: Text.ElideMiddle
-                    font.pixelSize: 10 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     text: root.proj.working_dir || "—"
                     width: 170 * root.uiScale
                 }
@@ -109,7 +109,7 @@ Column {
             Text {
                 color: root.projRunning === root.proj.containers.length ? Theme.color10 : root.projRunning === 0 ? Theme.foregroundAlt : Theme.color3
                 font.bold: true
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 text: root.projRunning + "/" + root.proj.containers.length
             }
 

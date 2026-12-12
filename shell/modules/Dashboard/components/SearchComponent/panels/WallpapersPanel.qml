@@ -96,14 +96,14 @@ Item {
                     text: "Wallpapers"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                 }
                 Text {
                     text: root.loading ? "Loading..." : root.filteredWallpapers.length + " found"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 10 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.45
                 }
             }
@@ -126,7 +126,7 @@ Item {
                     text: "Light"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: root.selectedMode === "light" ? 0.9 : 0.35
                     verticalAlignment: Text.AlignVCenter
                     Behavior on opacity {
@@ -146,7 +146,7 @@ Item {
                     text: "Dark"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: root.selectedMode === "dark" ? 0.9 : 0.35
                     verticalAlignment: Text.AlignVCenter
                     Behavior on opacity {
@@ -168,7 +168,7 @@ Item {
                 text: "Dynamic colors"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 12 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 opacity: 0.7
                 verticalAlignment: Text.AlignVCenter
             }
@@ -322,7 +322,7 @@ Item {
                             anchors.centerIn: parent
                             text: "✓"
                             color: "white"
-                            font.pixelSize: 11 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                             font.bold: true
                         }
                     }
@@ -343,7 +343,7 @@ Item {
                             text: modelData.name
                             color: "white"
                             font.family: Theme.fontName
-                            font.pixelSize: 10 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -382,7 +382,7 @@ Item {
         text: root.loading ? "Loading wallpapers..." : (root.searchText !== "" ? "No matching wallpapers" : "No wallpapers found in\n~/Pictures/Wallpapers")
         color: Theme.foreground
         font.family: Theme.fontName
-        font.pixelSize: 13 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         opacity: 0.45
         horizontalAlignment: Text.AlignHCenter
     }

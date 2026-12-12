@@ -116,14 +116,14 @@ BarWidget {
                             text: "Usage"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: Math.round(SystemStatsService.cpuUsage * 100) + "%"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -134,14 +134,14 @@ BarWidget {
                             text: "Temperature"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.cpuTempText
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -161,14 +161,14 @@ BarWidget {
                             text: "Used"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.ramUsedText + " / " + SystemStatsService.ramTotalText
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -190,14 +190,14 @@ BarWidget {
                             text: "Used"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.diskUsedText + " / " + SystemStatsService.diskTotalText + " (" + SystemStatsService.diskUsage + ")"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -222,14 +222,14 @@ BarWidget {
                             text: "Download"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.netDownText
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -245,14 +245,14 @@ BarWidget {
                             text: "Upload"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: SystemStatsService.netUpText
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }
@@ -269,14 +269,14 @@ BarWidget {
                             text: "Total (session)"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             opacity: 0.75
                         }
                         Text {
                             text: "↓" + SystemStatsService.formatBytes(SystemStatsService.totalDownBytes) + " ↑" + SystemStatsService.formatBytes(SystemStatsService.totalUpBytes)
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.bold: true
                         }
                     }

@@ -87,7 +87,7 @@ RowLayout {
     Text {
         Layout.preferredWidth: 35 * root.uiScale
         color: Theme.foreground
-        font.pixelSize: 12 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         horizontalAlignment: Text.AlignRight
         opacity: 0.7
         text: root.valueText

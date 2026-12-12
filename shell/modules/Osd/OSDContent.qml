@@ -93,7 +93,7 @@ Item {
                     text: content.osdTitleText
                     elide: Text.ElideRight
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * content.uiScale
+                    font.pixelSize: Theme.fontBody * content.uiScale
                     font.bold: true
                     color: Theme.foreground
                 }
@@ -102,7 +102,7 @@ Item {
                     visible: content.showBarFlag
                     text: Math.round(content.osdValueNum * 100) + "%"
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * content.uiScale
+                    font.pixelSize: Theme.fontBody * content.uiScale
                     opacity: 0.6
                     color: Theme.foreground
                 }
@@ -168,7 +168,7 @@ Item {
                 text: content.osdSubtitleText
                 elide: Text.ElideRight
                 font.family: Theme.fontName
-                font.pixelSize: 12 * content.uiScale
+                font.pixelSize: Theme.fontBody * content.uiScale
                 opacity: 0.65
                 color: Theme.foreground
             }

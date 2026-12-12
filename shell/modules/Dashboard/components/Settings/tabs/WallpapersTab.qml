@@ -46,7 +46,7 @@ Item {
                     text: "Light Mode"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
                 ToggleSwitch {
@@ -75,7 +75,7 @@ Item {
                         text: "Extract Dynamic Colors"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         font.bold: true
                     }
                     Text {
@@ -84,7 +84,7 @@ Item {
                         color: Theme.foreground
                         opacity: 0.5
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         wrapMode: Text.Wrap
                     }
                 }
@@ -121,7 +121,7 @@ Item {
                     color: Theme.foreground
                     opacity: 0.4
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
 
                 GridView {
@@ -213,7 +213,7 @@ Item {
                                 text: wpDelegate.modelData.name
                                 color: wpDelegate.isSelected ? Theme.selected : Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 10 * root.uiScale
+                                font.pixelSize: Theme.fontCaption * root.uiScale
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                             }

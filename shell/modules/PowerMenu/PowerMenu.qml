@@ -126,7 +126,7 @@ PanelWindow {
             Text {
                 text: "Goodbye, " + SystemInfo.username
                 font.family: Theme.fontName
-                font.pixelSize: 32 * powerMenu.uiScale
+                font.pixelSize: Theme.fontDisplay * powerMenu.uiScale
                 font.bold: true
                 color: Theme.selected
                 Layout.alignment: Qt.AlignHCenter
@@ -134,7 +134,7 @@ PanelWindow {
             Text {
                 text: SystemInfo.osName + " • " + SystemInfo.uptime
                 font.family: Theme.fontName
-                font.pixelSize: 16 * powerMenu.uiScale
+                font.pixelSize: Theme.fontTitle * powerMenu.uiScale
                 color: Theme.selected
                 opacity: 0.7
                 Layout.alignment: Qt.AlignHCenter

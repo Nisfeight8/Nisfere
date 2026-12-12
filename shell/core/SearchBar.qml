@@ -59,7 +59,7 @@ Rectangle {
                 anchors.fill: parent
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 14 * root.uiScale
+                font.pixelSize: Theme.fontTitle * root.uiScale
                 clip: true
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
@@ -78,7 +78,7 @@ Rectangle {
                 text: root.placeholderText
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 14 * root.uiScale
+                font.pixelSize: Theme.fontTitle * root.uiScale
                 opacity: 0.35
                 visible: input.text === ""
                 elide: Text.ElideRight

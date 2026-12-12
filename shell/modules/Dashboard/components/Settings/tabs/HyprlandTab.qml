@@ -39,7 +39,7 @@ Item {
                     text: "Gaps"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -53,13 +53,13 @@ Item {
                             text: "Workspace Gaps"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(workspaceGapsSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -85,13 +85,13 @@ Item {
                             text: "Window Gaps (Inner)"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(gapsInSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -117,13 +117,13 @@ Item {
                             text: "Window Gaps (Outer)"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(gapsOutSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -156,7 +156,7 @@ Item {
                     text: "Borders"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
                 RowLayout {
@@ -166,13 +166,13 @@ Item {
                         text: "Border Size"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                     }
                     Text {
                         text: Math.round(borderSizeSlider.value) + "px"
                         color: Theme.selected
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         font.bold: true
                     }
                 }
@@ -204,7 +204,7 @@ Item {
                     text: "Opacity"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -218,13 +218,13 @@ Item {
                             text: "Active Window"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: opacityActiveSlider.value.toFixed(2)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -250,13 +250,13 @@ Item {
                             text: "Inactive Window"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: opacityInactiveSlider.value.toFixed(2)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -282,13 +282,13 @@ Item {
                             text: "Fullscreen Window"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: opacityFullscreenSlider.value.toFixed(2)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -324,7 +324,7 @@ Item {
                         text: "Blur"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         font.bold: true
                     }
                     ToggleSwitch {
@@ -347,13 +347,13 @@ Item {
                             text: "Blur Size"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(blurSizeSlider.value)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -375,13 +375,13 @@ Item {
                             text: "Blur Passes"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(blurPassesSlider.value)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -403,7 +403,7 @@ Item {
                             text: "Blur Popups"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         ToggleSwitch {
                             checked: root.hypr.blurPopups ?? true
@@ -433,7 +433,7 @@ Item {
                         text: "Shadow"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         font.bold: true
                     }
                     ToggleSwitch {
@@ -456,13 +456,13 @@ Item {
                             text: "Shadow Range"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(shadowRangeSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -484,13 +484,13 @@ Item {
                             text: "Shadow Render Power"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(shadowPowerSlider.value)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -523,7 +523,7 @@ Item {
                     text: "Cursor"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -539,7 +539,7 @@ Item {
                     color: Theme.foreground
                     opacity: 0.45
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     wrapMode: Text.Wrap
                 }
 
@@ -553,13 +553,13 @@ Item {
                             text: "Cursor Size"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(cursorSizeSlider.value)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }

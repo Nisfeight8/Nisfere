@@ -73,7 +73,7 @@ Item {
                     Layout.fillWidth: true
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     clip: true
                     selectByMouse: true
 
@@ -89,7 +89,7 @@ Item {
                         text: "Add a task..."
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         opacity: 0.35
                         visible: !input.text && !input.activeFocus
                     }
@@ -206,7 +206,7 @@ Item {
                         text: modelData.text
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         font.strikeout: modelData.done
                         opacity: modelData.done ? 0.4 : 1.0
                         elide: Text.ElideRight
@@ -255,7 +255,7 @@ Item {
                     text: root.filter === "active" ? "No active tasks" : "No completed tasks"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     opacity: 0.5
                 }
             }

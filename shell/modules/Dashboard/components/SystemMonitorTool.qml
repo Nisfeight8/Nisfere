@@ -170,14 +170,14 @@ Item {
                         text: SystemInfo.osName
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 16 * root.uiScale
+                        font.pixelSize: Theme.fontTitle * root.uiScale
                         font.bold: true
                     }
                     Text {
                         text: SystemInfo.uptime.replace(/^up /, "Up ") + " · " + root.displayList.reduce((n, g) => n + g.count, 0) + " processes"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         opacity: 0.55
                     }
                 }
@@ -294,7 +294,7 @@ Item {
                 text: "Name"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 opacity: 0.5
                 MouseArea {
                     anchors.fill: parent
@@ -308,7 +308,7 @@ Item {
                     text: "CPU"
                     color: root.sortKey === "cpuPercent" ? Theme.selected : Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: root.sortKey === "cpuPercent" ? 1.0 : 0.5
                 }
                 LucideIcon {
@@ -328,7 +328,7 @@ Item {
                     text: "Memory"
                     color: root.sortKey === "memMb" ? Theme.selected : Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     font.bold: root.sortKey === "memMb"
                     opacity: root.sortKey === "memMb" ? 1.0 : 0.5
                 }
@@ -347,7 +347,7 @@ Item {
                 text: "PID"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 opacity: 0.5
                 MouseArea {
                     anchors.fill: parent
@@ -441,7 +441,7 @@ Item {
                             text: modelData.name
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             elide: Text.ElideRight
                         }
                         Text {
@@ -449,14 +449,14 @@ Item {
                             text: modelData.cpuPercent.toFixed(1) + "%"
                             color: modelData.cpuPercent > 50 ? Theme.color1 : Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             Layout.preferredWidth: 90 * root.uiScale
                             text: modelData.memMb >= 1024 ? (modelData.memMb / 1024).toFixed(1) + " GB" : modelData.memMb.toFixed(1) + " MB"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                         Text {
@@ -464,7 +464,7 @@ Item {
                             text: row.hasMultiple ? ("×" + modelData.count) : modelData.pid.toString()
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 12 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.6
                         }
                         IconButton {
@@ -492,7 +492,7 @@ Item {
                                 text: "PID " + modelData.pid
                                 color: Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 11 * root.uiScale
+                                font.pixelSize: Theme.fontCaption * root.uiScale
                                 opacity: 0.6
                             }
                             Text {
@@ -500,7 +500,7 @@ Item {
                                 text: modelData.cpuPercent.toFixed(1) + "%"
                                 color: Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 11 * root.uiScale
+                                font.pixelSize: Theme.fontCaption * root.uiScale
                                 opacity: 0.6
                             }
                             Text {
@@ -508,7 +508,7 @@ Item {
                                 text: modelData.memMb.toFixed(1) + " MB"
                                 color: Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 11 * root.uiScale
+                                font.pixelSize: Theme.fontCaption * root.uiScale
                                 opacity: 0.6
                             }
                         }
@@ -526,7 +526,7 @@ Item {
                 text: "No matching processes"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 opacity: 0.4
             }
         }

@@ -89,7 +89,7 @@ Item {
                         text: root.result.title
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 14 * root.uiScale
+                        font.pixelSize: Theme.fontTitle * root.uiScale
                         font.bold: root.isSelected
                         elide: Text.ElideRight
                     }
@@ -99,7 +99,7 @@ Item {
                         text: root.result.subtitle || ""
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         opacity: 0.45
                         elide: Text.ElideRight
                     }
@@ -126,7 +126,7 @@ Item {
                     visible: !!root.result.confirmed
                     text: "✓"
                     color: Theme.selected
-                    font.pixelSize: 16 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                 }
             }

@@ -21,8 +21,6 @@ Item {
     readonly property real contentSpacing: Math.max(10, 15 * uiScale)
 
     readonly property real cardHeight: Math.max(75, 85 * uiScale)
-    readonly property real fontSizeBody: Math.max(11, 14 * uiScale)
-    readonly property real fontSizeTitle: Math.max(12, 14 * uiScale)
     readonly property real iconSize: Math.max(50, 40 * uiScale)
 
     // No implicitWidth — this tab doesn't need an opinion on the
@@ -56,7 +54,7 @@ Item {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: Math.max(18, 22 * root.uiScale)
+                    font.pixelSize: Theme.fontHeading * root.uiScale
                 }
                 Rectangle {
                     color: Theme.selected
@@ -73,7 +71,7 @@ Item {
                         color: Theme.background
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 14 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                     }
                 }
             }
@@ -129,7 +127,7 @@ Item {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                 }
             }
 
@@ -178,8 +176,6 @@ Item {
                     uiScale: root.uiScale
                     cardHeight: root.cardHeight
                     iconSize: root.iconSize
-                    fontSizeTitle: root.fontSizeTitle
-                    fontSizeBody: root.fontSizeBody
                     onCloseRequested: NotificationService.close(index)
                 }
             }

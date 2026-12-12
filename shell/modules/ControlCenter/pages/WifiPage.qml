@@ -157,7 +157,7 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     color: Theme.foreground
-                                    font.pixelSize: 13 * root.uiScale
+                                    font.pixelSize: Theme.fontBody * root.uiScale
                                     font.bold: modelData.connected
                                     text: modelData.name
                                     elide: Text.ElideRight
@@ -166,7 +166,7 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     color: modelData.connected ? Theme.selected : (netCard.hasError ? Theme.color1 : Theme.foreground)
-                                    font.pixelSize: 11 * root.uiScale
+                                    font.pixelSize: Theme.fontCaption * root.uiScale
                                     opacity: (modelData.connected || netCard.hasError) ? 1.0 : 0.5
                                     // modelData.stateChanging (native, see
                                     // Quickshell.Networking.Network) is
@@ -261,7 +261,7 @@ Item {
                                 echoMode: TextInput.Password
                                 placeholderText: "Password…"
                                 placeholderTextColor: netCard.hasError ? Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.6) : Theme.selected
-                                font.pixelSize: 13 * root.uiScale
+                                font.pixelSize: Theme.fontBody * root.uiScale
                                 leftPadding: 10 * root.uiScale
                                 rightPadding: 10 * root.uiScale
                                 enabled: !modelData.stateChanging
@@ -313,7 +313,7 @@ Item {
                             }
                             text: netCard.localError
                             color: Theme.color1
-                            font.pixelSize: 11 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                             opacity: netCard.hasError ? 1.0 : 0.0
                             visible: opacity > 0
                             Behavior on opacity {

@@ -54,7 +54,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: 12 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 text: root.vol.name
             }
             Text {
@@ -62,7 +62,7 @@ Rectangle {
                 color: Theme.foregroundAlt
                 elide: Text.ElideMiddle
                 font.family: Theme.fontName
-                font.pixelSize: 10 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 text: root.vol.driver + " · " + (root.vol.mountpoint || "—")
             }
         }

@@ -65,14 +65,14 @@ Rectangle {
                 color: Theme.color1
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: 14 * root.uiScale
+                font.pixelSize: Theme.fontTitle * root.uiScale
                 text: "Delete " + root._kindLabel + "?"
             }
             Text {
                 Layout.fillWidth: true
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 text: "Are you sure you want to delete\n<b>" + root.itemName + "</b>?"
                 textFormat: Text.RichText
                 wrapMode: Text.WordWrap
@@ -104,7 +104,7 @@ Rectangle {
                         color: Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: "Cancel"
                     }
                     HoverHandler {
@@ -134,7 +134,7 @@ Rectangle {
                         color: Theme.color1
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: "Delete"
                     }
                     HoverHandler {

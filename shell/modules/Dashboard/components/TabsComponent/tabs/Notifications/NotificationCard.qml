@@ -10,8 +10,6 @@ GlassCard {
     required property var notif
     property real cardHeight: 85
     property real iconSize: 40
-    property real fontSizeTitle: 14
-    property real fontSizeBody: 11
     property real uiScale: 1.0
 
     signal closeRequested
@@ -109,7 +107,7 @@ GlassCard {
                     color: card.accentColor
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: card.fontSizeTitle
+                    font.pixelSize: Theme.fontCaption * card.uiScale
                     opacity: 0.8
                 }
                 Item {
@@ -119,7 +117,7 @@ GlassCard {
                     text: notif.timeReceived || ""
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: card.fontSizeTitle
+                    font.pixelSize: Theme.fontCaption * card.uiScale
                     opacity: 0.4
                 }
             }
@@ -131,7 +129,7 @@ GlassCard {
                 elide: Text.ElideRight
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: card.fontSizeTitle + (2 * card.uiScale)
+                font.pixelSize: Theme.fontTitle * card.uiScale
             }
             Text {
                 Layout.fillWidth: true
@@ -140,7 +138,7 @@ GlassCard {
                 color: Theme.foreground
                 elide: Text.ElideRight
                 font.family: Theme.fontName
-                font.pixelSize: card.fontSizeBody
+                font.pixelSize: Theme.fontBody * card.uiScale
                 maximumLineCount: 1
                 opacity: 0.6
             }

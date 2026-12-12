@@ -97,7 +97,7 @@ Item {
                     text: SystemInfo.username
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 20 * root.uiScale
+                    font.pixelSize: Theme.fontHeading * root.uiScale
                     font.bold: true
                 }
                 RowLayout {
@@ -111,7 +111,7 @@ Item {
                         text: SystemInfo.uptime
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         opacity: 0.6
                     }
                 }
@@ -172,7 +172,7 @@ Item {
                     text: SystemInfo.osName
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     opacity: 0.85
                 }
                 Rectangle {
@@ -190,7 +190,7 @@ Item {
                     text: SystemInfo.windowManager
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     opacity: 0.85
                 }
             }

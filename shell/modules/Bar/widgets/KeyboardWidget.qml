@@ -58,7 +58,7 @@ BarWidget {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * kbPopup.uiScale
+                    font.pixelSize: Theme.fontTitle * kbPopup.uiScale
                     text: "Keyboard Layout"
                 }
             }
@@ -102,7 +102,7 @@ BarWidget {
                                 color: layoutDelegate.isCurrent ? Theme.selected : Theme.foreground
                                 font.bold: layoutDelegate.isCurrent
                                 font.family: Theme.fontName
-                                font.pixelSize: 13 * kbPopup.uiScale
+                                font.pixelSize: Theme.fontBody * kbPopup.uiScale
                                 text: KeyboardService.getFull(modelData)
 
                                 Behavior on color {

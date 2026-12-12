@@ -65,7 +65,7 @@ Item {
                 text: ClipboardService.loading ? "Loading..." : ClipboardService.entries.length + " item" + (ClipboardService.entries.length !== 1 ? "s" : "")
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: true
             }
 

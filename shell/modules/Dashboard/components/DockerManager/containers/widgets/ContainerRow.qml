@@ -134,14 +134,14 @@ Rectangle {
                         elide: Text.ElideRight
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         text: (cd.service && cd.service !== "N/A") ? cd.service : cd.name
                         width: parent.width
                     }
                     Text {
                         color: root.statusColor(cd.status)
                         font.family: Theme.fontName
-                        font.pixelSize: 10 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: cd.status
                     }
                 }

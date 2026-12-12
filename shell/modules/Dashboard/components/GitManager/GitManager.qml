@@ -90,7 +90,7 @@ Item {
                     text: root.repoName
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 15 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                     elide: Text.ElideMiddle
                 }
@@ -107,7 +107,7 @@ Item {
                     }
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.6
                 }
             }
@@ -154,7 +154,7 @@ Item {
                     text: root.currentError ? ("(" + root.currentError.action + ") " + root.currentError.message) : ""
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     wrapMode: Text.WordWrap
                 }
             }
@@ -229,7 +229,7 @@ Item {
                     color: Theme.foreground
                     opacity: 0.4
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
             }
         }

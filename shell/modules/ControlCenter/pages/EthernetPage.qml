@@ -101,7 +101,7 @@ Item {
                         text: "Automatic Connect"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 16 * root.uiScale
+                        font.pixelSize: Theme.fontTitle * root.uiScale
                         font.bold: true
                     }
 

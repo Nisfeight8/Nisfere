@@ -102,7 +102,7 @@ ColumnLayout {
         text: root.label
         color: root.isActive ? root.activeColor : root.isHovered ? root.hoverColor : Theme.foreground
         font.family: Theme.fontName
-        font.pixelSize: 10 * root.uiScale
+        font.pixelSize: Theme.fontCaption * root.uiScale
         opacity: root.isActive ? 1.0 : root.isHovered ? 0.9 : 0.6
         Behavior on color {
             AnimColor {

@@ -138,7 +138,7 @@ BarWidget {
                         color: Theme.foreground
                         elide: Text.ElideRight
                         font.family: Theme.fontName
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontBody
                         text: modelData.text || ""
                     }
                 }

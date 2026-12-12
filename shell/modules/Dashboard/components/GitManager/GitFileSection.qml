@@ -30,7 +30,7 @@ ColumnLayout {
             text: section.title + " (" + section.files.length + ")"
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: 12 * section.uiScale
+            font.pixelSize: Theme.fontBody * section.uiScale
             font.bold: true
             opacity: 0.6
         }
@@ -55,7 +55,7 @@ ColumnLayout {
                 text: modelData
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 12 * section.uiScale
+                font.pixelSize: Theme.fontBody * section.uiScale
                 elide: Text.ElideMiddle
             }
             IconButton {

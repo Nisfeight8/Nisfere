@@ -66,20 +66,20 @@ Item {
                                 color: Theme.foreground
                                 font.bold: true
                                 font.family: Theme.fontName
-                                font.pixelSize: 32 * root.uiScale
+                                font.pixelSize: Theme.fontDisplay * root.uiScale
                                 text: WeatherService.ready ? Math.round(WeatherService.temperature) + "°C" : "--°C"
                             }
                             Text {
                                 color: Theme.foreground
                                 font.bold: true
                                 font.family: Theme.fontName
-                                font.pixelSize: 18 * root.uiScale
+                                font.pixelSize: Theme.fontHeading * root.uiScale
                                 text: WeatherService.ready ? WeatherService.city : "Loading..."
                             }
                             Text {
                                 color: Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 16 * root.uiScale
+                                font.pixelSize: Theme.fontTitle * root.uiScale
                                 opacity: 0.7
                                 text: WeatherService.ready ? WeatherService.description : ""
                             }
@@ -118,7 +118,7 @@ Item {
                         Text {
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.8
                             text: "Feels Like\n" + (WeatherService.ready ? Math.round(WeatherService.feelsLike) + "°C" : "--")
                         }
@@ -149,7 +149,7 @@ Item {
                         Text {
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.8
                             text: "Humidity\n" + (WeatherService.ready ? WeatherService.humidity + "%" : "--")
                         }
@@ -180,7 +180,7 @@ Item {
                         Text {
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: 0.8
                             text: "Wind\n" + (WeatherService.ready ? Math.round(WeatherService.windSpeed) + " km/h" : "--")
                         }
@@ -202,7 +202,7 @@ Item {
                 color: Theme.foreground
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: 18 * root.uiScale
+                font.pixelSize: Theme.fontHeading * root.uiScale
                 text: "7-Day Forecast"
             }
         }
@@ -238,7 +238,7 @@ Item {
                             color: index === 0 ? Theme.selected : Theme.foreground
                             font.bold: true
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             opacity: index === 0 ? 1.0 : 0.8
                             text: root.getDayName(modelData.date, index)
                         }
@@ -257,7 +257,7 @@ Item {
                             Text {
                                 color: Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 14 * root.uiScale
+                                font.pixelSize: Theme.fontBody * root.uiScale
                                 opacity: 0.5
                                 text: modelData.minTempC + "°"
                             }
@@ -265,7 +265,7 @@ Item {
                                 color: Theme.foreground
                                 font.bold: true
                                 font.family: Theme.fontName
-                                font.pixelSize: 15 * root.uiScale
+                                font.pixelSize: Theme.fontTitle * root.uiScale
                                 text: modelData.maxTempC + "°"
                             }
                         }

@@ -127,7 +127,7 @@ BarWidget {
                             text: BatteryService.stateName
                             color: root.statusColor
                             font.family: Theme.fontName
-                            font.pixelSize: 12 * batteryPopup.uiScale
+                            font.pixelSize: Theme.fontBody * batteryPopup.uiScale
                             font.bold: true
                         }
                     }
@@ -172,7 +172,7 @@ BarWidget {
                         text: BatteryService.timeText
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * batteryPopup.uiScale
+                        font.pixelSize: Theme.fontBody * batteryPopup.uiScale
                         opacity: 0.75
                         wrapMode: Text.WordWrap
                     }

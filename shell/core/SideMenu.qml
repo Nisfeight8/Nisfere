@@ -77,7 +77,7 @@ Item {
                     color: isSelected ? Theme.selected : Theme.foreground
                     font.bold: isSelected
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     elide: Text.ElideRight
                     opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
 

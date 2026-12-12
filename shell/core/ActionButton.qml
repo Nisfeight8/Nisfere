@@ -31,7 +31,7 @@ Rectangle {
         text: root.label
         color: root.isHovered ? Theme.background : root.baseColor
         font.family: Theme.fontName
-        font.pixelSize: 14 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         font.bold: true
         Behavior on color {
             AnimColor {

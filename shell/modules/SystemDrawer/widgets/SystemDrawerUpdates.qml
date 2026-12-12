@@ -32,7 +32,7 @@ Item {
                 text: UpdateService.loading ? "Checking..." : UpdateService.updateRunning ? "Updating..." : UpdateService.checkError ? "Check failed" : !UpdateService.lastCheck ? "Not checked yet" : UpdateService.count > 0 ? UpdateService.count + " update" + (UpdateService.count !== 1 ? "s" : "") + " available" : "System up to date"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: true
                 Layout.fillWidth: true
                 leftPadding: 4 * root.uiScale
@@ -42,7 +42,7 @@ Item {
                 text: UpdateService.lastCheck ? "· " + UpdateService.lastCheck : ""
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 opacity: 0.4
             }
 
@@ -87,7 +87,7 @@ Item {
             text: UpdateService.checkError
             color: Theme.color1
             font.family: Theme.fontName
-            font.pixelSize: 11 * root.uiScale
+            font.pixelSize: Theme.fontCaption * root.uiScale
             wrapMode: Text.WordWrap
         }
 
@@ -120,7 +120,7 @@ Item {
                     text: modelData
                     color: modelData.startsWith("Error") || modelData.includes("failed") ? Theme.color1 : modelData.includes("✓") || modelData.includes("up to date") ? Theme.color2 : Theme.foreground
                     font.family: "monospace"
-                    font.pixelSize: 10 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     wrapMode: Text.WordWrap
                     opacity: 0.9
                 }
@@ -153,7 +153,7 @@ Item {
                     text: modelData.name
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
@@ -161,7 +161,7 @@ Item {
                     text: modelData.current
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 10 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.4
                 }
                 LucideIcon {
@@ -174,7 +174,7 @@ Item {
                     text: modelData.new
                     color: Theme.color2
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                 }
             }
         }

@@ -85,7 +85,7 @@ Item {
                 text: "Palette"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: true
             }
 
@@ -119,7 +119,7 @@ Item {
                             color: Theme.foreground
                             opacity: 0.6
                             font.family: Theme.fontName
-                            font.pixelSize: 10 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                         }
                     }
                 }
@@ -137,7 +137,7 @@ Item {
                 text: "Special"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: true
             }
 
@@ -171,7 +171,7 @@ Item {
                             color: Theme.foreground
                             opacity: 0.75
                             font.family: Theme.fontName
-                            font.pixelSize: 10 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                             horizontalAlignment: Text.AlignHCenter
                         }
                         Text {
@@ -180,7 +180,7 @@ Item {
                             color: Theme.foreground
                             opacity: 0.4
                             font.family: Theme.fontName
-                            font.pixelSize: 9 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                         }
                     }
                 }

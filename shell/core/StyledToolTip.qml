@@ -32,7 +32,7 @@ ToolTip {
         text: root.text
         color: Theme.selected
         font.family: Theme.fontName
-        font.pixelSize: 14 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         font.bold: true
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

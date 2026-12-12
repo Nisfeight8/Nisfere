@@ -44,7 +44,7 @@ Item {
                     text: "Light Mode"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
                 ToggleSwitch {
@@ -70,7 +70,7 @@ Item {
                     text: "Static Themes"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -88,7 +88,7 @@ Item {
                     color: Theme.foreground
                     opacity: 0.4
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
 
                 Flow {
@@ -156,7 +156,7 @@ Item {
                                 text: modelData.name
                                 color: isSelected ? Theme.selected : Theme.foreground
                                 font.family: Theme.fontName
-                                font.pixelSize: 10 * root.uiScale
+                                font.pixelSize: Theme.fontCaption * root.uiScale
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                             }

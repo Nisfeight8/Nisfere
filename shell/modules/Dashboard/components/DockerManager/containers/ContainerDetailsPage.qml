@@ -57,7 +57,7 @@ Rectangle {
         anchors.centerIn: parent
         color: Theme.foregroundAlt
         font.family: Theme.fontName
-        font.pixelSize: 14 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         text: "Loading..."
         visible: !root.details
     }
@@ -112,13 +112,13 @@ Rectangle {
                 Text {
                     color: Theme.foreground
                     font.bold: true
-                    font.pixelSize: 18 * root.uiScale
+                    font.pixelSize: Theme.fontHeading * root.uiScale
                     text: root.details ? root.details.name : ""
                 }
                 Text {
                     color: Theme.foregroundAlt
                     elide: Text.ElideRight
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     text: "Image: " + (root.details ? root.details.image : "")
                     width: parent.width
                 }
@@ -190,7 +190,7 @@ Rectangle {
 
                 Text {
                     color: Theme.color4
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     text: "Status: " + (root.details ? root.details.status : "")
                 }
                 Item {
@@ -204,7 +204,7 @@ Rectangle {
                 Text {
                     color: Theme.color10
                     font.bold: true
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     text: "CPU: " + DockerService.liveCpu
                 }
                 LucideIcon {
@@ -215,7 +215,7 @@ Rectangle {
                 Text {
                     color: Theme.color11
                     font.bold: true
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     text: "RAM: " + DockerService.liveRam
                 }
             }
@@ -224,7 +224,7 @@ Rectangle {
             color: Theme.foreground
             font.bold: true
             font.family: Theme.fontName
-            font.pixelSize: 16 * root.uiScale
+            font.pixelSize: Theme.fontTitle * root.uiScale
             text: "Recent Logs"
         }
         Rectangle {
@@ -248,7 +248,7 @@ Rectangle {
 
                     color: Theme.color2
                     font.family: "Monospace"
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     readOnly: true
                     selectByMouse: true
                     text: DockerService.liveLogs

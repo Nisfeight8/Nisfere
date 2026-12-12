@@ -93,14 +93,14 @@ Item {
                     text: "Color Themes"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                 }
                 Text {
                     text: root.loading ? "Loading..." : root.results.length + " themes available"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.45
                 }
             }
@@ -113,7 +113,7 @@ Item {
                 text: "Light"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 12 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 opacity: root.activeMode === "light" ? 1.0 : 0.4
             }
             ToggleSwitch {
@@ -125,7 +125,7 @@ Item {
                 text: "Dark"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 12 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 opacity: root.activeMode === "dark" ? 1.0 : 0.4
             }
         }

@@ -154,7 +154,7 @@ Item {
             text: root.baseWorkspaceId + "–" + (root.baseWorkspaceId + root.workspacesShown - 1)
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             opacity: 0.4
         }
 

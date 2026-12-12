@@ -107,7 +107,7 @@ BarWidget {
                 color: Theme.foreground
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: 17 * winPopup.uiScale
+                font.pixelSize: Theme.fontHeading * winPopup.uiScale
                 text: root.hasWindow ? root.windowClass : "System"
             }
             Text {
@@ -115,7 +115,7 @@ BarWidget {
                 Layout.maximumWidth: 320 * winPopup.uiScale
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 12 * winPopup.uiScale
+                font.pixelSize: Theme.fontBody * winPopup.uiScale
                 horizontalAlignment: Text.AlignHCenter
                 opacity: 0.8
                 text: root.hasWindow ? root.windowTitle : "You are viewing the Desktop."

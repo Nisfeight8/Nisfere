@@ -97,7 +97,7 @@ Rectangle {
                 text: root.label
                 color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? root.hoverColor : Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: root.isActive
                 elide: Text.ElideRight
                 Behavior on color {
@@ -112,7 +112,7 @@ Rectangle {
                 text: root.subLabel
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 9 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
                 opacity: 0.5
                 elide: Text.ElideRight
             }

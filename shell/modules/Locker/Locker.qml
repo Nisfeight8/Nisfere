@@ -105,7 +105,7 @@ WlSessionLock {
                         id: dateText
                         Layout.alignment: Qt.AlignHCenter
                         font.family: Theme.fontName
-                        font.pixelSize: 20 * lockContainer.uiScale
+                        font.pixelSize: Theme.fontHeading * lockContainer.uiScale
                         color: "white"
                         opacity: 0.7
 
@@ -215,7 +215,7 @@ WlSessionLock {
                             placeholderText: ""
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 16 * lockContainer.uiScale
+                            font.pixelSize: Theme.fontTitle * lockContainer.uiScale
                             horizontalAlignment: TextInput.AlignHCenter
                             enabled: !lockContainer.isAuthenticating
 
@@ -278,7 +278,7 @@ WlSessionLock {
                                 text: "Enter password..."
                                 color: Qt.rgba(1, 1, 1, 0.4)
                                 font.family: Theme.fontName
-                                font.pixelSize: 16 * lockContainer.uiScale
+                                font.pixelSize: Theme.fontTitle * lockContainer.uiScale
                                 visible: passwordInput.text.length === 0
                             }
                         }
@@ -289,7 +289,7 @@ WlSessionLock {
                         Layout.alignment: Qt.AlignHCenter
                         color: Theme.color1
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * lockContainer.uiScale
+                        font.pixelSize: Theme.fontBody * lockContainer.uiScale
                         opacity: 0
                         Behavior on opacity {
                             Anim {
@@ -349,7 +349,7 @@ WlSessionLock {
                         Text {
                             text: Math.round(WeatherService.temperature) + "°C"
                             font.family: Theme.fontName
-                            font.pixelSize: 16 * lockContainer.uiScale
+                            font.pixelSize: Theme.fontTitle * lockContainer.uiScale
                             color: Theme.foreground
                         }
                     }
@@ -379,7 +379,7 @@ WlSessionLock {
                             Layout.fillWidth: true
                             text: MediaService.title
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * lockContainer.uiScale
+                            font.pixelSize: Theme.fontBody * lockContainer.uiScale
                             color: Theme.foreground
                             elide: Text.ElideRight
                         }
@@ -445,7 +445,7 @@ WlSessionLock {
                         Text {
                             text: KeyboardService.currentLayout.toUpperCase()
                             font.family: Theme.fontName
-                            font.pixelSize: 16 * lockContainer.uiScale
+                            font.pixelSize: Theme.fontTitle * lockContainer.uiScale
                             font.bold: true
                             color: Theme.foreground
                         }

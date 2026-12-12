@@ -70,13 +70,13 @@ Rectangle {
                         color: Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 15 * root.uiScale
+                        font.pixelSize: Theme.fontTitle * root.uiScale
                         text: "Docker"
                     }
                     Text {
                         color: Theme.foregroundAlt
                         font.family: Theme.fontName
-                        font.pixelSize: 10 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: root.projectsArray.length + " projects · " + DockerService.standaloneContainers.length + " standalone"
                     }
                 }
@@ -105,7 +105,7 @@ Rectangle {
                         color: badge.bc
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: badge.hasError ? "Error" : DockerService.runningContainers + "/" + DockerService.totalContainers + " running"
                     }
                 }
@@ -144,7 +144,7 @@ Rectangle {
                     color: Theme.color1
                     elide: Text.ElideRight
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     text: DockerService.errorMessage !== "" ? DockerService.errorMessage : (DockerService.lastActionErrorAction + ": " + DockerService.lastActionError)
                     verticalAlignment: Text.AlignVCenter
                 }

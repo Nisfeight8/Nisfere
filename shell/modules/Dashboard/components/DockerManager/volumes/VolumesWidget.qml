@@ -58,13 +58,13 @@ Rectangle {
                         color: Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 15 * root.uiScale
+                        font.pixelSize: Theme.fontTitle * root.uiScale
                         text: "Volumes"
                     }
                     Text {
                         color: Theme.foregroundAlt
                         font.family: Theme.fontName
-                        font.pixelSize: 10 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: DockerService.dockerVolumes.length + " volumes"
                     }
                 }
@@ -113,7 +113,7 @@ Rectangle {
                     color: Theme.color1
                     elide: Text.ElideRight
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     text: DockerService.errorMessage !== "" ? DockerService.errorMessage : (DockerService.lastActionErrorAction + ": " + DockerService.lastActionError)
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -147,7 +147,7 @@ Rectangle {
                     color: Theme.foreground
                     opacity: 0.4
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     text: "No volumes"
                 }
             }

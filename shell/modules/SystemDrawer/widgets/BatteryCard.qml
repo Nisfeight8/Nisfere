@@ -43,13 +43,13 @@ Item {
                     Layout.fillWidth: true
                     color: Theme.foreground
                     font.bold: true
-                    font.pixelSize: 14 * batteryCard.uiScale
+                    font.pixelSize: Theme.fontTitle * batteryCard.uiScale
                     text: "Battery"
                 }
                 Text {
                     color: Theme.foreground
                     font.bold: true
-                    font.pixelSize: 14 * batteryCard.uiScale
+                    font.pixelSize: Theme.fontTitle * batteryCard.uiScale
                     text: BatteryService.percentage + "%"
                 }
             }
@@ -81,7 +81,7 @@ Item {
 
             Text {
                 color: Theme.foreground
-                font.pixelSize: 11 * batteryCard.uiScale
+                font.pixelSize: Theme.fontCaption * batteryCard.uiScale
                 opacity: 0.6
                 text: BatteryService.timeText
             }

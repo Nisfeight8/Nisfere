@@ -173,7 +173,7 @@ Item {
                     Text {
                         color: MediaColors.accent
                         font.family: Theme.fontName
-                        font.pixelSize: 14 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         text: Icons.getPlayerIcon(MediaService.active)
                     }
                     Text {
@@ -182,7 +182,7 @@ Item {
                         font.bold: true
                         font.family: Theme.fontName
                         font.letterSpacing: 2.
-                        font.pixelSize: 11 * root.uiScale
+                        font.pixelSize: Theme.fontCaption * root.uiScale
                         text: MediaService.hasPlayer ? MediaService.active.identity.toUpperCase() : "NO ACTIVE PLAYER"
                     }
                     LucideIcon {
@@ -248,7 +248,7 @@ Item {
                                     font.bold: true
                                     font.family: Theme.fontName
                                     font.letterSpacing: 1.5
-                                    font.pixelSize: 11 * root.uiScale
+                                    font.pixelSize: Theme.fontCaption * root.uiScale
                                     text: MediaService.getIdentity(modelData).toUpperCase()
                                     Behavior on color {
                                         AnimColor {
@@ -286,7 +286,7 @@ Item {
                     elide: Text.ElideRight
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 34 * root.uiScale
+                    font.pixelSize: Theme.fontDisplay * root.uiScale
                     horizontalAlignment: Text.AlignHCenter
                     maximumLineCount: 2
                     text: MediaService.title
@@ -298,7 +298,7 @@ Item {
                     color: Theme.foreground
                     elide: Text.ElideRight
                     font.family: Theme.fontName
-                    font.pixelSize: 24 * root.uiScale
+                    font.pixelSize: Theme.fontHeading * root.uiScale
                     horizontalAlignment: Text.AlignHCenter
                     opacity: 0.7
                     text: MediaService.artist !== "" ? MediaService.artist : "Unknown Artist"
@@ -314,20 +314,20 @@ Item {
                     color: MediaColors.accent
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     text: formatTime(MediaService.position)
                 }
                 Text {
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.3
                     text: "/"
                 }
                 Text {
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.7
                     text: root.formatTime(MediaService.length)
                 }

@@ -110,7 +110,7 @@ Item {
                     text: SystemInfo.username
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 16 * root.uiScale
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                     opacity: 0.75
                 }

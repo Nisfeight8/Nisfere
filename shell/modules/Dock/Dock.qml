@@ -357,7 +357,7 @@ BaseDrawer {
                                         elide: Text.ElideRight
                                         color: Theme.foreground
                                         font.family: Theme.fontName
-                                        font.pixelSize: 13 * Theme.scaleFor(dockRoot.screen)
+                                        font.pixelSize: Theme.fontBody * Theme.scaleFor(dockRoot.screen)
                                         text: {
                                             if (!pinPopup.targetItem)
                                                 return "";

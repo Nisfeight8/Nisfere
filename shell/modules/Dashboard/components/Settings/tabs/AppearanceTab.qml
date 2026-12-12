@@ -56,7 +56,7 @@ Item {
                     text: "Profile"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -97,13 +97,13 @@ Item {
                             text: "Profile Picture"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: "Shown on the lock screen and system drawer"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 10 * root.uiScale
+                            font.pixelSize: Theme.fontCaption * root.uiScale
                             opacity: 0.5
                         }
                         RowLayout {
@@ -153,7 +153,7 @@ Item {
                     text: "General"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -167,13 +167,13 @@ Item {
                             text: "Corner Radius"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(radiusSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -199,13 +199,13 @@ Item {
                             text: "Workspaces Per Monitor"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(workspacesSlider.value)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -229,7 +229,7 @@ Item {
                         text: "Font"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                     }
                     TextField {
                         id: fontField
@@ -237,7 +237,7 @@ Item {
                         text: root.shared.fontName ?? ""
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                         selectByMouse: true
 
                         background: Rectangle {
@@ -274,7 +274,7 @@ Item {
                     text: "Shell Layout"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
 
@@ -288,13 +288,13 @@ Item {
                             text: "Bar Height"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(barHeightSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -318,7 +318,7 @@ Item {
                         text: "Enable Widget Borders"
                         color: Theme.foreground
                         font.family: Theme.fontName
-                        font.pixelSize: 13 * root.uiScale
+                        font.pixelSize: Theme.fontBody * root.uiScale
                     }
                     ToggleSwitch {
                         checked: root.shell.enableWidgetBorders ?? true
@@ -339,13 +339,13 @@ Item {
                             text: "Screen Border Size"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: Math.round(screenBorderSlider.value) + "px"
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }
@@ -372,13 +372,13 @@ Item {
                             text: "Widget Opacity"
                             color: Theme.foreground
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                         }
                         Text {
                             text: widgetOpacitySlider.value.toFixed(2)
                             color: Theme.selected
                             font.family: Theme.fontName
-                            font.pixelSize: 13 * root.uiScale
+                            font.pixelSize: Theme.fontBody * root.uiScale
                             font.bold: true
                         }
                     }

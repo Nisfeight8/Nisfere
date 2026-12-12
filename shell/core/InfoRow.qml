@@ -19,13 +19,13 @@ RowLayout {
         color: Theme.foreground
         opacity: 0.7
         font.family: Theme.fontName
-        font.pixelSize: 13 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
     }
     Text {
         text: root.value
         color: root.valueColor
         font.family: Theme.fontName
-        font.pixelSize: 13 * root.uiScale
+        font.pixelSize: Theme.fontBody * root.uiScale
         font.bold: root.valueBold
 
         Behavior on color {

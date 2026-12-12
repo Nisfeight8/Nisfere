@@ -130,7 +130,7 @@ FocusScope {
             text: ScreenshotService.countdown
             color: Theme.selected
             font.family: Theme.fontName
-            font.pixelSize: 42
+            font.pixelSize: 42 * root.uiScale
             font.bold: true
         }
     }

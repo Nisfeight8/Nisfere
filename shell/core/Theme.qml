@@ -32,6 +32,17 @@ QtObject {
     readonly property int screenBorderSize: StyleSettings.screenBorderSize
     readonly property int widgetBorderWidth: enableWidgetBorders ? 1 : 0
 
+    // ── Font sizes, to be multiplied by uiScale ────────────────────
+    // Use these instead of plain numbers, so the same kind of text has
+    // the same size everywhere. Exceptions are text sized by its
+    // container (bar widgets, overview cards, gauges) and a few large
+    // one-offs, like the lock screen clock.
+    readonly property int fontCaption: 11 // secondary info, section labels
+    readonly property int fontBody: 13    // default
+    readonly property int fontTitle: 15   // cards, dialogs, main inputs
+    readonly property int fontHeading: 18 // pages
+    readonly property int fontDisplay: 32 // the main thing on screen
+
     // ── Base colors → from Colors.qml, with widgetOpacity ACTUALLY
     // applied this time. background/backgroundAlt take widgetOpacity
     // as their alpha channel — every widget that already does

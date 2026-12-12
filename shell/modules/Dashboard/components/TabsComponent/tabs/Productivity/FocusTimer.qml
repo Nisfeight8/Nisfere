@@ -78,7 +78,7 @@ Item {
                     text: FocusService.formatDuration() + " session"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     opacity: 0.5
                 }
             }

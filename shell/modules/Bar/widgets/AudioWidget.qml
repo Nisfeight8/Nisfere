@@ -105,7 +105,7 @@ BarWidget {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * audioPopup.uiScale
+                    font.pixelSize: Theme.fontTitle * audioPopup.uiScale
                     text: "Audio Settings"
                 }
             }
@@ -123,7 +123,7 @@ BarWidget {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 10 * audioPopup.uiScale
+                    font.pixelSize: Theme.fontCaption * audioPopup.uiScale
                     opacity: 0.5
                     text: "OUTPUT DEVICE"
                 }
@@ -169,7 +169,7 @@ BarWidget {
                         color: Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * audioPopup.uiScale
+                        font.pixelSize: Theme.fontBody * audioPopup.uiScale
                         horizontalAlignment: Text.AlignRight
                         text: Math.round(AudioService.volume * 100) + "%"
                     }
@@ -183,7 +183,7 @@ BarWidget {
                     color: Theme.foreground
                     font.bold: true
                     font.family: Theme.fontName
-                    font.pixelSize: 10 * audioPopup.uiScale
+                    font.pixelSize: Theme.fontCaption * audioPopup.uiScale
                     opacity: 0.5
                     text: "INPUT DEVICE"
                 }
@@ -233,7 +233,7 @@ BarWidget {
                         color: Theme.foreground
                         font.bold: true
                         font.family: Theme.fontName
-                        font.pixelSize: 12 * audioPopup.uiScale
+                        font.pixelSize: Theme.fontBody * audioPopup.uiScale
                         horizontalAlignment: Text.AlignRight
                         text: Math.round(AudioService.sourceVolume * 100) + "%"
                     }

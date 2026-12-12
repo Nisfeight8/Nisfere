@@ -313,7 +313,7 @@ BaseDrawer {
                                         color: index === contentRoot.activeTabIndex ? Theme.backgroundAlt : Theme.foreground
                                         elide: Text.ElideRight
                                         font.family: Theme.fontName
-                                        font.pixelSize: 12 * Theme.scaleFor(terminalRoot.screen)
+                                        font.pixelSize: Theme.fontBody * Theme.scaleFor(terminalRoot.screen)
                                     }
                                 }
                                 IconButton {

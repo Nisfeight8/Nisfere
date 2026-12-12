@@ -144,7 +144,7 @@ Item {
                                     color: Theme.foreground
                                     elide: Text.ElideRight
                                     font.bold: true
-                                    font.pixelSize: 13 * root.uiScale
+                                    font.pixelSize: Theme.fontBody * root.uiScale
                                     text: model.name !== "" ? model.name : model.deviceName
                                 }
 
@@ -153,7 +153,7 @@ Item {
 
                                     Text {
                                         color: model.connected ? Theme.selected : Theme.foreground
-                                        font.pixelSize: 11 * root.uiScale
+                                        font.pixelSize: Theme.fontCaption * root.uiScale
                                         opacity: model.connected ? 1.0 : 0.6
                                         text: {
                                             if (deviceCard._pending)
@@ -183,7 +183,7 @@ Item {
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
                                             color: Theme.foreground
-                                            font.pixelSize: 11 * root.uiScale
+                                            font.pixelSize: Theme.fontCaption * root.uiScale
                                             text: "•  " + Math.round(model.battery * 100) + "%"
                                         }
 

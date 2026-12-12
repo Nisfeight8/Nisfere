@@ -41,7 +41,7 @@ Item {
             text: root.message
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontBody
             opacity: 0.5
             horizontalAlignment: Text.AlignHCenter
         }

@@ -164,7 +164,7 @@ Item {
             text: root.windowData?.title ?? ""
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
         }

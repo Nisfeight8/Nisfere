@@ -155,14 +155,14 @@ FocusScope {
                     text: "Recording..."
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                 }
                 Text {
                     text: ScreenRecordService.formatDuration()
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     opacity: 0.6
                 }
             }

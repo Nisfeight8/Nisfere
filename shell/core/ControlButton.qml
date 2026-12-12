@@ -89,7 +89,7 @@ GlassCard {
                     text: root.title
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -98,7 +98,7 @@ GlassCard {
                     text: root.subtitle
                     color: root.isActive ? Theme.selected : Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 11 * root.uiScale
+                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: root.isActive ? 0.85 : 0.55
                     elide: Text.ElideRight
                     Behavior on color {

@@ -66,7 +66,7 @@ Item {
                     color: Theme.foreground
                     opacity: 0.85
                     font.family: Theme.fontName
-                    font.pixelSize: 12 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
             }
         }
@@ -80,7 +80,7 @@ Item {
                 text: "Algorithm"
                 color: Theme.foreground
                 font.family: Theme.fontName
-                font.pixelSize: 13 * root.uiScale
+                font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: true
             }
 
@@ -117,13 +117,13 @@ Item {
                     text: "Saturation"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
                 Text {
                     text: saturationSlider.value.toFixed(2)
                     color: Theme.selected
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
             }
@@ -150,13 +150,13 @@ Item {
                     text: "Background Saturation"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
                 Text {
                     text: bgSaturationSlider.value.toFixed(2)
                     color: Theme.selected
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
             }
@@ -183,13 +183,13 @@ Item {
                     text: "Contrast"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
                 Text {
                     text: contrastSlider.value.toFixed(2)
                     color: Theme.selected
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
             }
@@ -218,13 +218,13 @@ Item {
                     text: "Sample Resolution"
                     color: Theme.foreground
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
                 Text {
                     text: Math.round(resizeSlider.value) + "px"
                     color: Theme.selected
                     font.family: Theme.fontName
-                    font.pixelSize: 13 * root.uiScale
+                    font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
             }
@@ -244,7 +244,7 @@ Item {
                 color: Theme.foreground
                 opacity: 0.45
                 font.family: Theme.fontName
-                font.pixelSize: 11 * root.uiScale
+                font.pixelSize: Theme.fontCaption * root.uiScale
             }
         }
 
