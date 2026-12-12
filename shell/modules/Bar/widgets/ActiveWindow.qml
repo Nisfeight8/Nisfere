@@ -125,7 +125,7 @@ BarWidget {
                 id: captureView
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8 * winPopup.uiScale
-                captureSource: root.captureActive ? root.activeWin.wayland : null
+                captureSource: root.captureActive ? (root.activeWin?.wayland ?? null) : null
                 constraintSize: Qt.size(320 * winPopup.uiScale, 200 * winPopup.uiScale)
                 live: true
                 visible: false
