@@ -230,6 +230,99 @@ Item {
                     enabled: StyleSettings.enableWidgetBorders
                     uiScale: root.uiScale
                 }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2 * root.uiScale
+                        Text {
+                            text: "Windows Follow Style"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Borders, gaps, shadows and how they move"
+                            color: Theme.foreground
+                            elide: Text.ElideRight
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            opacity: 0.5
+                        }
+                    }
+                    ToggleSwitch {
+                        checked: ThemeActions.windowsFollowStyle
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setWindowsFollowStyle(!checked)
+                    }
+                }
+            }
+
+            InfoDivider {
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+            }
+
+            // ── Motion (shared scope: Hyprland uses it too) ─────
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                spacing: 12 * root.uiScale
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Animations"
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontBody * root.uiScale
+                        font.bold: true
+                    }
+                    ToggleSwitch {
+                        checked: root.shared.animationsEnabled ?? true
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("animationsEnabled", !checked, "shared")
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4 * root.uiScale
+                    enabled: root.shared.animationsEnabled ?? true
+                    opacity: enabled ? 1 : 0.4
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Animation Speed"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            text: speedSlider.value.toFixed(1) + "x"
+                            color: Theme.selected
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                            font.bold: true
+                        }
+                    }
+                    CustomSlider {
+                        id: speedSlider
+                        Layout.fillWidth: true
+                        from: 0.5
+                        to: 2
+                        stepSize: 0.1
+                        uiScale: root.uiScale
+                        value: root.shared.animationSpeed ?? 1
+                        onMoved: root._debouncedSet("animationSpeed", Math.round(value * 10) / 10, "shared")
+                    }
+                }
             }
 
             InfoDivider {

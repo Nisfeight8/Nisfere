@@ -34,6 +34,12 @@ return {
     blurPopups            = true,
     blurShell             = false,
     ------------------
+    ---- ANIMATIONS --
+    ------------------
+    animationsEnabled     = true,
+    animationSpeed        = 1.0,
+    windowMotion          = "glass",
+    ------------------
     ---- SHADOW ------
     ------------------
     shadowEnabled         = true,

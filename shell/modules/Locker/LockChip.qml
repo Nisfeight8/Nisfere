@@ -38,7 +38,7 @@ Rectangle {
     }
     Behavior on scale {
         Anim {
-            type: Anim.FastEffects
+            type: Anim.Press
         }
     }
 

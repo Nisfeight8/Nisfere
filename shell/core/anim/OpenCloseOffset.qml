@@ -18,7 +18,7 @@ Item {
     // Set this to open/close. 0 = fully open, 1 = fully closed.
     property bool opened: false
     property real offset: 1.0
-    property int animType: Anim.DefaultSpatial
+    property int animType: Anim.Open
     property int closeAnimType: Anim.SpatialExit
 
     onOpenedChanged: {

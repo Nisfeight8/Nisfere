@@ -33,7 +33,11 @@ NumberAnimation {
         SpatialExit,
         // Size changes that follow content. No overshoot, unlike
         // FastSpatial, which would briefly outgrow the content.
-        Resize
+        Resize,
+        // Panels sliding in. See AnimTokens.curveOpen.
+        Open,
+        // Buttons that change size when pressed or hovered.
+        Press
     }
 
     property int type: Anim.DefaultSpatial
@@ -72,6 +76,10 @@ NumberAnimation {
             return AnimTokens.durationSpatialExit;
         case Anim.Resize:
             return AnimTokens.durationResize;
+        case Anim.Open:
+            return AnimTokens.durationDefaultSpatial;
+        case Anim.Press:
+            return AnimTokens.durationPress;
         default:
             return AnimTokens.durationNormal;
         }
@@ -95,7 +103,11 @@ NumberAnimation {
         case Anim.DataReveal:
             return AnimTokens.curveStandardDecel;
         case Anim.FastToggle:
-            return AnimTokens.curveStandardDecel;
+            return AnimTokens.curveFastToggle;
+        case Anim.Open:
+            return AnimTokens.curveOpen;
+        case Anim.Press:
+            return AnimTokens.curvePress;
         case Anim.SpatialExit:
             return AnimTokens.curveStandardAccel;
         case Anim.EmphasizedSmall:

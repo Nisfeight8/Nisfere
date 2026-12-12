@@ -56,12 +56,15 @@ Singleton {
             root._settingAnswered();
             root.settingUpdated(payload.success ?? false, payload.key ?? "", payload.scope ?? "shared");
             break;
+        case "settings_updated":
+            root._settingAnswered();
+            break;
         case "chroma_setting_updated":
             root._settingAnswered();
             root.chromaSettingUpdated(payload.success ?? false, payload.key ?? "", payload.value, payload.reapplied ?? false);
             break;
         case "error":
-            if (payload.action === "set_setting" || payload.action === "set_chroma_setting")
+            if (payload.action === "set_setting" || payload.action === "set_settings" || payload.action === "set_chroma_setting")
                 root._settingAnswered();
             console.warn("ThemeActions: daemon error for action '" + (payload.action ?? "?") + "':", payload.error);
             break;
@@ -108,35 +111,68 @@ Singleton {
         _settingDebounce.restart();
     }
 
-    // How solid the panels are, for a slider. The blur behind them is Hyprland's, and it
-    // is only turned on while there is something to see through.
+    // How solid the panels are, for a slider. The blur
+    // behind them is Hyprland's, and it is only turned on while there is
+    // something to see through.
     function setOpacity(value) {
         setSettingDebounced("widgetOpacity", value, "shell");
         setSettingDebounced("blurShell", value < 1, "hyprland");
     }
 
-    // Switches to one of Styles.presets. Corners, outlines and opacity go
-    // to the ones the user had with it, or else to its own.
+    // Whether the windows change along with the shell: borders, gaps,
+    // shadows and the way they move.
+    readonly property bool windowsFollowStyle: ThemeState.shell.windowsFollowStyle ?? true
+
+    function setWindowsFollowStyle(follow) {
+        _queueSetting("set_setting", "windowsFollowStyle", follow, "shell");
+        _queueWindowLook(follow, StyleSettings.style, StyleSettings.outlineColor);
+        _sendNextSetting();
+    }
+    function setOutlineColor(name) {
+        _queueSetting("set_setting", "outlineColor", name, "shell");
+        _queueWindowLook(windowsFollowStyle, StyleSettings.style, name);
+        _sendNextSetting();
+    }
+    function _queueWindowLook(follow, style, outlineColor) {
+        _queueSetting("set_setting", "windowMotion", follow ? style : Styles.fallback, "hyprland");
+        _queueSetting("set_setting", "windowBorderColor", follow ? outlineColor : "auto", "hyprland");
+    }
+
+    // Switches to one of Styles.presets. What the user can change goes to
+    // what they had with it, or else to the style's own.
     function setStyle(name) {
         const from = StyleSettings.style;
         if (name === from)
             return;
         const shell = ThemeState.shell;
         const preset = Styles.get(name);
-        setSetting("style", name, "shell");
-        setSetting("radius", shell[name + "Radius"] ?? preset.radius, "shared");
-        setSetting("enableWidgetBorders", shell[name + "Outline"] ?? preset.outline, "shell");
         const opacity = shell[name + "Opacity"] ?? preset.opacity;
-        setSetting("widgetOpacity", opacity, "shell");
-        setSetting("blurShell", opacity < 1, "hyprland");
-        setSetting(from + "Radius", ThemeState.shared.radius ?? StyleSettings.radius, "shell");
-        setSetting(from + "Outline", StyleSettings.enableWidgetBorders, "shell");
-        setSetting(from + "Opacity", StyleSettings.widgetOpacity, "shell");
+        const queue = (key, value, scope) => _queueSetting("set_setting", key, value, scope);
+
+        queue(from + "Radius", ThemeState.shared.radius ?? StyleSettings.radius, "shell");
+        queue(from + "Outline", StyleSettings.enableWidgetBorders, "shell");
+        queue(from + "Opacity", StyleSettings.widgetOpacity, "shell");
+        queue("style", name, "shell");
+        queue("radius", shell[name + "Radius"] ?? preset.radius, "shared");
+        queue("enableWidgetBorders", shell[name + "Outline"] ?? preset.outline, "shell");
+        queue("widgetOpacity", opacity, "shell");
+        queue("blurShell", opacity < 1, "hyprland");
+
+        if (windowsFollowStyle) {
+            _queueWindowLook(true, name, StyleSettings.outlineColor);
+            for (const key in preset.windows) {
+                const current = ThemeState.hyprland[key];
+                if (current !== undefined)
+                    queue(from + "_" + key, current, "shell");
+                queue(key, shell[name + "_" + key] ?? preset.windows[key], "hyprland");
+            }
+        }
+        _sendNextSetting();
     }
 
-    // Settings are sent one at a time, each after the previous answer.
-    // The daemon runs commands concurrently and every one of them rewrites
-    // the whole state file, so two at once could undo each other.
+    // Each command is sent after the previous answer. Settings that wait
+    // together go as one: the daemon rewrites every config and Hyprland
+    // reloads its own for each command, not for each setting.
     // Keyed by setting, so only the latest value of each is sent.
     property var _queuedSettings: ({})
     property bool _settingInFlight: false
@@ -167,8 +203,24 @@ Singleton {
         const id = Object.keys(root._queuedSettings)[0];
         if (root._settingInFlight || id === undefined)
             return;
-        const next = root._queuedSettings[id];
+        let next = root._queuedSettings[id];
         delete root._queuedSettings[id];
+        if (next.action === "set_setting") {
+            const all = [next.payload];
+            for (const other of Object.keys(root._queuedSettings)) {
+                if (root._queuedSettings[other].action !== "set_setting")
+                    continue;
+                all.push(root._queuedSettings[other].payload);
+                delete root._queuedSettings[other];
+            }
+            if (all.length > 1)
+                next = {
+                    action: "set_settings",
+                    payload: {
+                        settings: all
+                    }
+                };
+        }
         root._settingInFlight = true;
         _settingAnswerTimeout.restart();
         SocketService.sendCommand("theme", next.action, next.payload);

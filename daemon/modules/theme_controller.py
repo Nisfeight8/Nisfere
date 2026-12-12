@@ -65,6 +65,18 @@ class PreviewWallpaperPayload:
 
 
 @dataclass
+class SetSettingsPayload:
+    """Several settings at once, each with what SetSettingPayload takes."""
+
+    settings: list
+
+    def __post_init__(self):
+        if not isinstance(self.settings, list) or not self.settings:
+            raise ValueError("settings must be a non-empty list")
+        self.settings = [SetSettingPayload(**s) for s in self.settings]
+
+
+@dataclass
 class SetSettingPayload:
     key: str
     value: object
@@ -180,6 +192,21 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 await sock.send(
                     {
                         "type": "setting_updated",
+                        "payload": result,
+                    }
+                )
+
+            case "set_settings":
+                # For changes that go together, like switching the style:
+                # the configs are rendered (and Hyprland reloads) once.
+                p = SetSettingsPayload(**payload)
+                result = await _run_exclusive(
+                    theme_manager.set_settings,
+                    [(s.key, s.value, s.scope) for s in p.settings],
+                )
+                await sock.send(
+                    {
+                        "type": "settings_updated",
                         "payload": result,
                     }
                 )

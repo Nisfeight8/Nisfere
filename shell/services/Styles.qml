@@ -5,8 +5,8 @@ import Quickshell
 // from another is here: to add a style, add it below. Widgets read these
 // through Theme, never directly.
 //
-// radius, outline and opacity are only starting points. The user can change
-// them (Settings > Appearance), and each style remembers its own.
+// radius, outline, opacity and windows are only starting points. The user can
+// change them in the settings, and each style remembers its own.
 Singleton {
     readonly property var presets: ({
             glass: {
@@ -38,7 +38,25 @@ Singleton {
                 // Buttons are always round at the ends.
                 pillButtons: false,
                 // Thick sliders with an upright handle (SliderTrack).
-                thickSliders: false
+                thickSliders: false,
+                // Motion: how long everything takes next to the normal,
+                // how much it overshoots ("none", "some" or "lots"), and
+                // the curve panels open with. How windows move is in
+                // dots/hypr/modules/animations.lua.
+                motion: {
+                    duration: 1,
+                    bounce: "some",
+                    open: [0.38, 1, 0.22, 1, 1, 1]
+                },
+                // What Hyprland's own settings are set to along with the
+                // style (see ThemeActions.setStyle).
+                windows: {
+                    windowBorderSize: 2,
+                    windowGapsIn: 6,
+                    windowGapsOut: 10,
+                    shadowEnabled: true,
+                    shadowRange: 15
+                }
             },
             material: {
                 label: "Material",
@@ -57,7 +75,19 @@ Singleton {
                 hoverTint: 0.34,
                 hoverOutline: false,
                 pillButtons: true,
-                thickSliders: true
+                thickSliders: true,
+                motion: {
+                    duration: 1.1,
+                    bounce: "lots",
+                    open: [0.05, 0.7, 0.1, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 0,
+                    windowGapsIn: 6,
+                    windowGapsOut: 12,
+                    shadowEnabled: true,
+                    shadowRange: 25
+                }
             },
             minimal: {
                 label: "Minimal",
@@ -76,7 +106,19 @@ Singleton {
                 hoverTint: 0.18,
                 hoverOutline: false,
                 pillButtons: false,
-                thickSliders: false
+                thickSliders: false,
+                motion: {
+                    duration: 0.6,
+                    bounce: "none",
+                    open: [0.2, 0.8, 0.2, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 1,
+                    windowGapsIn: 4,
+                    windowGapsOut: 6,
+                    shadowEnabled: false,
+                    shadowRange: 15
+                }
             },
             outline: {
                 label: "Outline",
@@ -95,7 +137,19 @@ Singleton {
                 hoverTint: 0.1,
                 hoverOutline: true,
                 pillButtons: false,
-                thickSliders: false
+                thickSliders: false,
+                motion: {
+                    duration: 0.8,
+                    bounce: "none",
+                    open: [0.2, 0.9, 0.2, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 2,
+                    windowGapsIn: 6,
+                    windowGapsOut: 12,
+                    shadowEnabled: false,
+                    shadowRange: 15
+                }
             },
             frosted: {
                 label: "Frosted",
@@ -114,7 +168,19 @@ Singleton {
                 hoverTint: 0.3,
                 hoverOutline: false,
                 pillButtons: false,
-                thickSliders: false
+                thickSliders: false,
+                motion: {
+                    duration: 1.35,
+                    bounce: "none",
+                    open: [0.25, 0.8, 0.2, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 1,
+                    windowGapsIn: 8,
+                    windowGapsOut: 14,
+                    shadowEnabled: true,
+                    shadowRange: 25
+                }
             }
         })
 

@@ -36,11 +36,18 @@ _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 # from day one — not just QML-side fallback constants nobody's ever
 # confirmed are actually in effect.
 _DEFAULT_SETTINGS: dict = {
-    "shared": {"radius": 20, "fontName": "Noto Nerd Font", "workspacesPerMonitor": 10},
+    "shared": {
+        "radius": 20,
+        "fontName": "Noto Nerd Font",
+        "workspacesPerMonitor": 10,
+        "animationsEnabled": True,
+        "animationSpeed": 1.0,
+    },
     "shell": {
         "style": "glass",
         "enableWidgetBorders": True,
         "outlineColor": "auto",
+        "windowsFollowStyle": True,
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,
@@ -58,6 +65,8 @@ _DEFAULT_SETTINGS: dict = {
         "blurPasses": 3,
         "blurPopups": True,
         "blurShell": False,
+        "windowMotion": "glass",
+        "windowBorderColor": "auto",
         "shadowEnabled": True,
         "shadowRange": 15,
         "shadowRenderPower": 4,
@@ -185,6 +194,26 @@ class ThemeManager:
 
         logger.info("Setting updated: %s.%s = %r", scope, key, value)
         return {"success": True, "key": key, "value": value, "scope": scope}
+
+    def set_settings(self, settings: list[tuple]) -> dict:
+        """
+        Like set_setting() for several (key, value, scope) at once, with a
+        single save and render. If any of them is invalid, none is saved.
+        """
+        for key, value, scope in settings:
+            _validate_setting(key, value, scope)
+        try:
+            state = self.state.set_settings(settings)
+            self.renderer.render_all(state.style)
+        except Exception as e:
+            logger.error("Failed to re-render templates for settings: %s", e)
+            return {"success": False, "error": str(e)}
+
+        logger.info(
+            "Settings updated: %s",
+            ", ".join(f"{scope}.{key} = {value!r}" for key, value, scope in settings),
+        )
+        return {"success": True}
 
     def set_chroma_setting(self, key: str, value) -> dict:
         """

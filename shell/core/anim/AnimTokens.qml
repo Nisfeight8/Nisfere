@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.services
 
 // Material 3 motion tokens — durations and easing curves.
 // These are the standard M3 motion-system constants (publicly documented
@@ -8,38 +9,57 @@ import QtQuick
 QtObject {
     id: root
 
-    // ── Durations (ms) ───────────────────────────────────────────
-    readonly property int durationSmall: 200
-    readonly property int durationNormal: 400
-    readonly property int durationLarge: 600
-    readonly property int durationExtraLarge: 1000
+    // Each style has its own pace and bounce (see Styles.qml), and the user
+    // can speed everything up or turn it off. Read straight from the state:
+    // StyleSettings animates itself with these.
+    readonly property var _motion: Styles.get(ThemeState.shell.style).motion
+    readonly property string _bounce: _motion.bounce
+    readonly property bool enabled: ThemeState.shared.animationsEnabled ?? true
+    readonly property real _factor: enabled ? _motion.duration / Math.max(0.1, ThemeState.shared.animationSpeed ?? 1) : 0
 
-    readonly property int durationFastSpatial: 350
-    readonly property int durationDefaultSpatial: 400
-    readonly property int durationSlowSpatial: 650
+    function _ms(normal) {
+        return Math.round(normal * _factor);
+    }
+
+    // ── Durations (ms) ───────────────────────────────────────────
+    readonly property int durationSmall: _ms(200)
+    readonly property int durationNormal: _ms(400)
+    readonly property int durationLarge: _ms(600)
+    readonly property int durationExtraLarge: _ms(1000)
+
+    readonly property int durationFastSpatial: _ms(350)
+    readonly property int durationDefaultSpatial: _ms(400)
+    readonly property int durationSlowSpatial: _ms(650)
 
     // Closing a drawer/popup: shorter than opening and accelerating, so
     // it leaves right away instead of creeping through a long tail.
-    readonly property int durationSpatialExit: 250
+    readonly property int durationSpatialExit: _ms(250)
 
     // Widgets/rows that resize to fit their content.
-    readonly property int durationResize: 250
+    readonly property int durationResize: _ms(250)
 
     // Quick position slides that need to feel more immediate than the
     // general Spatial family (which starts at 350ms) — e.g. a toggle
     // switch's knob. Reuses curveStandardDecel below rather than a new
     // curve: same pure-decelerate character, just faster.
-    readonly property int durationFastToggle: 200
+    readonly property int durationFastToggle: _ms(200)
 
-    readonly property int durationFastEffects: 150
-    readonly property int durationDefaultEffects: 200
-    readonly property int durationSlowEffects: 300
+    // Buttons that shrink while pressed and grow under the pointer.
+    readonly property int durationPress: _ms(_bounce === "lots" ? 350 : 150)
+
+    // One turn of a spinner. It shows that something is running, so it
+    // never speeds up or stops.
+    readonly property int durationSpin: 1000
+
+    readonly property int durationFastEffects: _ms(150)
+    readonly property int durationDefaultEffects: _ms(200)
+    readonly property int durationSlowEffects: _ms(300)
 
     // Value-reveal animations (gauges, charts, sparklines filling in
     // to a new value) — not a spatial move, not a pure opacity/color
     // effect, so it gets its own bucket rather than being squeezed
     // into either. First introduced for CircularGauge's animatedValue.
-    readonly property int durationDataReveal: 800
+    readonly property int durationDataReveal: _ms(800)
 
     // ── Curves — control points for Easing.BezierSpline ──────────
     // Single-segment curves: [c1x, c1y, c2x, c2y, endx, endy]
@@ -52,8 +72,13 @@ QtObject {
     readonly property var curveEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
     readonly property var curveEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
 
-    readonly property var curveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
-    readonly property var curveDefaultSpatial: [0.38, 1, 0.22, 1, 1, 1]
+    // Points above 1 go past the target and come back.
+    readonly property var curveFastSpatial: _bounce === "none" ? curveStandardDecel : [0.42, 1.67, 0.21, 0.9, 1, 1]
+    readonly property var curveDefaultSpatial: _bounce === "lots" ? [0.38, 1.21, 0.22, 1, 1, 1] : [0.38, 1, 0.22, 1, 1, 1]
+    readonly property var curveFastToggle: _bounce === "lots" ? [0.34, 1.4, 0.5, 1, 1, 1] : curveStandardDecel
+    readonly property var curvePress: _bounce === "lots" ? [0.34, 1.8, 0.5, 1, 1, 1] : curveFastEffects
+    // Opening a panel. Never past the target: it would come off its edge.
+    readonly property var curveOpen: _motion.open
     readonly property var curveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
 
     readonly property var curveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]

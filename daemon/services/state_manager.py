@@ -384,10 +384,18 @@ class StateManager:
 
     def set_setting(self, key: str, value, scope: str = "shared") -> ThemeState:
         """Updates ONE key in the given scope, preserving everything else."""
-        if scope not in _SCOPES:
-            raise ValueError(f"Invalid scope '{scope}', must be one of {_SCOPES}")
+        return self.set_settings([(key, value, scope)])
+
+    def set_settings(self, settings: list[tuple]) -> ThemeState:
+        """Updates several (key, value, scope) at once, with one save."""
+        for _, _, scope in settings:
+            if scope not in _SCOPES:
+                raise ValueError(
+                    f"Invalid scope '{scope}', must be one of {_SCOPES}"
+                )
         state = self._load_or_new()
-        state.style.setdefault(scope, {})[key] = value
+        for key, value, scope in settings:
+            state.style.setdefault(scope, {})[key] = value
         self.save(state)
         return state
 

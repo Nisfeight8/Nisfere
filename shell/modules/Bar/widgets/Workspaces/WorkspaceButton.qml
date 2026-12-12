@@ -50,9 +50,8 @@ Item {
                 return "";
             }
             Behavior on font.pixelSize {
-                NumberAnimation {
-                    duration: 150
-                    easing.type: Easing.OutBack
+                Anim {
+                    type: Anim.Press
                 }
             }
         }

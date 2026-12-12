@@ -112,9 +112,8 @@ Item {
                     }
                 }
                 Behavior on height {
-                    NumberAnimation {
-                        duration: 350
-                        easing.type: Easing.OutBack
+                    Anim {
+                        type: Anim.FastSpatial
                     }
                 }
             }

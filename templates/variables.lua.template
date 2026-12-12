@@ -1,10 +1,15 @@
+{# The color picked in Settings > Appearance, or else the accent. -#}
+{%- set borderColors = {
+    "foreground": foreground, "color1": color1, "color2": color2, "color3": color3,
+    "color4": color4, "color5": color5, "color6": color6,
+} -%}
 return {
     ------------------
     ---- COLORS ------
     ------------------
     bg_color              = "rgb({{ background | strip }})",
     fg_color              = "rgb({{ foreground | strip }})",
-    active_border         = "rgba({{ accent | strip }}ee)",
+    active_border         = "rgba({{ borderColors.get(windowBorderColor, accent) | strip }}ee)",
     inactive_border       = "rgba({{ backgroundAlt | strip }}aa)",
     shadow_color          = "rgba(00000066)",
     ------------------
@@ -33,6 +38,12 @@ return {
     blurPasses            = {{ blurPasses }},
     blurPopups            = {{ blurPopups | lua_bool }},
     blurShell             = {{ blurShell | default(false) | lua_bool }},
+    ------------------
+    ---- ANIMATIONS --
+    ------------------
+    animationsEnabled     = {{ animationsEnabled | default(true) | lua_bool }},
+    animationSpeed        = {{ animationSpeed | default(1) }},
+    windowMotion          = "{{ windowMotion | default("glass") }}",
     ------------------
     ---- SHADOW ------
     ------------------

@@ -56,7 +56,7 @@ RowLayout {
 
             Behavior on scale {
                 Anim {
-                    type: Anim.FastEffects
+                    type: Anim.Press
                 }
             }
 
@@ -84,7 +84,7 @@ RowLayout {
             }
             TapHandler {
                 id: tap
-                onTapped: ThemeActions.setSetting("outlineColor", swatch.modelData, "shell")
+                onTapped: ThemeActions.setOutlineColor(swatch.modelData)
             }
             StyledToolTip {
                 visible: hover.hovered

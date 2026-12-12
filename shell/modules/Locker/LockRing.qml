@@ -94,7 +94,7 @@ Item {
             loops: Animation.Infinite
             from: 0
             to: 360
-            duration: AnimTokens.durationExtraLarge
+            duration: AnimTokens.durationSpin
         }
     }
 
