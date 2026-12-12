@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.core
 import qs.services
 
 // Color-related properties only — derived from ThemeState.shared.
@@ -45,36 +46,66 @@ Singleton {
     readonly property string sourceType: ThemeState.sourceType
     readonly property string sourceName: ThemeState.sourceName
 
-    function _update() {
-        const c = ThemeState.shared;
+    // ── Theme change ─────────────────────────────────────────────
+    // A new theme fades in instead of snapping. One animation drives
+    // every color, so they all move together. AnimColor checks
+    // `transitioning` to follow along without adding its own delay.
+    readonly property bool transitioning: fade.running
 
-        if (c.background) root.background = c.background;
-        if (c.foreground) root.foreground = c.foreground;
-        if (c.cursor) root.cursor = c.cursor;
-        if (c.backgroundAlt) root.backgroundAlt = c.backgroundAlt;
-        if (c.foregroundAlt) root.foregroundAlt = c.foregroundAlt;
-        if (c.borderColor) root.borderColor = c.borderColor;
+    readonly property var _names: ["background", "backgroundAlt", "foreground", "foregroundAlt", "cursor", "borderColor", "selected", "color0", "color1", "color2", "color3", "color4", "color5", "color6", "color7", "color8", "color9", "color10", "color11", "color12", "color13", "color14", "color15"]
+    property var _changes: []    // [{ name, from, to }] of the running fade
+    property bool _loaded: false // the first theme is applied without a fade
 
-        // selected = color4 (accent, matches wallust palette convention)
-        if (c.accent) root.selected = c.accent;
-
-        if (c.color0) root.color0 = c.color0;
-        if (c.color1) root.color1 = c.color1;
-        if (c.color2) root.color2 = c.color2;
-        if (c.color3) root.color3 = c.color3;
-        if (c.color4) root.color4 = c.color4;
-        if (c.color5) root.color5 = c.color5;
-        if (c.color6) root.color6 = c.color6;
-        if (c.color7) root.color7 = c.color7;
-        if (c.color8) root.color8 = c.color8;
-        if (c.color9) root.color9 = c.color9;
-        if (c.color10) root.color10 = c.color10;
-        if (c.color11) root.color11 = c.color11;
-        if (c.color12) root.color12 = c.color12;
-        if (c.color13) root.color13 = c.color13;
-        if (c.color14) root.color14 = c.color14;
-        if (c.color15) root.color15 = c.color15;
+    property NumberAnimation _fade: NumberAnimation {
+        id: fade
+        target: root
+        property: "_progress"
+        from: 0
+        to: 1
+        duration: AnimTokens.durationSlowEffects
+        easing.type: Easing.InOutQuad
     }
+    property real _progress: 1
+    on_ProgressChanged: {
+        const p = _progress;
+        for (const c of _changes)
+            root[c.name] = p >= 1 ? c.to : Qt.rgba(c.from.r + (c.to.r - c.from.r) * p, c.from.g + (c.to.g - c.from.g) * p, c.from.b + (c.to.b - c.from.b) * p, 1);
+    }
+
+    function _update() {
+        const shared = ThemeState.shared;
+        const changes = [];
+        for (const name of _names) {
+            // selected = accent (color4, matches wallust palette convention)
+            const value = shared[name === "selected" ? "accent" : name];
+            if (value)
+                changes.push({
+                    name: name,
+                    from: root[name],
+                    to: Qt.color(value)
+                });
+        }
+        if (changes.length === 0)
+            return;
+
+        // state.json also changes for settings that have nothing to do
+        // with colors: leave a running fade alone, and don't start one.
+        const key = changes.map(c => c.to.toString()).join();
+        if (key === _targetKey)
+            return;
+        _targetKey = key;
+
+        fade.stop();
+        _changes = changes.filter(c => !Qt.colorEqual(c.from, c.to));
+        if (_loaded) {
+            fade.start();
+        } else {
+            _loaded = true;
+            for (const c of changes)
+                root[c.name] = c.to;
+        }
+    }
+    property string _targetKey: ""
 
     Component.onCompleted: _update()
 

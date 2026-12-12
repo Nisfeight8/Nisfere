@@ -1,5 +1,6 @@
 import QtQuick
 import qs.core
+import qs.services
 
 // ColorAnimation counterpart to Anim — same named types/durations/curves,
 // for use in `Behavior on someColor { AnimColor { type: Anim.DefaultEffects } }`.
@@ -12,6 +13,9 @@ ColorAnimation {
     property int type: Anim.DefaultEffects
 
     duration: {
+        // During a theme change the color already fades at its source.
+        if (Colors.transitioning)
+            return 0;
         switch (type) {
         case Anim.StandardSmall:
         case Anim.EmphasizedSmall:      return AnimTokens.durationSmall;

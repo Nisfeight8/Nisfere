@@ -104,8 +104,8 @@ Item {
             border.width: 1
             border.color: Theme.borderColor
             Behavior on color {
-                ColorAnimation {
-                    duration: 120
+                AnimColor {
+                    type: Anim.FastEffects
                 }
             }
 

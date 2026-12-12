@@ -53,8 +53,8 @@ Column {
         width: parent.width
 
         Behavior on border.color {
-            ColorAnimation {
-                duration: 180
+            AnimColor {
+                type: Anim.FastEffects
             }
         }
 
