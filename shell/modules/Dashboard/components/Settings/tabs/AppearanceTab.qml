@@ -13,19 +13,8 @@ Item {
     readonly property var shared: ThemeState.shared
     readonly property var shell: ThemeState.shell
 
-    property string _pendingKey: ""
-    property var _pendingValue: null
-    property string _pendingScope: "shared"
-    property Timer _debounceTimer: Timer {
-        interval: 300
-        repeat: false
-        onTriggered: ThemeActions.setSetting(root._pendingKey, root._pendingValue, root._pendingScope)
-    }
     function _debouncedSet(key, value, scope) {
-        root._pendingKey = key;
-        root._pendingValue = value;
-        root._pendingScope = scope;
-        root._debounceTimer.restart();
+        ThemeActions.setSettingDebounced(key, value, scope);
     }
 
     // Native OS file picker for choosing an avatar image — see chat

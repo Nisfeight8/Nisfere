@@ -10,17 +10,8 @@ Item {
 
     readonly property var hypr: ThemeState.hyprland
 
-    property string _pendingKey: ""
-    property var _pendingValue: null
-    property Timer _debounceTimer: Timer {
-        interval: 300
-        repeat: false
-        onTriggered: ThemeActions.setSetting(root._pendingKey, root._pendingValue, "hyprland")
-    }
     function _debouncedSet(key, value) {
-        root._pendingKey = key;
-        root._pendingValue = value;
-        root._debounceTimer.restart();
+        ThemeActions.setSettingDebounced(key, value, "hyprland");
     }
 
     CustomScrollView {
@@ -241,7 +232,8 @@ Item {
                         id: opacityActiveSlider
                         Layout.fillWidth: true
                         uiScale: root.uiScale
-                        from: 0.0
+                        // Lower values make windows practically invisible.
+                        from: 0.3
                         to: 1.0
                         value: root.hypr.opacityActive ?? 0.95
                         onMoved: root._debouncedSet("opacityActive", value)
@@ -272,7 +264,8 @@ Item {
                         id: opacityInactiveSlider
                         Layout.fillWidth: true
                         uiScale: root.uiScale
-                        from: 0.0
+                        // Lower values make windows practically invisible.
+                        from: 0.3
                         to: 1.0
                         value: root.hypr.opacityInactive ?? 0.85
                         onMoved: root._debouncedSet("opacityInactive", value)
@@ -303,7 +296,8 @@ Item {
                         id: opacityFullscreenSlider
                         Layout.fillWidth: true
                         uiScale: root.uiScale
-                        from: 0.0
+                        // Lower values make windows practically invisible.
+                        from: 0.3
                         to: 1.0
                         value: root.hypr.opacityFullscreen ?? 1.0
                         onMoved: root._debouncedSet("opacityFullscreen", value)

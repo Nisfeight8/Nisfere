@@ -53,12 +53,16 @@ Singleton {
             root.themesLoaded(root.themes);
             break;
         case "setting_updated":
+            root._settingAnswered();
             root.settingUpdated(payload.success ?? false, payload.key ?? "", payload.scope ?? "shared");
             break;
         case "chroma_setting_updated":
+            root._settingAnswered();
             root.chromaSettingUpdated(payload.success ?? false, payload.key ?? "", payload.value, payload.reapplied ?? false);
             break;
         case "error":
+            if (payload.action === "set_setting" || payload.action === "set_chroma_setting")
+                root._settingAnswered();
             console.warn("ThemeActions: daemon error for action '" + (payload.action ?? "?") + "':", payload.error);
             break;
         }
@@ -95,11 +99,60 @@ Singleton {
     // Hyprland-only key (windowGapsIn, blurEnabled, ...). scope
     // defaults to "shared" to match the daemon's own default. ──────
     function setSetting(key, value, scope) {
-        SocketService.sendCommand("theme", "set_setting", {
+        root._queueSetting("set_setting", key, value, scope ?? "shared");
+        root._sendNextSetting();
+    }
+    // For sliders: waits until the value has stopped changing.
+    function setSettingDebounced(key, value, scope) {
+        root._queueSetting("set_setting", key, value, scope ?? "shared");
+        _settingDebounce.restart();
+    }
+
+    // Settings are sent one at a time, each after the previous answer.
+    // The daemon runs commands concurrently and every one of them rewrites
+    // the whole state file, so two at once could undo each other.
+    // Keyed by setting, so only the latest value of each is sent.
+    property var _queuedSettings: ({})
+    property bool _settingInFlight: false
+
+    property Timer _settingDebounce: Timer {
+        interval: 300
+        onTriggered: root._sendNextSetting()
+    }
+    // If the daemon never answers, don't block later changes.
+    property Timer _settingAnswerTimeout: Timer {
+        interval: 5000
+        onTriggered: root._settingAnswered()
+    }
+
+    function _queueSetting(action, key, value, scope) {
+        const payload = {
             key: key,
-            value: value,
-            scope: scope ?? "shared"
-        });
+            value: value
+        };
+        if (scope !== undefined)
+            payload.scope = scope;
+        root._queuedSettings[action + "/" + (scope ?? "") + "/" + key] = {
+            action: action,
+            payload: payload
+        };
+    }
+    function _sendNextSetting() {
+        const id = Object.keys(root._queuedSettings)[0];
+        if (root._settingInFlight || id === undefined)
+            return;
+        const next = root._queuedSettings[id];
+        delete root._queuedSettings[id];
+        root._settingInFlight = true;
+        _settingAnswerTimeout.restart();
+        SocketService.sendCommand("theme", next.action, next.payload);
+    }
+    function _settingAnswered() {
+        _settingAnswerTimeout.stop();
+        root._settingInFlight = false;
+        // While a slider is still moving, its debounce sends the rest.
+        if (!_settingDebounce.running)
+            root._sendNextSetting();
     }
 
     // ── Chroma extraction settings — algorithm, saturation,
@@ -112,10 +165,12 @@ Singleton {
     // and (separately) in ThemeState reacting to the resulting
     // state.json change, same as any other theme update. ───────────
     function setChromaSetting(key, value) {
-        SocketService.sendCommand("theme", "set_chroma_setting", {
-            key: key,
-            value: value
-        });
+        root._queueSetting("set_chroma_setting", key, value);
+        root._sendNextSetting();
+    }
+    function setChromaSettingDebounced(key, value) {
+        root._queueSetting("set_chroma_setting", key, value);
+        _settingDebounce.restart();
     }
 
     // ── Fetch methods (these two ARE only known by the daemon —

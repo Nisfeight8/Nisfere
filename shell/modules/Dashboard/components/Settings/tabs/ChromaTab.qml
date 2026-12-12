@@ -28,17 +28,8 @@ Item {
         },
     ]
 
-    property string _pendingKey: ""
-    property var _pendingValue: null
-    property Timer _debounceTimer: Timer {
-        interval: 300
-        repeat: false
-        onTriggered: ThemeActions.setChromaSetting(root._pendingKey, root._pendingValue)
-    }
     function _debouncedSet(key, value) {
-        root._pendingKey = key;
-        root._pendingValue = value;
-        root._debounceTimer.restart();
+        ThemeActions.setChromaSettingDebounced(key, value);
     }
 
     ColumnLayout {

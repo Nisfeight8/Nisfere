@@ -10,6 +10,7 @@ hl.config({
         -- Gaps & Borders
         gaps_in = vars.windowGapsIn,
         gaps_out = vars.windowGapsOut,
+        gaps_workspaces = vars.workspaceGaps,
         border_size = vars.windowBorderSize,
         
         -- Colors
