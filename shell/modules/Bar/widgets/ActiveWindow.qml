@@ -39,7 +39,7 @@ BarWidget {
 
     Timer {
         id: captureStopTimer
-        interval: AnimTokens.durationDefaultSpatial + 50
+        interval: AnimTokens.durationSpatialExit + 50
         onTriggered: root.captureActive = false
     }
 

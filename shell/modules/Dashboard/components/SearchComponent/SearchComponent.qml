@@ -23,6 +23,9 @@ Item {
     focus: true
 
     property real uiScale: 1.0
+    // The provider id is written one tick late, so also wait for it to
+    // match. Otherwise the drawer opens sized for the previous provider.
+    readonly property bool contentReady: searchLoader.settled && ShellState.dashboardSearchProviderId === parsed.providerId
 
     implicitWidth: mainColumn.implicitWidth
     implicitHeight: mainColumn.implicitHeight

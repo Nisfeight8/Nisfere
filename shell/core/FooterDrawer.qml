@@ -37,11 +37,6 @@ BaseDrawer {
         // stagger reads nicer than a dead-simultaneous drop) — purely
         // cosmetic, feel free to tune or remove.
         opacity: 1 - root.offset
-        Behavior on opacity {
-            Anim {
-                type: Anim.DefaultEffects
-            }
-        }
 
         HoverHandler {
             id: footerHover
@@ -54,7 +49,8 @@ BaseDrawer {
         Loader {
             id: footerLoader
             anchors.fill: parent
-            active: root.opened
+            // Stays loaded until the close animation ends.
+            active: root.opened || root.offset < 1
             sourceComponent: root.footerComponent
         }
     }

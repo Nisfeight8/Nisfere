@@ -66,7 +66,8 @@ Singleton {
     // search-bar-less version could never offer. No use case lost.)
     property bool dashboardOpened: false
     property string dashboardActiveComponent: "tabs"
-    property int drawerDelayInterval: AnimTokens.durationDefaultSpatial + 50
+    // How long a closing drawer needs to be fully gone.
+    property int drawerDelayInterval: AnimTokens.durationSpatialExit + 50
 
     // ── "tabs" component state ────────────────────────────────────────
     property int dashboardTabsCurrentTab: 0
@@ -206,14 +207,11 @@ Singleton {
 
     Timer {
         id: _closeTabsResetTimer
-        // Was a hardcoded 250ms guess — now matches the drawer's
-        // actual close-slide duration exactly (see BaseDrawer/
-        // FooterDrawer's own AnimTokens.durationDefaultSpatial + 50
-        // usage), so this can never silently drift out of sync with
-        // it again.
+        // Same delay the drawers use to unload their content.
         interval: drawerDelayInterval
         onTriggered: {
             dashboardActiveComponent = "tabs";
+            dashboardSearchProviderId = "apps";
             // Was immediate inside closeDashboard() itself — cleared
             // the search text (and any drilldown) synchronously while
             // the drawer was still visually fading/sliding closed and
@@ -229,6 +227,13 @@ Singleton {
             dashboardSearchText = "";
             closeSearchDrilldown();
         }
+    }
+
+    // Any open cancels the pending reset above. Otherwise reopening
+    // right after a close gets switched back to "tabs" while visible.
+    onDashboardOpenedChanged: {
+        if (dashboardOpened)
+            _closeTabsResetTimer.stop();
     }
 
     function toggleDashboard(screenName) {
@@ -285,6 +290,10 @@ Singleton {
     // (docker/sysmon/settings) are NOT providers in this sense and use
     // openDashboardComponent instead.
     function openDashboardSearch(screenName, providerId) {
+        // Reopened before the reset ran: start with an empty query, as
+        // a normal reopen would.
+        if (providerId === undefined && _closeTabsResetTimer.running)
+            dashboardSearchText = "";
         activeScreenName = screenName;
         dashboardOpened = true;
         dashboardActiveComponent = "search";
@@ -344,7 +353,6 @@ Singleton {
 
     function closeDashboardSearch(screenName) {
         closeDashboard();
-        dashboardSearchProviderId = '';
     }
     function toggleWallpapers(screenName) {
         toggleDashboardSearch(screenName, "wallpapers");
@@ -370,17 +378,6 @@ Singleton {
     // scoping data of their own, unlike search providers, so this is
     // intentionally simpler than openDashboardSearch.
     function openDashboardComponent(screenName, componentId) {
-        // If a closeDashboard() call from a split-second ago is still
-        // waiting to reset dashboardActiveComponent back to "tabs" (see
-        // _closeTabsResetTimer), cancel it — we're explicitly
-        // navigating somewhere else right now, and without this the
-        // stale timer would fire ~250ms later and snap whatever we're
-        // about to open back to "tabs" out from under it. Concretely
-        // hit by: a search result whose action opens a standalone
-        // component (e.g. a git repo row opening the git manager) —
-        // GenericResultsList calls closeDashboard() before running
-        // that action.
-        _closeTabsResetTimer.stop();
         activeScreenName = screenName;
         dashboardOpened = true;
         dashboardActiveComponent = componentId;

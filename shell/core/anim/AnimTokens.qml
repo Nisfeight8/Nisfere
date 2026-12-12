@@ -15,8 +15,15 @@ QtObject {
     readonly property int durationExtraLarge: 1000
 
     readonly property int durationFastSpatial: 350
-    readonly property int durationDefaultSpatial: 500
+    readonly property int durationDefaultSpatial: 400
     readonly property int durationSlowSpatial: 650
+
+    // Closing a drawer/popup: shorter than opening and accelerating, so
+    // it leaves right away instead of creeping through a long tail.
+    readonly property int durationSpatialExit: 250
+
+    // Widgets/rows that resize to fit their content.
+    readonly property int durationResize: 250
 
     // Quick position slides that need to feel more immediate than the
     // general Spatial family (which starts at 350ms) — e.g. a toggle

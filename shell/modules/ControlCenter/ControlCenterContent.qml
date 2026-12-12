@@ -14,6 +14,7 @@ Item {
 
     readonly property int currentIndex: ShellState.controlCenterPageIndex
     readonly property real uiScale: Theme.scaleFor(QsWindow.window?.screen)
+    readonly property bool contentReady: animLoader.settled
 
     implicitHeight: animLoader.implicitHeight
 

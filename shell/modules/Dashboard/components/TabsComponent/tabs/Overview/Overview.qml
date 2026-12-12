@@ -10,6 +10,7 @@ Item {
 
     property int _readyCount: 0
     readonly property bool _allReady: _readyCount >= 4
+    readonly property bool contentReady: _allReady
 
     // Both genuinely bottom-up now, same philosophy as Weather.qml —
     // no more fixed-constant fallback for width, no ratio split.

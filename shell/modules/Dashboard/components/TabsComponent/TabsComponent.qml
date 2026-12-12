@@ -16,6 +16,7 @@ import "tabs/Notifications"
 Item {
     id: root
     property real uiScale: 1.0
+    readonly property bool contentReady: tabsLoader.settled && (tabsLoader.item.contentReady ?? true)
 
     // Floors the panel's implicit size so switching between tabs with
     // very different natural sizes (Overview vs. Productivity vs.

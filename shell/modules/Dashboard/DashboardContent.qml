@@ -52,6 +52,9 @@ Item {
     // needed from BaseDrawer/FooterDrawer down to here.
     readonly property real uiScale: Theme.scaleFor(QsWindow.window?.screen)
 
+    // Read by DrawerContentHost: the drawer opens when this is true.
+    readonly property bool contentReady: pageLoader.settled && (pageLoader.item.contentReady ?? true)
+
     implicitWidth: pageLoader.item?.implicitWidth ?? 0
     implicitHeight: pageLoader.item?.implicitHeight ?? 0
 
@@ -123,5 +126,23 @@ Item {
         id: pageLoader
         anchors.fill: parent
         sourceComp: wrapper._componentMap[ShellState.dashboardActiveComponent] ?? tabsComp
+        onLoaded: wrapper._focusPage()
+    }
+
+    // `focus: true` on a page only marks it inside its Loader's focus
+    // scope; it doesn't take the keyboard from whatever held it before.
+    // "tabs" needs no focus and "search" focuses its own input.
+    function _focusPage() {
+        const id = ShellState.dashboardActiveComponent;
+        if (ShellState.dashboardOpened && id !== "tabs" && id !== "search")
+            pageLoader.item?.forceActiveFocus();
+    }
+
+    // Reopening before the unload timer fires reuses the loaded page.
+    Connections {
+        target: ShellState
+        function onDashboardOpenedChanged() {
+            wrapper._focusPage();
+        }
     }
 }

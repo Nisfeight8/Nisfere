@@ -26,6 +26,10 @@ Item {
     readonly property real contentImplicitWidth: contentLoader.item?.implicitWidth ?? 0
     readonly property real contentImplicitHeight: contentLoader.item?.implicitHeight ?? 0
 
+    // Content that loads parts of itself asynchronously can expose its own
+    // `contentReady`; otherwise being loaded is enough.
+    readonly property bool contentReady: contentLoader.item !== null && (contentLoader.item.contentReady ?? true)
+
     signal contentSizeChanged
 
     onOpenedChanged: {

@@ -28,7 +28,12 @@ NumberAnimation {
         DataReveal,
         // Quick position slides (toggle switch knobs, etc.) — spatial
         // in nature but needs to feel snappier than FastSpatial/350ms.
-        FastToggle
+        FastToggle,
+        // Closing counterpart of DefaultSpatial.
+        SpatialExit,
+        // Size changes that follow content. No overshoot, unlike
+        // FastSpatial, which would briefly outgrow the content.
+        Resize
     }
 
     property int type: Anim.DefaultSpatial
@@ -63,6 +68,10 @@ NumberAnimation {
             return AnimTokens.durationDataReveal;
         case Anim.FastToggle:
             return AnimTokens.durationFastToggle;
+        case Anim.SpatialExit:
+            return AnimTokens.durationSpatialExit;
+        case Anim.Resize:
+            return AnimTokens.durationResize;
         default:
             return AnimTokens.durationNormal;
         }
@@ -87,6 +96,8 @@ NumberAnimation {
             return AnimTokens.curveStandardDecel;
         case Anim.FastToggle:
             return AnimTokens.curveStandardDecel;
+        case Anim.SpatialExit:
+            return AnimTokens.curveStandardAccel;
         case Anim.EmphasizedSmall:
         case Anim.Emphasized:
         case Anim.EmphasizedLarge:

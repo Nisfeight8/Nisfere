@@ -190,6 +190,11 @@ Item {
                 scale: root.shown ? 1.0 : 0.94
                 transform: Translate {
                     y: root.shown ? 0 : 24 * root.uiScale
+                    Behavior on y {
+                        Anim {
+                            type: Anim.FastToggle
+                        }
+                    }
                 }
                 Behavior on opacity {
                     Anim {

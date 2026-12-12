@@ -57,6 +57,12 @@ Item {
 
             Connections {
                 target: ShellState
+                // Reopened before the content was unloaded:
+                // Component.onCompleted won't run again.
+                function onDashboardOpenedChanged() {
+                    if (ShellState.dashboardOpened && ShellState.dashboardActiveComponent === "search")
+                        searchBar.input.forceActiveFocus();
+                }
                 function onDashboardSearchTextChanged() {
                     if (searchBar.text !== ShellState.dashboardSearchText) {
                         searchBar._isSyncingFromState = true;

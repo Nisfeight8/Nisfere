@@ -365,7 +365,7 @@ Item {
                 clip: true
                 Behavior on height {
                     Anim {
-                        type: Anim.FastSpatial
+                        type: Anim.Resize
                     }
                 }
 

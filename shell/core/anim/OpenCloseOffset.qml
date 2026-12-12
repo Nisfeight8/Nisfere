@@ -19,6 +19,7 @@ Item {
     property bool opened: false
     property real offset: 1.0
     property int animType: Anim.DefaultSpatial
+    property int closeAnimType: Anim.SpatialExit
 
     onOpenedChanged: {
         if (opened) {
@@ -43,6 +44,6 @@ Item {
         target: root
         property: "offset"
         to: 1.0
-        type: root.animType
+        type: root.closeAnimType
     }
 }

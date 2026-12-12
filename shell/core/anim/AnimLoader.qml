@@ -19,26 +19,46 @@ Loader {
     property bool isComplete
 
     property bool _waitingForLoad: false
+
+    // The requested component is the one loaded, with no swap pending.
+    readonly property bool settled: status === Loader.Ready && sourceComponent === sourceComp
     asynchronous: true
 
     onSourceCompChanged: {
         if (!isComplete)
             return;
         fadeInAnim.stop();
-        if (fadeOutAnim.running) {
+        if ((status !== Loader.Ready || !visible) && !fadeOutAnim.running) {
+            // Nothing on screen (not loaded, or the drawer is still
+            // hidden), so there is nothing to fade out.
+            _swap();
+        } else if (fadeOutAnim.running) {
             // Already mid-transition (fast tab switching) — snap to 0
             // and queue the new load immediately rather than stacking anims.
             fadeOutAnim.stop();
             opacity = 0;
-            _waitingForLoad = true;
-            sourceComponent = sourceComp;
+            _swap();
         } else {
             fadeOutAnim.restart();
         }
     }
 
+    // Switching back to the component that is already loaded (A -> B -> A
+    // during the fade) changes no status, so onStatusChanged would never
+    // fire and the content would stay invisible. Fade in directly.
+    function _swap() {
+        if (sourceComponent === sourceComp && status === Loader.Ready) {
+            _waitingForLoad = false;
+            fadeInAnim.start();
+            return;
+        }
+        _waitingForLoad = true;
+        sourceComponent = sourceComp;
+    }
+
     onStatusChanged: {
-        if (status === Loader.Ready && _waitingForLoad) {
+        // The comparison skips a load that finished after a newer switch.
+        if (status === Loader.Ready && _waitingForLoad && sourceComponent === sourceComp) {
             _waitingForLoad = false;
             fadeInAnim.start();
         }
@@ -63,8 +83,7 @@ Loader {
                 // (bound to this Loader's new implicitWidth/Height via
                 // the drawer's contentSizeChanged chain) updates in this
                 // same instant, invisibly.
-                root._waitingForLoad = true;
-                root.sourceComponent = root.sourceComp;
+                root._swap();
             }
         }
     }

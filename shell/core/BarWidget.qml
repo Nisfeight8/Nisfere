@@ -60,7 +60,7 @@ Item {
 
         Behavior on implicitWidth {
             Anim {
-                type: Anim.FastSpatial
+                type: Anim.Resize
             }
         }
 

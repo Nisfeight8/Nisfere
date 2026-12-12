@@ -68,6 +68,29 @@ Item {
             _wasHovered = root.triggerHovered || contentHover.hovered;
         else
             _wasHovered = false;
+        _updateReveal();
+    }
+
+    // The slide starts once the content is loaded and the panel has its
+    // final size. Starting earlier made it slide and grow together.
+    // Latched for as long as the drawer is open, so switching pages
+    // inside it never closes it.
+    property bool _reveal: false
+    readonly property bool _contentReady: contentHost.contentReady
+    on_ContentReadyChanged: _updateReveal()
+
+    function _updateReveal() {
+        if (!opened)
+            _reveal = false;
+        else if (_contentReady)
+            _reveal = true;
+    }
+
+    // Slow or failed content must not make the drawer look dead.
+    Timer {
+        interval: 250
+        running: root.opened && !root._reveal
+        onTriggered: root._reveal = true
     }
 
     onTriggerHoveredChanged: {
@@ -77,7 +100,7 @@ Item {
 
     OpenCloseOffset {
         id: motion
-        opened: root.opened
+        opened: root.opened && root._reveal
     }
 
     DrawerGeometry {

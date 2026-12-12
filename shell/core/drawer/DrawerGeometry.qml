@@ -76,12 +76,16 @@ QtObject {
     property real panelWidth: _targetPanelWidth
     property real panelHeight: _targetPanelHeight
 
+    // Only while visible: a hidden drawer must snap to its new size, or
+    // it opens while still resizing from the previous content.
     Behavior on panelWidth {
+        enabled: root.offset < 1
         Anim {
             type: Anim.DefaultSpatial
         }
     }
     Behavior on panelHeight {
+        enabled: root.offset < 1
         Anim {
             type: Anim.DefaultSpatial
         }
