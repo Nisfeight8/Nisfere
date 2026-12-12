@@ -49,6 +49,8 @@ WlSessionLock {
         Image {
             anchors.fill: parent
             source: Theme.wallpaper
+            // Decode at screen size instead of the wallpaper's own size.
+            sourceSize: surface.screen ? Qt.size(surface.screen.width * surface.screen.devicePixelRatio, surface.screen.height * surface.screen.devicePixelRatio) : undefined
             fillMode: Image.PreserveAspectCrop
         }
 

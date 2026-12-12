@@ -27,25 +27,21 @@ ShellRoot {
         PowerMenu {}
     }
 
-    LazyLoader {
-        id: lockerLoader
-        loading: true
-        activeAsync: ShellState.isLocked
+    // Always instantiated: a lazily loaded Locker missed the lock signal
+    // that created it, so PAM wasn't started on the first lock. The lock
+    // surfaces themselves only exist while the session is locked.
+    Locker {}
 
-        Locker {
-            id: locker
-            property Connections _con: Connections {
-                target: ShellState
+    Connections {
+        target: ShellState
 
-                function onIsLockedChanged() {
-                    if (ShellState.isLocked) {
-                        LockerService.restart();
-                    } else {
-                        LockerService.stop();
-                    }
-                }
-            }
+        function onIsLockedChanged() {
+            if (ShellState.isLocked)
+                LockerService.start();
+            else
+                LockerService.stop();
         }
     }
+
     property var _desktopEntryWarmup: DesktopEntryService
 }
