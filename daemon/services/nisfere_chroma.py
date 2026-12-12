@@ -207,6 +207,47 @@ def luminance(rgb):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+def contrast_ratio(c1, c2):
+    """WCAG contrast between two colors, from 1 (same) to 21 (black on
+    white). Text needs about 4.5 to be comfortable, icons about 3."""
+
+    def relative_luminance(rgb):
+        linear = [
+            v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+            for v in (c / 255.0 for c in rgb[:3])
+        ]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    l1, l2 = relative_luminance(c1), relative_luminance(c2)
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+
+
+def ensure_contrast(rgb, backgrounds, ratio, lighten: bool):
+    """Moves only the lightness, and only as far as needed, until the color
+    is readable on all the given backgrounds. Colors that already are come
+    back unchanged."""
+
+    def is_readable(color):
+        return all(contrast_ratio(color, bg) >= ratio for bg in backgrounds)
+
+    if is_readable(rgb):
+        return rgb
+    h, l, s = colorsys.rgb_to_hls(*[c / 255.0 for c in rgb])
+    color = rgb
+    while 0.0 < l < 1.0 and not is_readable(color):
+        l = min(1.0, l + 0.01) if lighten else max(0.0, l - 0.01)
+        color = tuple(int(c * 255) for c in colorsys.hls_to_rgb(h, l, s))
+    return color
+
+
+def clamp_lightness(rgb, minimum=0.0, maximum=1.0):
+    h, l, s = colorsys.rgb_to_hls(*[c / 255.0 for c in rgb])
+    if minimum <= l <= maximum:
+        return rgb
+    l = max(minimum, min(maximum, l))
+    return tuple(int(c * 255) for c in colorsys.hls_to_rgb(h, l, s))
+
+
 def adjust(rgb, factor):
     """factor > 1 lightens, factor < 1 darkens (in HLS space). Keeps a
     lightness floor/ceiling so many different dark colors don't all
@@ -394,10 +435,15 @@ def generate_16_palette(
     light_factor = 1.0 + (1.35 - 1.0) * contrast
 
     if light_mode:
-        bg = set_saturation(adjust(lightest, light_factor), bg_saturation)
+        # A dark image has no light color to start from, so it needs a
+        # minimum, or the light theme comes out dark gray.
+        bg = clamp_lightness(adjust(lightest, light_factor), minimum=0.90)
+        bg = set_saturation(bg, bg_saturation)
         fg = set_saturation(adjust(darkest, dark_factor), bg_saturation)
     else:
-        bg = set_saturation(adjust(darkest, dark_factor), bg_saturation)
+        # The same for an image without any dark color.
+        bg = clamp_lightness(adjust(darkest, dark_factor), maximum=0.20)
+        bg = set_saturation(bg, bg_saturation)
         fg = set_saturation(adjust(lightest, light_factor), bg_saturation)
 
     palette = {}
@@ -440,7 +486,9 @@ def generate_16_palette(
         if not light_mode:
             l = max(l, 0.55)
         else:
-            l = min(l, 0.45)
+            # The minimum keeps the accents of a dark image from turning
+            # almost black.
+            l = min(max(l, 0.30), 0.45)
 
         r, g, b = colorsys.hls_to_rgb(h, l, s)
         processed_accents.append((int(r * 255), int(g * 255), int(b * 255)))
@@ -475,6 +523,22 @@ def generate_16_palette(
         palette["backgroundAlt"] = set_saturation(adjust(bg, 1.8), bg_saturation)
         palette["foregroundAlt"] = set_saturation(adjust(fg, 0.7), bg_saturation)
 
+    # The colors come from the image, so nothing so far guarantees that they
+    # can be read: a dark image only has dark colors for the text too.
+    surfaces = [bg, palette["backgroundAlt"]]
+    min_ratios = {
+        "foreground": max(4.5, 8.0 * min(contrast, 1.0)),
+        "color7": max(4.5, 8.0 * min(contrast, 1.0)),
+        "color15": max(4.5, 8.0 * min(contrast, 1.0)),
+        "cursor": 4.5,
+        "foregroundAlt": 4.5,
+        **{f"color{i}": 3.0 for i in (*range(1, 7), *range(9, 15))},
+    }
+    for name, ratio in min_ratios.items():
+        palette[name] = ensure_contrast(
+            palette[name], surfaces, ratio, lighten=not light_mode
+        )
+
     # accent: the single most vivid (highest-saturation) accent color.
     # Was accent1..accent4 — trimmed to just one on request (this is
     # what becomes the shell's "selected" color, wired up separately).
@@ -484,7 +548,10 @@ def generate_16_palette(
 
     by_pop = sorted(accents, key=pop_score, reverse=True)
     if by_pop:
-        palette["accent"] = adjust(by_pop[0], 1.0)
+        # Higher than the other colors, it's also used for small text.
+        palette["accent"] = ensure_contrast(
+            adjust(by_pop[0], 1.0), surfaces, 4.5, lighten=not light_mode
+        )
 
     return palette
 

@@ -178,6 +178,22 @@ class DesktopIntegration:
         except Exception as e:
             logger.warning("gsettings gtk-theme set failed (non-fatal): %s", e)
 
+        try:
+            # What browsers, GTK4/libadwaita and other portal-aware apps
+            # follow, they ignore gtk-theme.
+            subprocess.run(
+                [
+                    "gsettings",
+                    "set",
+                    "org.gnome.desktop.interface",
+                    "color-scheme",
+                    "prefer-dark" if mode == "dark" else "prefer-light",
+                ],
+                check=False,
+            )
+        except Exception as e:
+            logger.warning("gsettings color-scheme set failed (non-fatal): %s", e)
+
         if cursor_theme:
             try:
                 subprocess.run(

@@ -52,6 +52,7 @@ Singleton {
         if (c.foreground) root.foreground = c.foreground;
         if (c.cursor) root.cursor = c.cursor;
         if (c.backgroundAlt) root.backgroundAlt = c.backgroundAlt;
+        if (c.foregroundAlt) root.foregroundAlt = c.foregroundAlt;
         if (c.borderColor) root.borderColor = c.borderColor;
 
         // selected = color4 (accent, matches wallust palette convention)

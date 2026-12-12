@@ -13,6 +13,8 @@ It doesn't do any of steps 1-4 itself anymore. See:
 import hashlib
 import logging
 import math
+import os
+import re
 import threading
 from pathlib import Path
 
@@ -71,6 +73,11 @@ _DEFAULT_SETTINGS: dict = {
 _QMLTERMWIDGET_SCHEMES_DIR = Path("/usr/lib/qt6/qml/QMLTermWidget/color-schemes")
 _QMLTERMWIDGET_BASE_SCHEME = _QMLTERMWIDGET_SCHEMES_DIR / "nisfere.colorscheme"
 
+# The copies made by _update_terminal_color_scheme. Strict, so the cleanup
+# can't match any other file in that directory.
+_SCHEME_COPY_NAME = re.compile(r"nisfere-[0-9a-f]{8}\.colorscheme")
+_SCHEME_COPIES_TO_KEEP = 5
+
 
 def _validate_setting(key: str, value, scope: str) -> None:
     """Raises ValueError for values that would break the rendered configs."""
@@ -108,6 +115,27 @@ def _check_image(path: str) -> None:
         raise ValueError(f"Cannot read wallpaper: {e}") from e
 
 
+class _LatestOnly:
+    """Runs a slow job in a background thread, one at a time. After several
+    quick theme changes only the last one counts, so the ones that were
+    still waiting are skipped and can't overwrite it."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._latest = 0
+
+    def start(self, fn, *args, **kwargs) -> None:
+        self._latest += 1
+        number = self._latest
+
+        def run():
+            with self._lock:
+                if number == self._latest:
+                    fn(*args, **kwargs)
+
+        threading.Thread(target=run, daemon=True).start()
+
+
 class ThemeManager:
     """Every public method that changes the state rewrites the whole file, so
     callers must run them one at a time (see theme_controller)."""
@@ -123,6 +151,9 @@ class ThemeManager:
         self.desktop = DesktopIntegration()
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
+        self._background_jobs: dict[str, _LatestOnly] = {
+            name: _LatestOnly() for name in ("papirus", "desktop")
+        }
 
     def _ensure_dirs(self) -> None:
         for d in (
@@ -332,10 +363,9 @@ class ThemeManager:
         new name has never been requested before, so it's always a
         cache MISS, forcing a fresh disk read every time colors
         actually change. Re-applying the SAME theme produces the SAME
-        hash (file already exists, no-op), so this doesn't grow
-        unbounded on repeat applies of the same theme — only on
-        genuinely distinct color sets (e.g. many different wallpapers
-        over time for dynamic theming).
+        hash (file already exists, no-op), so files don't pile up
+        on repeat applies of the same theme, and only the most recent
+        copies are kept (see _remove_old_scheme_copies).
 
         The shell picks up which name is currently valid via
         state.json's terminal_color_scheme field (see
@@ -365,10 +395,24 @@ class ThemeManager:
             if not dst.exists():
                 dst.write_bytes(content)
                 logger.debug("Wrote new terminal color scheme: %s", dst)
+            else:
+                os.utime(dst)  # Used again, so it's a recent one
 
             self.state.set_terminal_color_scheme(name)
+            self._remove_old_scheme_copies(keep=dst)
         except Exception as e:
             logger.error("Failed to update terminal color scheme: %s", e)
+
+    @staticmethod
+    def _remove_old_scheme_copies(keep: Path) -> None:
+        copies = [
+            p
+            for p in _QMLTERMWIDGET_SCHEMES_DIR.iterdir()
+            if _SCHEME_COPY_NAME.fullmatch(p.name) and p != keep
+        ]
+        copies.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        for old in copies[_SCHEME_COPIES_TO_KEEP - 1 :]:
+            old.unlink(missing_ok=True)
 
     def _apply_colors(
         self,
@@ -416,17 +460,16 @@ class ThemeManager:
 
             # All desktop side-effect threading lives here, in one
             # place, instead of scattered across services.
-            threading.Thread(
-                target=self.desktop.sync_papirus_folders,
-                args=(state.style.get("shared", {}).get("accent", ""),),
-                daemon=True,
-            ).start()
-            threading.Thread(
-                target=self.desktop.reload_desktop,
-                args=(mode,),
-                kwargs={"cursor_theme": cursor_theme, "cursor_size": cursor_size},
-                daemon=True,
-            ).start()
+            self._background_jobs["papirus"].start(
+                self.desktop.sync_papirus_folders,
+                state.style.get("shared", {}).get("accent", ""),
+            )
+            self._background_jobs["desktop"].start(
+                self.desktop.reload_desktop,
+                mode,
+                cursor_theme=cursor_theme,
+                cursor_size=cursor_size,
+            )
 
             logger.info(
                 "Theme applied - mode=%s source=%s", mode, source_name or "dynamic"
