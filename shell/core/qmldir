@@ -48,3 +48,5 @@ singleton Theme 1.0 Theme.qml
 singleton Icons 1.0 icons/Icons.qml
 singleton AnimTokens 1.0 anim/AnimTokens.qml
 EmptyState 1.0 EmptyState.qml
+SwipeDismiss 1.0 SwipeDismiss.qml
+WheelGesture 1.0 WheelGesture.qml
