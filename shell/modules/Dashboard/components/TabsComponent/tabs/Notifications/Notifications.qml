@@ -108,27 +108,13 @@ Item {
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            // Empty state
-            ColumnLayout {
+            EmptyState {
                 anchors.centerIn: parent
-                opacity: 0.4
-                spacing: 12 * root.uiScale
                 visible: NotificationService.notifications.length === 0
-
-                LucideIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    icon: Icons.getDndIcon(NotificationService.dndEnabled)
-                    size: 54 * root.uiScale
-                    color: Theme.foreground
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: NotificationService.dndEnabled ? "Do Not Disturb is on" : "No new notifications"
-                    color: Theme.foreground
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontTitle * root.uiScale
-                }
+                uiScale: root.uiScale
+                icon: Icons.getDndIcon(NotificationService.dndEnabled)
+                title: NotificationService.dndEnabled ? "Do Not Disturb is on" : "No new notifications"
+                hint: NotificationService.dndEnabled ? "New ones are kept here without a popup" : "You're all caught up"
             }
 
             // Notification list

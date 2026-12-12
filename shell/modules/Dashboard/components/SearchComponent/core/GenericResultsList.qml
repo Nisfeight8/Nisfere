@@ -43,7 +43,7 @@ Item {
         anchors.fill: parent
         results: root.results
         loading: root.providerLoading
-        loadingText: "Loading..."
+        emptyHint: root.providerQuery !== "" ? "Try a different search" : ""
         maxListHeight: 360 * root.uiScale
         onResultActivated: (r, index) => {
             const provider = SearchProviders.findById(r.providerId ?? root.activeProvider.id);

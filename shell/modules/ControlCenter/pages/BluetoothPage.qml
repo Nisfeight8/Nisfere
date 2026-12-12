@@ -63,12 +63,15 @@ Item {
                 onTapped: BluetoothService.toggleScan()
             }
         }
-        DisabledStateCard {
+        EmptyState {
             Layout.fillWidth: true
-            implicitHeight: 150 * root.uiScale
+            Layout.preferredHeight: 150 * root.uiScale
+            uiScale: root.uiScale
             visible: BluetoothService.isEnabled && Bluetooth.devices.values.length < 1
             icon: "bluetooth"
-            message: "Scan to find available devices"
+            title: BluetoothService.isScanning ? "Looking for devices..." : "No devices yet"
+            hint: "Scan to find available devices"
+            loading: BluetoothService.isScanning
         }
         // ── Device List (BT ON) ───────────────────────────────────
         CustomScrollView {
@@ -235,12 +238,14 @@ Item {
         }
 
         // ── BT Off State ───────────────────────────────────────────
-        DisabledStateCard {
+        EmptyState {
             Layout.fillWidth: true
-            implicitHeight: 150 * root.uiScale
+            Layout.preferredHeight: 150 * root.uiScale
+            uiScale: root.uiScale
             visible: !BluetoothService.isEnabled
             icon: "bluetooth-off"
-            message: "Bluetooth is turned off"
+            title: "Bluetooth is turned off"
+            hint: "Turn it on to connect your devices"
         }
     }
 }

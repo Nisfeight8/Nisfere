@@ -67,6 +67,11 @@ Item {
         results: root.results
         loading: FileSearchService.loading
         loadingText: "Searching..."
+        emptyIcon: {
+            if (FileSearchService.errorMessage !== "")
+                return "triangle-alert";
+            return root.searchText.trim().length < FileSearchService.minQueryLength ? "file-search" : "search-x";
+        }
         emptyText: {
             if (FileSearchService.errorMessage !== "")
                 return FileSearchService.errorMessage;

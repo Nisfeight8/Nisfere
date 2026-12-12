@@ -220,16 +220,13 @@ Item {
                     sectionActionTooltip: "Stage all"
                 }
 
-                Text {
+                EmptyState {
                     Layout.fillWidth: true
-                    Layout.topMargin: 20 * root.uiScale
-                    visible: root.status && root.status.staged.length === 0 && root.status.unstaged.length === 0 && root.status.untracked.length === 0 && (root.status.conflicted ?? []).length === 0
-                    text: "Working tree clean"
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.foreground
-                    opacity: 0.4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
+                    visible: !!root.status && root.status.staged.length === 0 && root.status.unstaged.length === 0 && root.status.untracked.length === 0 && (root.status.conflicted ?? []).length === 0
+                    uiScale: root.uiScale
+                    icon: "circle-check"
+                    title: "Working tree clean"
+                    hint: "Nothing to commit"
                 }
             }
         }

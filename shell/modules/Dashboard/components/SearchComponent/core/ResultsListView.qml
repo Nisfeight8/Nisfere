@@ -7,13 +7,15 @@ Item {
 
     required property var results
 
+    property string emptyIcon: "search-x"
     property string emptyText: "No results"
-    property string loadingText: ""
+    property string emptyHint: ""
+    property string loadingText: "Loading..."
     property bool loading: false
 
     readonly property int rowHeight: 56 * uiScale
     readonly property int rowSpacing: 4 * uiScale
-    property int emptyStateHeight: 90 * uiScale
+    property int emptyStateHeight: 130 * uiScale
     property int maxListHeight: 400 * uiScale
 
     signal resultActivated(var result, int index)
@@ -71,15 +73,14 @@ Item {
 
     onResultsChanged: selectedIndex = 0
 
-    Text {
-        anchors.centerIn: parent
+    EmptyState {
+        anchors.fill: parent
         visible: root.loading || root.results.length === 0
-        text: root.loading && root.loadingText !== "" ? root.loadingText : root.emptyText
-        color: Theme.foreground
-        opacity: 0.4
-        font.family: Theme.fontName
-        font.pixelSize: Theme.fontBody * root.uiScale
-        horizontalAlignment: Text.AlignHCenter
+        uiScale: root.uiScale
+        icon: root.emptyIcon
+        title: root.loading ? root.loadingText : root.emptyText
+        hint: root.emptyHint
+        loading: root.loading
     }
 
     ListView {

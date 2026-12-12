@@ -520,14 +520,14 @@ Item {
                 }
             }
 
-            Text {
+            EmptyState {
                 anchors.centerIn: parent
                 visible: root.displayList.length === 0
-                text: "No matching processes"
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                opacity: 0.4
+                uiScale: root.uiScale
+                icon: "search-x"
+                title: loading ? "Loading processes..." : "No matching processes"
+                loading: ProcessMonitorService.processes.length === 0
+                hint: "Try a different search or filter"
             }
         }
     }

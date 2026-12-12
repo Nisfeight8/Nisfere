@@ -105,8 +105,9 @@ Item {
             uiScale: root.uiScale
             results: root.results
             loading: ClipboardService.loading
-            loadingText: "Loading..."
+            emptyIcon: root.searchText !== "" ? "search-x" : "clipboard"
             emptyText: root.searchText !== "" ? "No matching clipboard entries" : "No clipboard history"
+            emptyHint: root.searchText !== "" ? "Try a different search" : "Whatever you copy shows up here"
             maxListHeight: 400 * root.uiScale
             onResultActivated: (r, index) => {
                 ClipboardService.copyEntry(r.raw);

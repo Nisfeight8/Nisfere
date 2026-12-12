@@ -114,14 +114,15 @@ Item {
                     onTextChanged: root._wallpaperSearch = text
                 }
 
-                Text {
+                EmptyState {
+                    readonly property bool noneAtAll: ThemeActions.wallpapers.length === 0
+
                     Layout.fillWidth: true
                     visible: root.filteredWallpapers.length === 0
-                    text: ThemeActions.wallpapers.length === 0 ? "No wallpapers found" : "No matches"
-                    color: Theme.foreground
-                    opacity: 0.4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
+                    uiScale: root.uiScale
+                    icon: noneAtAll ? "image-off" : "search-x"
+                    title: noneAtAll ? "No wallpapers found" : "No matching wallpapers"
+                    hint: noneAtAll ? "Add some to ~/Pictures/Wallpapers" : "Try a different search"
                 }
 
                 GridView {

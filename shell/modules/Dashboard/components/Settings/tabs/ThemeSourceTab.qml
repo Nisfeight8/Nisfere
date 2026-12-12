@@ -81,14 +81,15 @@ Item {
                     onTextChanged: root._themeSearch = text
                 }
 
-                Text {
+                EmptyState {
+                    readonly property bool noneAtAll: ThemeActions.themes.length === 0
+
                     Layout.fillWidth: true
                     visible: root.filteredThemes.length === 0
-                    text: ThemeActions.themes.length === 0 ? "No themes found" : "No matches"
-                    color: Theme.foreground
-                    opacity: 0.4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
+                    uiScale: root.uiScale
+                    icon: noneAtAll ? "swatch-book" : "search-x"
+                    title: noneAtAll ? "No themes found" : "No matching themes"
+                    hint: noneAtAll ? "" : "Try a different search"
                 }
 
                 Flow {

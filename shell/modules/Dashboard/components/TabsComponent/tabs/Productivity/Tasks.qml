@@ -233,32 +233,15 @@ Item {
         }
 
         // ── Empty state ───────────────────────────────────────────
-        Item {
+        EmptyState {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: root.listTargetHeight
             visible: root.filteredTasks.length === 0
-
-            ColumnLayout {
-                anchors.centerIn: parent
-                spacing: 8 * root.uiScale
-
-                LucideIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    icon: root.filter === "active" ? "list-checks" : "check-check"
-                    size: 32 * root.uiScale
-                    color: Theme.foreground
-                    opacity: 0.35
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: root.filter === "active" ? "No active tasks" : "No completed tasks"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    opacity: 0.5
-                }
-            }
+            uiScale: root.uiScale
+            icon: root.filter === "active" ? "list-checks" : "check-check"
+            title: root.filter === "active" ? "No active tasks" : "No completed tasks"
+            hint: root.filter === "active" ? "Add one above" : "Finished tasks show up here"
         }
 
         // ── Footer — clear completed, only relevant on that tab ────

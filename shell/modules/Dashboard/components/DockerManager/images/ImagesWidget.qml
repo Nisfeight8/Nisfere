@@ -126,7 +126,21 @@ Rectangle {
             }
         }
 
+        EmptyState {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: !list.hasItems
+            uiScale: root.uiScale
+            icon: DockerService.errorMessage !== "" ? "unplug" : "layers"
+            title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : "No images")
+            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : "Images you pull or build show up here"
+            loading: DockerService.loading
+        }
+
         CustomScrollView {
+            id: list
+            readonly property bool hasItems: DockerService.dockerImages.length > 0
+            visible: hasItems
             Layout.fillHeight: true
             Layout.fillWidth: true
             clip: true
@@ -144,17 +158,6 @@ Rectangle {
                         uiScale: root.uiScale
                         img: modelData
                     }
-                }
-
-                Text {
-                    width: parent.width
-                    visible: DockerService.dockerImages.length === 0
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.foreground
-                    opacity: 0.4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "No images"
                 }
             }
         }

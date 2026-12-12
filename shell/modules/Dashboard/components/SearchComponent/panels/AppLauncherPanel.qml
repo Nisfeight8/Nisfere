@@ -144,6 +144,7 @@ Item {
             Layout.fillHeight: true
             uiScale: root.uiScale
             results: root.results
+            emptyIcon: "inbox"
             emptyText: "Nothing here yet"
             maxListHeight: 400 * root.uiScale
 

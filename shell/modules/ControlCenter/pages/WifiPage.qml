@@ -328,12 +328,14 @@ Item {
         }
 
         // ── WiFi Off State ─────────────────────────────────────────
-        DisabledStateCard {
+        EmptyState {
             Layout.fillWidth: true
-            implicitHeight: 150 * root.uiScale
+            Layout.preferredHeight: 150 * root.uiScale
+            uiScale: root.uiScale
             visible: !NetworkService.wifiEnabled
             icon: "wifi-off"
-            message: "Wi-Fi is turned off"
+            title: "Wi-Fi is turned off"
+            hint: "Turn it on to see nearby networks"
         }
     }
 }

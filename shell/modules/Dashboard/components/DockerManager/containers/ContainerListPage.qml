@@ -151,7 +151,21 @@ Rectangle {
             }
         }
 
+        EmptyState {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: !list.hasItems
+            uiScale: root.uiScale
+            icon: DockerService.errorMessage !== "" ? "unplug" : "container"
+            title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : "No containers")
+            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : "Containers you create show up here"
+            loading: DockerService.loading
+        }
+
         CustomScrollView {
+            id: list
+            readonly property bool hasItems: root.projectsArray.length > 0 || DockerService.standaloneContainers.length > 0
+            visible: hasItems
             Layout.fillHeight: true
             Layout.fillWidth: true
             clip: true

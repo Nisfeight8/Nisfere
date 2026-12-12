@@ -147,6 +147,7 @@ Item {
             uiScale: root.uiScale
             loadingText: "Loading themes..."
             emptyText: "No matching themes"
+            emptyHint: "Try a different search"
             maxListHeight: 400 * root.uiScale
             onResultActivated: (r, index) => {
                 const t = root.filteredThemes[index];

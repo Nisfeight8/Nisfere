@@ -120,7 +120,21 @@ Rectangle {
             }
         }
 
+        EmptyState {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: !list.hasItems
+            uiScale: root.uiScale
+            icon: DockerService.errorMessage !== "" ? "unplug" : "database"
+            title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : "No volumes")
+            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : "Volumes used by containers show up here"
+            loading: DockerService.loading
+        }
+
         CustomScrollView {
+            id: list
+            readonly property bool hasItems: DockerService.dockerVolumes.length > 0
+            visible: hasItems
             Layout.fillHeight: true
             Layout.fillWidth: true
             clip: true
@@ -138,17 +152,6 @@ Rectangle {
                         uiScale: root.uiScale
                         vol: modelData
                     }
-                }
-
-                Text {
-                    width: parent.width
-                    visible: DockerService.dockerVolumes.length === 0
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.foreground
-                    opacity: 0.4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "No volumes"
                 }
             }
         }

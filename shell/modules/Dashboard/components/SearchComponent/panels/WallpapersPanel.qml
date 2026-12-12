@@ -376,14 +376,13 @@ Item {
         }
     }
 
-    Text {
+    EmptyState {
         anchors.centerIn: parent
         visible: root.filteredWallpapers.length === 0
-        text: root.loading ? "Loading wallpapers..." : (root.searchText !== "" ? "No matching wallpapers" : "No wallpapers found in\n~/Pictures/Wallpapers")
-        color: Theme.foreground
-        font.family: Theme.fontName
-        font.pixelSize: Theme.fontBody * root.uiScale
-        opacity: 0.45
-        horizontalAlignment: Text.AlignHCenter
+        uiScale: root.uiScale
+        icon: root.searchText !== "" ? "search-x" : "image-off"
+        title: root.loading ? "Loading wallpapers..." : (root.searchText !== "" ? "No matching wallpapers" : "No wallpapers found")
+        hint: root.searchText !== "" ? "Try a different search" : "Add some to ~/Pictures/Wallpapers"
+        loading: root.loading
     }
 }
