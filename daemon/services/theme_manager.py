@@ -12,8 +12,11 @@ It doesn't do any of steps 1-4 itself anymore. See:
 
 import hashlib
 import logging
+import math
 import threading
 from pathlib import Path
+
+from PIL import Image
 
 from .config import NisfereConfig
 from .color_source import ColorSource
@@ -69,7 +72,46 @@ _QMLTERMWIDGET_SCHEMES_DIR = Path("/usr/lib/qt6/qml/QMLTermWidget/color-schemes"
 _QMLTERMWIDGET_BASE_SCHEME = _QMLTERMWIDGET_SCHEMES_DIR / "nisfere.colorscheme"
 
 
+def _validate_setting(key: str, value, scope: str) -> None:
+    """Raises ValueError for values that would break the rendered configs."""
+    if isinstance(value, str):
+        # Strings end up inside quotes in Lua, CSS and ini files.
+        if not value.strip() or not value.isprintable() or any(c in value for c in "\"'\\"):
+            raise ValueError(f"'{key}' is empty or has quotes, \\ or control characters")
+    elif isinstance(value, (int, float)):
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"'{key}' must be a non-negative number, got {value!r}")
+    else:
+        raise ValueError(f"'{key}' must be text, a number or a boolean")
+
+    default = _DEFAULT_SETTINGS.get(scope, {}).get(key)
+    if default is None:
+        return
+    # bool is a subclass of int, so compare the kinds explicitly.
+    kinds = [
+        "boolean" if isinstance(v, bool) else "text" if isinstance(v, str) else "number"
+        for v in (default, value)
+    ]
+    if kinds[0] != kinds[1]:
+        raise ValueError(f"'{key}' must be a {kinds[0]}, got {value!r}")
+
+
+def _check_image(path: str) -> None:
+    """Raises ValueError if the file is missing or is not a readable image.
+    Only reads the header, so it's cheap enough to run before every change."""
+    try:
+        with Image.open(Path(path).expanduser()):
+            pass
+    except FileNotFoundError:
+        raise ValueError(f"Wallpaper not found: {path}") from None
+    except OSError as e:
+        raise ValueError(f"Cannot read wallpaper: {e}") from e
+
+
 class ThemeManager:
+    """Every public method that changes the state rewrites the whole file, so
+    callers must run them one at a time (see theme_controller)."""
+
     def __init__(self, config: NisfereConfig | None = None):
         self.config = config or NisfereConfig()
         self._ensure_dirs()
@@ -99,12 +141,13 @@ class ThemeManager:
         and re-renders all templates so consumers see the change
         immediately.
         """
+        _validate_setting(key, value, scope)
         try:
             state = self.state.set_setting(key, value, scope)
             self.renderer.render_all(state.style)
         except Exception as e:
             logger.error("Failed to re-render templates for setting '%s': %s", key, e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "key": key, "scope": scope, "error": str(e)}
 
         logger.info("Setting updated: %s.%s = %r", scope, key, value)
         return {"success": True, "key": key, "value": value, "scope": scope}
@@ -128,9 +171,11 @@ class ThemeManager:
         """
         try:
             state = self.state.set_chroma_setting(key, value)
+        except ValueError:
+            raise  # Bad value, reported to the client as it is
         except Exception as e:
             logger.error("Failed to update chroma setting '%s': %s", key, e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "key": key, "error": str(e)}
 
         reapplied = False
         if state.source_type == "dynamic" and state.wallpaper:
@@ -172,6 +217,8 @@ class ThemeManager:
     def set_wallpaper(
         self, wallpaper_path: str, apply_colors: bool, mode: str = "dark"
     ) -> bool:
+        # Before touching the desktop, so a bad file changes nothing.
+        _check_image(wallpaper_path)
         self.desktop.apply_wallpaper(wallpaper_path)
 
         if not apply_colors:
@@ -194,7 +241,10 @@ class ThemeManager:
         the same, only how it gets sampled changed.
         """
         chroma_settings = self.state.get_chroma_settings()
-        raw = self.colors.extract_dynamic(wallpaper_path, mode, **chroma_settings)
+        try:
+            raw = self.colors.extract_dynamic(wallpaper_path, mode, **chroma_settings)
+        except OSError as e:
+            raise ValueError(f"Cannot read colors from the wallpaper: {e}") from e
         return self._apply_colors(raw, mode, wallpaper_path, "dynamic", None)
 
     def set_colors(self, theme_name: str, mode: str = "dark") -> bool:

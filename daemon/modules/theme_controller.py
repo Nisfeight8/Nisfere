@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from services.theme_manager import ThemeManager
@@ -8,6 +9,15 @@ logger = logging.getLogger(__name__)
 
 # Module-level singleton — created once when the module loads
 theme_manager = ThemeManager()
+
+# Commands arrive concurrently, but each of these rewrites the whole state
+# file. A single worker thread runs them one at a time, in arrival order.
+_state_writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="theme")
+
+
+async def _run_exclusive(fn, *args):
+    return await asyncio.get_running_loop().run_in_executor(_state_writer, fn, *args)
+
 
 _VALID_MODES = {"dark", "light"}
 _VALID_SCOPES = {"shared", "shell", "hyprland"}
@@ -90,7 +100,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
         match action:
             case "set_wallpaper":
                 p = SetWallpaperPayload(**payload)
-                success = await asyncio.to_thread(
+                success = await _run_exclusive(
                     theme_manager.set_wallpaper,
                     p.wallpaper_path,
                     p.apply_colors,
@@ -105,7 +115,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
 
             case "set_colors":
                 p = SetColorsPayload(**payload)
-                success = await asyncio.to_thread(
+                success = await _run_exclusive(
                     theme_manager.set_colors, p.theme_name, p.mode
                 )
                 await sock.send(
@@ -149,7 +159,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                     }
                 )
             case "toggle_mode":
-                result = await asyncio.to_thread(theme_manager.toggle_mode)
+                result = await _run_exclusive(theme_manager.toggle_mode)
                 await sock.send(
                     {
                         "type": "theme_mode_toggled",
@@ -164,7 +174,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 # ThemeManager.set_setting / StateManager for the
                 # underlying shared/shell/hyprland scope design.
                 p = SetSettingPayload(**payload)
-                result = await asyncio.to_thread(
+                result = await _run_exclusive(
                     theme_manager.set_setting, p.key, p.value, p.scope
                 )
                 await sock.send(
@@ -188,7 +198,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 # set_wallpaper() (avoids re-triggering the awww
                 # transition on every slider tweak).
                 p = SetChromaSettingPayload(**payload)
-                result = await asyncio.to_thread(
+                result = await _run_exclusive(
                     theme_manager.set_chroma_setting, p.key, p.value
                 )
                 await sock.send(

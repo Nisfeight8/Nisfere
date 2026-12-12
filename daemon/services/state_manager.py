@@ -16,9 +16,14 @@ writes that file.
 
 import json
 import logging
+import math
 import os
+import shutil
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from .nisfere_chroma import ALGORITHMS
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +126,25 @@ def is_palette_key(key: str) -> bool:
     return key in _PALETTE_KEYS
 
 
+def validate_chroma_setting(key: str, value) -> None:
+    """Raises ValueError if extract_palette() could not use this setting."""
+    if key not in _DEFAULT_CHROMA_SETTINGS:
+        raise ValueError(f"Unknown chroma setting '{key}'")
+    if key == "algorithm":
+        if value not in ALGORITHMS:
+            raise ValueError(
+                f"Unknown algorithm: {value!r}. Options: {', '.join(ALGORITHMS)}"
+            )
+        return
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(f"'{key}' must be a non-negative number, got {value!r}")
+
+
 def _migrate_flat_style(flat: dict) -> dict:
     """One-time bucketing of a pre-refactor flat style dict into the
     new shared/shell/hyprland scopes."""
@@ -193,7 +217,13 @@ class ThemeState:
         # back to defaults, same "fill gaps, never overwrite" spirit
         # as seed_defaults() below.
         chroma_settings = dict(_DEFAULT_CHROMA_SETTINGS)
-        chroma_settings.update(data.get("chroma_settings", {}))
+        for key, value in data.get("chroma_settings", {}).items():
+            # A bad value on disk would make every wallpaper change fail.
+            try:
+                validate_chroma_setting(key, value)
+                chroma_settings[key] = value
+            except ValueError as e:
+                logger.warning("Ignoring saved chroma setting: %s", e)
 
         return cls(
             wallpaper=data.get("wallpaper", ""),
@@ -211,19 +241,43 @@ class StateManager:
 
     def __init__(self, state_path: Path):
         self.state_path = state_path
+        # Copy of the last good state, used if state.json gets corrupted.
+        self.backup_path = state_path.with_name(state_path.name + ".bak")
+        self.corrupt_path = state_path.with_name(state_path.name + ".corrupt")
 
     # ── Core I/O ─────────────────────────────────────────────────────────
 
     def load(self) -> ThemeState | None:
+        """Returns None if there is no state file, or if it is corrupt and
+        there is no usable backup either."""
         try:
-            data = json.loads(self.state_path.read_text())
-            return ThemeState.from_dict(data)
+            return self._read(self.state_path)
         except FileNotFoundError:
             logger.debug("No state file yet at %s", self.state_path)
             return None
-        except json.JSONDecodeError as e:
-            logger.error("State file is corrupt: %s", e)
+        except (ValueError, TypeError, AttributeError) as e:
+            logger.error(
+                "State file is corrupt (%s), keeping it as %s", e, self.corrupt_path
+            )
+            self._keep_corrupt_copy()
+
+        try:
+            state = self._read(self.backup_path)
+        except (OSError, ValueError, TypeError, AttributeError) as e:
+            logger.error("No usable state backup: %s", e)
             return None
+        logger.warning("Using the state backup from %s", self.backup_path)
+        return state
+
+    @staticmethod
+    def _read(path: Path) -> ThemeState:
+        return ThemeState.from_dict(json.loads(path.read_text()))
+
+    def _keep_corrupt_copy(self) -> None:
+        try:
+            shutil.copyfile(self.state_path, self.corrupt_path)
+        except OSError as e:
+            logger.warning("Could not keep the corrupt state file: %s", e)
 
     def save(self, state: ThemeState) -> None:
         """
@@ -242,10 +296,27 @@ class StateManager:
         """
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
         data = json.dumps(state.to_dict(), indent=2)
-        tmp_path = self.state_path.with_suffix(self.state_path.suffix + ".tmp")
-        tmp_path.write_text(data)
-        os.replace(tmp_path, self.state_path)
+        self._write_atomic(self.state_path, data)
         logger.debug("State saved -> %s", self.state_path)
+        try:
+            self._write_atomic(self.backup_path, data)
+        except OSError as e:
+            logger.warning("Could not update the state backup: %s", e)
+
+    @staticmethod
+    def _write_atomic(path: Path, data: str) -> None:
+        # A unique temp name, so two writers can never share one file.
+        fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(data)
+                # Without this a power loss can leave an empty file behind.
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_name, path)
+        except BaseException:
+            os.unlink(tmp_name)
+            raise
 
     def _load_or_new(self) -> ThemeState:
         return self.load() or ThemeState(
@@ -326,6 +397,7 @@ class StateManager:
 
     def set_chroma_setting(self, key: str, value) -> ThemeState:
         """Updates ONE chroma extraction setting, preserving everything else."""
+        validate_chroma_setting(key, value)
         state = self._load_or_new()
         state.chroma_settings[key] = value
         self.save(state)
@@ -395,7 +467,8 @@ class StateManager:
 
         Ensures every key in each scope actually EXISTS in state.json,
         writing it in if missing (never overwrites a key already
-        there). Call once at daemon startup.
+        there). Call once at daemon startup. Always saves, which also
+        repairs a corrupt state.json and creates the backup.
         """
         state = self._load_or_new()
         added: dict[str, list[str]] = {}
@@ -407,6 +480,6 @@ class StateManager:
                     bucket[key] = value
                     added.setdefault(scope, []).append(key)
 
+        self.save(state)
         if added:
-            self.save(state)
             logger.info("Seeded missing default settings into state.json: %s", added)
