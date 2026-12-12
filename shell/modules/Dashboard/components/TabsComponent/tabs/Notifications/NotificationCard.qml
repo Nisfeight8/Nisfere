@@ -12,7 +12,13 @@ GlassCard {
     property real iconSize: 40
     property real uiScale: 1.0
 
+    // Of a group this card stands for, 1 if it's on its own.
+    property int groupCount: 1
+    property bool expanded: false
+    property bool hidesCritical: false
+
     signal closeRequested
+    signal toggleRequested
 
     readonly property bool isHovered: cardHover.hovered
     readonly property color accentColor: notif.isCritical ? Theme.color1 : Theme.selected
@@ -43,6 +49,15 @@ GlassCard {
 
     HoverHandler {
         id: cardHover
+        cursorShape: card.groupCount > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
+    }
+    TapHandler {
+        enabled: card.groupCount > 1
+        onTapped: eventPoint => {
+            // The close button is part of the card too.
+            if (!closeButton.contains(closeButton.mapFromItem(card, eventPoint.position)))
+                card.toggleRequested();
+        }
     }
 
     RowLayout {
@@ -120,6 +135,44 @@ GlassCard {
                     font.pixelSize: Theme.fontCaption * card.uiScale
                     opacity: 0.4
                 }
+
+                // Number in the group, with an arrow to open/close it
+                Rectangle {
+                    readonly property color tint: card.hidesCritical && !card.expanded ? Theme.color1 : Theme.selected
+
+                    visible: card.groupCount > 1
+                    implicitWidth: chipRow.implicitWidth + 10 * card.uiScale
+                    implicitHeight: chipRow.implicitHeight + 2 * card.uiScale
+                    radius: height / 2
+                    color: Qt.rgba(tint.r, tint.g, tint.b, 0.15)
+
+                    Row {
+                        id: chipRow
+                        anchors.centerIn: parent
+                        spacing: 2 * card.uiScale
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: card.groupCount
+                            color: parent.parent.tint
+                            font.bold: true
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * card.uiScale
+                        }
+                        LucideIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "chevron-down"
+                            size: 12 * card.uiScale
+                            color: parent.parent.tint
+                            rotation: card.expanded ? 180 : 0
+                            Behavior on rotation {
+                                Anim {
+                                    type: Anim.FastEffects
+                                }
+                            }
+                        }
+                    }
+                }
             }
             Text {
                 Layout.fillWidth: true
@@ -146,7 +199,9 @@ GlassCard {
 
         // Close button
         IconButton {
+            id: closeButton
             icon: "x"
+            tooltipText: card.groupCount > 1 && !card.expanded ? "Clear all " + card.groupCount : ""
             size: 28 * card.uiScale
             variant: IconButton.Filled
             accent: Theme.color1

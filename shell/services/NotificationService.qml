@@ -253,25 +253,18 @@ Singleton {
         });
     }
     function clearAll() {
-        // Detach the list first: dismissing fires the closed handler,
-        // which would otherwise modify it during the loop.
-        const items = root.notifications;
-        root.notifications = [];
+        dismissMany(root.notifications);
+    }
+    function dismissMany(items) {
+        // Take them off the list first: dismissing fires the closed
+        // handler, which would otherwise modify it during the loop.
+        root.notifications = root.notifications.filter(n => !items.includes(n));
         items.forEach(item => {
             deleteNotif(item);
             root.deleteCachedImage(item);
         });
         root.saveHistory();
     }
-    function close(index) {
-        let item = root.notifications[index];
-        if (!item)
-            return;
-
-        dismissNotification(item)
-    }
-
-
     function deleteNotif(notifData) {
         if (notifData.rawObj) {
             try {

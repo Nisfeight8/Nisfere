@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
 import qs.core
 import qs.services
 
@@ -22,6 +23,46 @@ Item {
 
     readonly property real cardHeight: Math.max(75, 85 * uiScale)
     readonly property real iconSize: Math.max(50, 40 * uiScale)
+
+    // ── Groups ───────────────────────────────────────────────────
+    // Several notifications from one app show as a single card, until
+    // the group is opened. Groups are ordered by their newest one.
+    property var _expandedApps: ({})
+
+    function _toggleGroup(app) {
+        const copy = Object.assign({}, _expandedApps);
+        copy[app] = !copy[app];
+        _expandedApps = copy;
+    }
+
+    // The visible rows: their uids in order, and by uid
+    // { notif, items (the whole group), leads, expanded }.
+    readonly property var _view: {
+        const groups = new Map();
+        for (const n of NotificationService.notifications) {
+            if (!groups.has(n.nAppName))
+                groups.set(n.nAppName, []);
+            groups.get(n.nAppName).push(n);
+        }
+        const uids = [];
+        const byUid = {};
+        for (const [app, items] of groups) {
+            const expanded = items.length > 1 && !!_expandedApps[app];
+            (expanded ? items : items.slice(0, 1)).forEach((n, i) => {
+                uids.push(n.uid);
+                byUid[n.uid] = {
+                    notif: n,
+                    items: items,
+                    leads: i === 0 && items.length > 1,
+                    expanded: expanded
+                };
+            });
+        }
+        return {
+            uids: uids,
+            byUid: byUid
+        };
+    }
 
     // No implicitWidth — this tab doesn't need an opinion on the
     // drawer's width (same reasoning as Overview.qml). implicitHeight
@@ -123,7 +164,11 @@ Item {
                 anchors.fill: parent
                 clip: true
                 spacing: 10 * root.uiScale
-                model: NotificationService.notifications
+                // By uid: with the objects themselves every change would
+                // rebuild the whole list, and nothing could be animated.
+                model: ScriptModel {
+                    values: root._view.uids
+                }
                 visible: NotificationService.notifications.length > 0
 
                 ScrollBar.vertical: CustomScrollBar {
@@ -139,10 +184,15 @@ Item {
                     }
                 }
                 displaced: Transition {
-                    NumberAnimation {
-                        properties: "y"
-                        duration: 250
-                        easing.type: Easing.OutBack
+                    Anim {
+                        property: "y"
+                        type: Anim.Resize
+                    }
+                    // Finishes an `add` that this one interrupted.
+                    Anim {
+                        properties: "opacity,scale"
+                        to: 1
+                        type: Anim.DefaultEffects
                     }
                 }
                 remove: Transition {
@@ -153,17 +203,44 @@ Item {
                     }
                 }
 
-                delegate: NotificationCard {
-                    required property var modelData
-                    required property int index
+                delegate: NotificationRow {
+                    required property string modelData
+
+                    // Updated by hand: a binding would lose its content
+                    // when removed, while the row is still fading out.
+                    property var info: root._view.byUid[modelData]
+                    Component.onCompleted: info = info
+                    Connections {
+                        target: root
+                        function on_ViewChanged() {
+                            const row = root._view.byUid[modelData];
+                            if (row)
+                                info = row;
+                        }
+                    }
 
                     width: notifListView.width
-                    notif: modelData
+                    notif: info.notif
+                    groupCount: info.items.length
+                    leadsGroup: info.leads
+                    expanded: info.expanded
+                    hidesCritical: info.items.some(n => n.isCritical)
+                    wheelGesture: swipeGesture
                     uiScale: root.uiScale
                     cardHeight: root.cardHeight
                     iconSize: root.iconSize
-                    onCloseRequested: NotificationService.close(index)
+                    onToggleRequested: root._toggleGroup(info.notif.nAppName)
+                    onCloseRequested: {
+                        if (info.leads && !info.expanded)
+                            NotificationService.dismissMany(info.items);
+                        else
+                            NotificationService.dismissNotification(info.notif);
+                    }
                 }
+            }
+
+            WheelGesture {
+                id: swipeGesture
             }
         }
     }
