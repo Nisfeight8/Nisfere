@@ -111,7 +111,7 @@ BarWidget {
 
                 color: modelData.isSeparator ? Theme.backgroundAlt : (isHovered ? Theme.backgroundAlt : "transparent")
                 height: modelData.isSeparator ? 1 : 30
-                radius: 6
+                radius: Theme.radiusSmall
                 width: menuList.width
 
                 Behavior on color {

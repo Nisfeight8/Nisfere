@@ -14,7 +14,7 @@ Rectangle {
     implicitHeight: 84 * uiScale
     radius: Theme.radius
     color: Theme.tint(Theme.backgroundAlt, MediaColors.accent, 0.12)
-    border.width: 1
+    border.width: Theme.widgetBorderWidth
     border.color: Theme.borderColor
 
     RowLayout {

@@ -46,8 +46,8 @@ Column {
     // Project header
     Rectangle {
         border.color: root.isExpanded ? Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.50) : Theme.borderColor
-        border.width: 1
-        color: Theme.backgroundAlt
+        border.width: Theme.widgetBorderWidth
+        color: Theme.cardColor
         height: 58 * root.uiScale
         radius: Theme.radius
         width: parent.width
@@ -69,9 +69,9 @@ Column {
             // MouseArea -> HoverHandler+TapHandler.
             Rectangle {
                 id: toggleBtn
-                color: toggleHover.hovered ? Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.18) : "transparent"
+                color: toggleHover.hovered ? Theme.hoverFill(Theme.color4, Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.18)) : "transparent"
                 height: 20 * root.uiScale
-                radius: 4 * root.uiScale
+                radius: Theme.radiusSmall * root.uiScale
                 width: 20 * root.uiScale
 
                 LucideIcon {

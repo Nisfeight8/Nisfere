@@ -9,27 +9,41 @@ Slider {
     property real uiScale: 1.0
 
     property color progressColor: Theme.selected
-    property color trackColor: Theme.background
+    property color trackColor: Theme.trackColor
 
     from: 0
     hoverEnabled: true
-    implicitHeight: 32 * uiScale
+    implicitHeight: (_thick ? 40 : 32) * uiScale
     implicitWidth: 150 * uiScale
     to: 1
 
+    readonly property bool _thick: Theme.style.thickSliders
+    readonly property color _mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.borderColor
+
     background: Rectangle {
-        color: control.trackColor
-        height: 24 * control.uiScale
+        color: control._thick ? "transparent" : control.trackColor
+        height: (control._thick ? 40 : 24) * control.uiScale
         radius: height / 2
         width: control.availableWidth
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
 
         Rectangle {
-            color: control.isMuted ? Theme.borderColor : control.progressColor
+            color: control.isMuted ? control._mutedColor : control.progressColor
             height: parent.height
             radius: parent.radius
             width: control.visualPosition * parent.width
+            visible: !control._thick
+        }
+        SliderTrack {
+            id: track
+            anchors.fill: parent
+            visible: control._thick
+            position: control.visualPosition
+            uiScale: control.uiScale
+            thickness: 26 * control.uiScale
+            accent: control.isMuted ? control._mutedColor : control.progressColor
+            pressed: control.pressed
         }
     }
     handle: Rectangle {
@@ -37,7 +51,8 @@ Slider {
         border.width: 2
         color: control.pressed ? Theme.foreground : Theme.selected
         implicitHeight: 36 * control.uiScale
-        implicitWidth: 16 * control.uiScale
+        implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
+        visible: !control._thick // SliderTrack draws its own
         opacity: (control.hovered || control.pressed) ? 1.0 : 0.0
         radius: width / 2
         scale: (control.hovered || control.pressed) ? 1.0 : 0.5

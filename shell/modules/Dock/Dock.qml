@@ -305,7 +305,7 @@ BaseDrawer {
                     anchors.fill: parent
                     radius: Theme.radius
                     color: Theme.backgroundAlt
-                    border.width: 1
+                    border.width: Theme.widgetBorderWidth
                     border.color: Theme.borderColor
                 }
 

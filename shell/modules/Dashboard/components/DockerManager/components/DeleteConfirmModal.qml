@@ -41,7 +41,7 @@ Rectangle {
     border.color: Theme.borderColor
     border.width: Theme.widgetBorderWidth
     color: Theme.backgroundAlt
-    radius: Theme.radius - 2
+    radius: Math.max(0, Theme.radius - 2)
     visible: isOpen
 
     Rectangle {
@@ -52,7 +52,7 @@ Rectangle {
         border.width: Theme.widgetBorderWidth
         color: Theme.background
         height: 180 * root.uiScale
-        radius: Theme.radius - 2
+        radius: Math.max(0, Theme.radius - 2)
         width: 340 * root.uiScale
 
         ColumnLayout {
@@ -88,10 +88,10 @@ Rectangle {
                 Rectangle {
                     Layout.fillWidth: true
                     border.color: Theme.borderColor
-                    border.width: 1
-                    color: cancelHover.hovered ? Theme.backgroundAlt : Theme.background
+                    border.width: Theme.widgetBorderWidth
+                    color: cancelHover.hovered ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : Theme.buttonFill(Theme.selected, Theme.buttonColor)
                     height: 36 * root.uiScale
-                    radius: 8 * root.uiScale
+                    radius: Theme.radiusButton
 
                     Behavior on color {
                         AnimColor {
@@ -118,10 +118,10 @@ Rectangle {
                 Rectangle {
                     Layout.fillWidth: true
                     border.color: Theme.color1
-                    border.width: 1
-                    color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, deleteHover.hovered ? 0.28 : 0.15)
+                    border.width: Theme.hoverBorderWidth
+                    color: deleteHover.hovered ? Theme.hoverFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.28)) : Theme.buttonFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.15))
                     height: 36 * root.uiScale
-                    radius: 8 * root.uiScale
+                    radius: Theme.radiusButton
 
                     Behavior on color {
                         AnimColor {

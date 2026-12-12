@@ -152,9 +152,9 @@ Item {
                 Rectangle {
                     width: 44 * root.uiScale
                     height: 44 * root.uiScale
-                    radius: 12 * root.uiScale
-                    color: Theme.backgroundAlt
-                    border.width: 1
+                    radius: Theme.radiusMedium * root.uiScale
+                    color: Theme.cardColor
+                    border.width: Theme.widgetBorderWidth
                     border.color: Theme.borderColor
                     LucideIcon {
                         anchors.centerIn: parent
@@ -389,7 +389,7 @@ Item {
 
                 width: ListView.view.width
                 height: (40 * root.uiScale) + (isExpanded && hasMultiple ? modelData.count * (26 * root.uiScale) : 0)
-                radius: 8 * root.uiScale
+                radius: Theme.radiusSmall * root.uiScale
                 color: isHovered ? Theme.backgroundAlt : "transparent"
                 clip: true
                 Behavior on height {

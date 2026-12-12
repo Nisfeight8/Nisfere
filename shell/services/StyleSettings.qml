@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.core
 import qs.services
 
 // General (non-color) style settings, actively consumed by the shell
@@ -17,11 +18,24 @@ import qs.services
 Singleton {
     id: root
 
+    // Which of Styles.presets is active, see Styles.qml.
+    property string style: Styles.fallback
+    readonly property var preset: Styles.get(style)
+
     // Defaults match what Theme.qml used to hardcode directly.
     property bool enableWidgetBorders: true
     property string fontName: "Noto Nerd Font"
     property int radius: 20
     property int barHeight: 50
+
+    // Shapes morph when the style changes, but not while starting up.
+    property bool _ready: false
+    Behavior on radius {
+        enabled: root._ready
+        Anim {
+            type: Anim.Standard
+        }
+    }
     property int padding: 6
     property int screenBorderSize: 10
 
@@ -41,6 +55,7 @@ Singleton {
         if (shared.fontName !== undefined) root.fontName = shared.fontName;
         if (shared.radius !== undefined) root.radius = shared.radius;
 
+        if (shell.style !== undefined) root.style = shell.style;
         if (shell.enableWidgetBorders !== undefined) root.enableWidgetBorders = shell.enableWidgetBorders;
         if (shell.barHeight !== undefined) root.barHeight = shell.barHeight;
         if (shell.padding !== undefined) root.padding = shell.padding;
@@ -48,7 +63,10 @@ Singleton {
         if (shell.widgetOpacity !== undefined) root.widgetOpacity = shell.widgetOpacity;
     }
 
-    Component.onCompleted: _update()
+    Component.onCompleted: {
+        _update();
+        Qt.callLater(() => root._ready = true);
+    }
 
     property Connections connections: Connections {
         target: ThemeState

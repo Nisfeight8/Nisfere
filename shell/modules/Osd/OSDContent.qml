@@ -110,11 +110,26 @@ Item {
 
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 6 * content.uiScale
+                Layout.preferredHeight: (Theme.style.thickSliders ? 20 : 6) * content.uiScale
                 visible: content.showBarFlag
+
+                SliderTrack {
+                    anchors.fill: parent
+                    visible: Theme.style.thickSliders
+                    position: content.osdMutedFlag ? 0 : Math.max(0, Math.min(1, content.osdValueNum))
+                    uiScale: content.uiScale
+                    accent: content.osdMutedFlag ? Theme.foregroundAlt : Theme.selected
+
+                    Behavior on position {
+                        Anim {
+                            type: Anim.FastToggle
+                        }
+                    }
+                }
 
                 Rectangle {
                     anchors.fill: parent
+                    visible: !Theme.style.thickSliders
                     radius: height / 2
                     color: Theme.foreground
                     opacity: 0.12
@@ -122,6 +137,7 @@ Item {
 
                 Rectangle {
                     id: barFill
+                    visible: !Theme.style.thickSliders
                     anchors {
                         left: parent.left
                         top: parent.top

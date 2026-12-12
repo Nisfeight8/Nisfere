@@ -34,7 +34,7 @@ GlassCard {
             Layout.preferredHeight: artSize
             clip: true
             color: Theme.background
-            radius: Theme.radius - 4
+            radius: Math.max(0, Theme.radius - 4)
             Image {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop

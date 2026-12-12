@@ -35,10 +35,10 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             border.color: Theme.borderColor
-            border.width: 1
-            color: Theme.backgroundAlt
+            border.width: Theme.widgetBorderWidth
+            color: Theme.cardColor
             height: 54 * root.uiScale
-            radius: Theme.radius - 2
+            radius: Math.max(0, Theme.radius - 2)
 
             RowLayout {
                 anchors.fill: parent
@@ -94,7 +94,7 @@ Rectangle {
             border.width: 1
             color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
             height: 30 * root.uiScale
-            radius: 8 * root.uiScale
+            radius: Theme.radiusMedium * root.uiScale
             visible: DockerService.errorMessage !== "" || DockerService.lastActionError !== ""
 
             RowLayout {

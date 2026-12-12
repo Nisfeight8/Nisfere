@@ -86,18 +86,22 @@ Item {
 
     // Slides between the tabs, by index and not by position, so it stays
     // in place while the panel resizes. One end moves faster than the
-    // other, which makes it stretch on the way.
+    // other, which makes it stretch on the way. Either a line under the
+    // tab or, in the styles with filled controls, a pill behind it.
     Rectangle {
+        readonly property bool _pill: Theme.filledControls
+        readonly property real _inset: _pill ? 0 : root._tabWidth * 0.2
+        z: -1
         property real lead: root.currentIndex
         property real trail: root.currentIndex
         readonly property real _step: root._tabWidth + root.spacing
 
-        x: Math.min(lead, trail) * _step + root._tabWidth * 0.2
-        width: Math.abs(lead - trail) * _step + root._tabWidth * 0.6
+        x: Math.min(lead, trail) * _step + _inset
+        width: Math.abs(lead - trail) * _step + root._tabWidth - _inset * 2
         y: row.y + row.height - height
-        height: 3 * root.uiScale
-        radius: 2 * root.uiScale
-        color: Theme.selected
+        height: _pill ? row.height : 3 * root.uiScale
+        radius: height / 2
+        color: _pill ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.18) : Theme.selected
 
         Behavior on lead {
             Anim {

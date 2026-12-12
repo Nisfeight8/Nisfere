@@ -72,7 +72,7 @@ Rectangle {
             border.color: Theme.borderColor
             border.width: Theme.widgetBorderWidth
             radius: Theme.radius
-            color: Theme.backgroundAlt
+            color: Theme.cardColor
 
             NavTabs {
                 id: dockerTabs

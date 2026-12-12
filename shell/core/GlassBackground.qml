@@ -1,50 +1,52 @@
 import QtQuick
 import qs.core
 
+// Background of every card. The look depends on the style: see-through
+// with a gradient, or one solid color (see Styles.qml).
 Item {
     id: root
     property real bgRadius: Theme.radius
     property color tint: Theme.selected
-    property real tintStrength: 0.08
+    property real tintStrength: Theme.style.cardTint
+    property real strength: Theme.style.cardOpacity
     anchors.fill: parent
-    clip: true
 
-    // Base translucent background
+    readonly property bool _gradient: Theme.style.cardGradient
+
     Rectangle {
         anchors.fill: parent
         radius: root.bgRadius
-        color: Theme.backgroundAlt
-        opacity: 0.65
+        color: root._gradient ? Theme.backgroundAlt : Theme.tint(Theme.backgroundAlt, root.tint, root.tintStrength)
+        opacity: root.strength
     }
 
-    // ✅ Native Rectangle gradient
     Rectangle {
         anchors.fill: parent
+        visible: root._gradient
         radius: root.bgRadius
         gradient: Gradient {
-            // Was Qt.alpha(color, alpha) — not a real Qt Quick function
-            // (Qt only exposes rgba/hsla/hsva/lighter/darker/tint), so
-            // this threw at runtime. Same Qt.rgba(r,g,b,a) pattern
-            // already used everywhere else in the shell (ActionButton,
-            // ControlButton, IconButton, ...).
-            GradientStop { position: 0.0;  color: Qt.rgba(Theme.backgroundAlt.r, Theme.backgroundAlt.g, Theme.backgroundAlt.b, 0.2) }
-            GradientStop { position: 0.55; color: "transparent" }
-            GradientStop { position: 1.0;  color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.tintStrength) }
+            GradientStop {
+                position: 0.0
+                color: Qt.rgba(Theme.backgroundAlt.r, Theme.backgroundAlt.g, Theme.backgroundAlt.b, 0.2)
+            }
+            GradientStop {
+                position: 0.55
+                color: "transparent"
+            }
+            GradientStop {
+                position: 1.0
+                color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.tintStrength)
+            }
         }
     }
 
+    // Outline
     Rectangle {
         anchors.fill: parent
-        color: "transparent"
+        visible: Theme.widgetBorderWidth > 0
         radius: root.bgRadius
-        // border.color: Theme.borderColor
-        // border.width: Theme.widgetBorderWidth
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: Theme.widgetBorderWidth
-            color: "transparent"
-            radius: Math.max(0, root.bgRadius - 1)
-        }
+        color: "transparent"
+        border.color: Theme.borderColor
+        border.width: Theme.widgetBorderWidth
     }
 }

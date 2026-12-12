@@ -6,6 +6,7 @@ Item {
 
     default property alias content: container.data
 
+    property alias radius: glass.bgRadius
     property alias tint: glass.tint
     property alias tintStrength: glass.tintStrength
 

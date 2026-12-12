@@ -80,8 +80,8 @@ Rectangle {
             // LucideIcon, MouseArea -> TapHandler+HoverHandler.
             Rectangle {
                 border.color: Theme.borderColor
-                border.width: 1
-                color: backHover.hovered ? Theme.backgroundAlt : "transparent"
+                border.width: Theme.widgetBorderWidth
+                color: backHover.hovered ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : Theme.buttonFill(Theme.selected, "transparent")
                 height: 32 * root.uiScale
                 radius: Theme.radius
                 width: 32 * root.uiScale
@@ -178,10 +178,10 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             border.color: Theme.borderColor
-            border.width: 1
-            color: Theme.backgroundAlt
+            border.width: Theme.widgetBorderWidth
+            color: Theme.cardColor
             height: 40 * root.uiScale
-            radius: 6 * root.uiScale
+            radius: Theme.radiusSmall * root.uiScale
 
             RowLayout {
                 anchors.fill: parent
@@ -231,8 +231,8 @@ Rectangle {
             Layout.fillHeight: true
             Layout.fillWidth: true
             border.color: Theme.borderColor
-            border.width: 1
-            color: Theme.backgroundAlt
+            border.width: Theme.widgetBorderWidth
+            color: Theme.cardColor
             radius: Theme.radius
 
             CustomScrollView {

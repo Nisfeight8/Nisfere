@@ -26,8 +26,8 @@ Rectangle {
     }
 
     border.color: Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.40)
-    border.width: 1
-    color: Theme.backgroundAlt
+    border.width: Theme.widgetBorderWidth
+    color: Theme.cardColor
     height: 42 * root.uiScale
     radius: Theme.radius
     width: parent.width

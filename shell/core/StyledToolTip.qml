@@ -47,8 +47,8 @@ ToolTip {
     background: Rectangle {
         color: Theme.backgroundAlt
         border.color: Theme.borderColor
-        border.width: 1
-        radius: 8 * root.uiScale
+        border.width: Theme.widgetBorderWidth
+        radius: Theme.radiusSmall * root.uiScale
 
         Behavior on color {
             AnimColor {

@@ -13,10 +13,12 @@ Slider {
     hoverEnabled: true
     to: 1
 
+    readonly property bool _thick: Theme.style.thickSliders
+
     background: Rectangle {
-        color: control.trackColor
+        color: control._thick ? "transparent" : control.trackColor
         height: implicitHeight
-        implicitHeight: 8 * control.uiScale
+        implicitHeight: (control._thick ? 20 : 8) * control.uiScale
         implicitWidth: 150 * control.uiScale
         radius: height / 2
         width: control.availableWidth
@@ -28,14 +30,25 @@ Slider {
             height: parent.height
             radius: parent.radius
             width: control.visualPosition * parent.width
+            visible: !control._thick
+        }
+        SliderTrack {
+            id: track
+            anchors.fill: parent
+            visible: control._thick
+            position: control.visualPosition
+            uiScale: control.uiScale
+            accent: control.progressColor
+            pressed: control.pressed
         }
     }
     handle: Rectangle {
         border.color: Theme.background
         border.width: 2
+        opacity: control._thick ? 0 : 1 // SliderTrack draws its own
         color: control.pressed || control.hovered ? Theme.foreground : control.progressColor
         implicitHeight: 16 * control.uiScale
-        implicitWidth: 16 * control.uiScale
+        implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
         radius: width / 2
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2

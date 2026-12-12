@@ -38,10 +38,10 @@ Rectangle {
     signal tapped
 
     implicitHeight: 36 * uiScale
-    radius: Theme.radius
+    radius: Theme.radiusButton
 
-    color: !ready ? Theme.backgroundAlt : isActive ? activeColor : isHovered ? Qt.rgba(hoverColor.r, hoverColor.g, hoverColor.b, 0.15) : Theme.backgroundAlt
-    border.width: 1
+    color: !ready ? Theme.backgroundAlt : isActive ? activeColor : isHovered ? Theme.hoverFill(hoverColor, Qt.rgba(hoverColor.r, hoverColor.g, hoverColor.b, 0.15)) : Theme.buttonFill(Theme.selected, Theme.backgroundAlt)
+    border.width: isActive || isHovered ? Theme.hoverBorderWidth : Theme.widgetBorderWidth
     border.color: !ready ? Theme.borderColor : isActive ? activeColor : isHovered ? hoverColor : Theme.borderColor
     opacity: ready ? 1.0 : 0.55
 
@@ -66,7 +66,7 @@ Rectangle {
             icon: root.loading ? "loader-circle" : root.icon
             size: 15 * root.uiScale
             visible: root.icon !== "" || root.loading
-            color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? root.hoverColor : Theme.foreground
+            color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
             Behavior on color {
                 AnimColor {
                     type: Anim.FastEffects
@@ -95,7 +95,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.label
-                color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? root.hoverColor : Theme.foreground
+                color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: root.isActive

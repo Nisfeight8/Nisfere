@@ -53,8 +53,8 @@ BarWidget {
             width: Math.max(leadRight, trailRight) - x
             height: parent.height
             radius: Theme.radius
-            color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15)
-            border.width: 1
+            color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.filledControls ? 0.28 : 0.15)
+            border.width: Theme.filledControls ? Theme.widgetBorderWidth : 1
             border.color: Theme.selected
             opacity: focusedButton ? 1 : 0
             visible: opacity > 0

@@ -72,7 +72,7 @@ GlassCard {
             Layout.preferredHeight: card.iconSize
             radius: Theme.radius
             color: Theme.background
-            border.width: 1
+            border.width: Theme.widgetBorderWidth
             border.color: Theme.borderColor
             clip: true
 

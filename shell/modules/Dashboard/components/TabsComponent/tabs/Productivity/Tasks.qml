@@ -45,7 +45,7 @@ Item {
             height: 40 * root.uiScale
             radius: Theme.radius
             color: Theme.backgroundAlt
-            border.width: 1
+            border.width: input.activeFocus ? 1 : Theme.widgetBorderWidth
             border.color: input.activeFocus ? Theme.selected : Theme.borderColor
             Behavior on border.color {
                 AnimColor {
@@ -156,7 +156,7 @@ Item {
                 width: ListView.view.width
                 height: 40 * root.uiScale
                 radius: Theme.radius
-                color: isHovered ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.1) : Theme.backgroundAlt
+                color: isHovered ? Theme.buttonFill(Theme.selected, Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.1)) : Theme.backgroundAlt
 
                 RowLayout {
                     anchors {

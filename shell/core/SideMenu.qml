@@ -38,8 +38,10 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theme.foreground
-                opacity: isHovered && !isSelected ? 0.05 : 0
+                // The selected one too, in the styles with filled controls.
+                readonly property bool _filled: isSelected && Theme.filledControls
+                color: _filled ? Theme.selected : Theme.foreground
+                opacity: _filled ? 0.18 : isHovered && !isSelected ? 0.05 : 0
                 radius: Theme.radius
                 Behavior on opacity {
                     Anim {
@@ -101,7 +103,7 @@ Item {
                 color: Theme.selected
                 width: 3 * root.uiScale
                 radius: 2 * root.uiScale
-                opacity: isSelected ? 1 : 0
+                opacity: isSelected && !Theme.filledControls ? 1 : 0
                 height: isSelected ? parent.height * 0.5 : 0
 
                 Behavior on opacity {

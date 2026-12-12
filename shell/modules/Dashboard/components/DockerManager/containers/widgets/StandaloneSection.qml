@@ -17,7 +17,7 @@ Column {
         border.width: 1
         color: Qt.rgba(Theme.color5.r, Theme.color5.g, Theme.color5.b, 0.08)
         height: 36 * root.uiScale
-        radius: Theme.radius - 4
+        radius: Math.max(0, Theme.radius - 4)
         width: parent.width
 
         RowLayout {

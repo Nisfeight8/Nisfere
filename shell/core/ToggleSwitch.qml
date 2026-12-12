@@ -29,13 +29,19 @@ Rectangle {
     }
 
     Rectangle {
-        width: root.height * 0.75
+        // Smaller while off, in the styles with filled controls.
+        width: root.height * (root.checked || !Theme.filledControls ? 0.75 : 0.5)
         height: width
         radius: width / 2
         y: (parent.height - height) / 2
-        x: root.checked ? parent.width - width - (3 * root.uiScale) : (3 * root.uiScale)
+        x: root.checked ? parent.width - width - (3 * root.uiScale) : (root.height - height) / 2
         color: root.checked ? Theme.background : Theme.foreground
 
+        Behavior on width {
+            Anim {
+                type: Anim.FastToggle
+            }
+        }
         Behavior on x {
             Anim {
                 type: Anim.FastToggle

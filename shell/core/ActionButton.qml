@@ -12,9 +12,9 @@ Rectangle {
     readonly property int _horizontalPadding: 16 * uiScale
     implicitWidth: labelText.implicitWidth + _horizontalPadding * 2
     height: 40 * uiScale
-    radius: Theme.radius
-    color: isHovered ? baseColor : "transparent"
-    border.width: 1
+    radius: Theme.radiusButton
+    color: isHovered ? baseColor : Theme.buttonFill(baseColor, "transparent")
+    border.width: Theme.hoverBorderWidth
     border.color: baseColor
 
     signal tapped

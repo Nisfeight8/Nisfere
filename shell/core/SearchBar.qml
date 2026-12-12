@@ -17,7 +17,7 @@ Rectangle {
     height: 40 * uiScale
     radius: Theme.radius
     color: Theme.backgroundAlt
-    border.width: 1
+    border.width: input.activeFocus ? 1 : Theme.widgetBorderWidth
     border.color: input.activeFocus ? Theme.selected : Theme.borderColor
     Behavior on border.color {
         AnimColor {

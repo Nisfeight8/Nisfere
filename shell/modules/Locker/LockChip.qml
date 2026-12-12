@@ -20,8 +20,8 @@ Rectangle {
     implicitWidth: Math.max(80 * uiScale, row.implicitWidth + 28 * uiScale)
     implicitHeight: 44 * uiScale
     radius: Theme.radius
-    color: _hovered ? Theme.tint(Theme.backgroundAlt, Theme.selected, 0.25) : Theme.backgroundAlt
-    border.width: 1
+    color: _hovered ? Theme.hoverFill(Theme.selected, Theme.tint(Theme.backgroundAlt, Theme.selected, 0.25)) : Theme.backgroundAlt
+    border.width: Theme.hoverBorderWidth
     border.color: _hovered ? Theme.selected : "transparent"
     opacity: 0.9
     scale: tap.pressed ? 0.94 : 1

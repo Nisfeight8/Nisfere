@@ -108,6 +108,21 @@ Singleton {
         _settingDebounce.restart();
     }
 
+    // Switches to one of Styles.presets. Corners and outlines go to the
+    // ones the user had with it, or else to its own.
+    function setStyle(name) {
+        const from = StyleSettings.style;
+        if (name === from)
+            return;
+        const shell = ThemeState.shell;
+        const preset = Styles.get(name);
+        setSetting("style", name, "shell");
+        setSetting("radius", shell[name + "Radius"] ?? preset.radius, "shared");
+        setSetting("enableWidgetBorders", shell[name + "Outline"] ?? preset.outline, "shell");
+        setSetting(from + "Radius", ThemeState.shared.radius ?? StyleSettings.radius, "shell");
+        setSetting(from + "Outline", StyleSettings.enableWidgetBorders, "shell");
+    }
+
     // Settings are sent one at a time, each after the previous answer.
     // The daemon runs commands concurrently and every one of them rewrites
     // the whole state file, so two at once could undo each other.

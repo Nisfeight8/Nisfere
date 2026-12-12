@@ -121,7 +121,7 @@ FocusScope {
     // ── Countdown overlay (delay2/delay5) ─────────────────────────
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Theme.radiusMedium
         color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.9)
         visible: ScreenshotService.isCapturing && ScreenshotService.countdown > 0
 

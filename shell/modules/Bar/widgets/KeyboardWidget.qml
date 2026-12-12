@@ -84,7 +84,7 @@ BarWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 32 * kbPopup.uiScale
                         color: isHovered ? Theme.backgroundAlt : "transparent"
-                        radius: 6 * kbPopup.uiScale
+                        radius: Theme.radiusSmall * kbPopup.uiScale
 
                         Behavior on color {
                             AnimColor {

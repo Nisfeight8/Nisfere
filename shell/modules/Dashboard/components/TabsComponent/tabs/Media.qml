@@ -218,9 +218,9 @@ Item {
 
                     background: Rectangle {
                         border.color: Theme.borderColor
-                        border.width: 1
+                        border.width: Theme.widgetBorderWidth
                         color: Theme.backgroundAlt
-                        radius: 8 * root.uiScale
+                        radius: Theme.radiusSmall * root.uiScale
                     }
                     contentItem: ColumnLayout {
                         spacing: 4 * root.uiScale
@@ -235,7 +235,7 @@ Item {
                                 Layout.fillWidth: true
                                 color: isHovered ? MediaColors.accent : "transparent"
                                 height: 32 * root.uiScale
-                                radius: 6 * root.uiScale
+                                radius: Theme.radiusSmall * root.uiScale
                                 Behavior on color {
                                     AnimColor {
                                         type: Anim.FastEffects

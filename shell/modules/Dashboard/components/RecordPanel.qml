@@ -133,7 +133,7 @@ FocusScope {
             Rectangle {
                 width: 14
                 height: 14
-                radius: 7
+                radius: Theme.radiusSmall
                 color: Theme.color1
                 SequentialAnimation on opacity {
                     running: ScreenRecordService.isRecording

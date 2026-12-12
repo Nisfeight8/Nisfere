@@ -71,9 +71,9 @@ Item {
             Rectangle {
                 width: 40 * root.uiScale
                 height: 40 * root.uiScale
-                radius: 10 * root.uiScale
-                color: Theme.backgroundAlt
-                border.width: 1
+                radius: Theme.radiusMedium * root.uiScale
+                color: Theme.cardColor
+                border.width: Theme.widgetBorderWidth
                 border.color: Theme.borderColor
                 LucideIcon {
                     anchors.centerIn: parent

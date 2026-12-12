@@ -69,7 +69,7 @@ Item {
                         height: 64 * root.uiScale
                         radius: width / 2
                         color: Theme.backgroundAlt
-                        border.width: 1
+                        border.width: Theme.widgetBorderWidth
                         border.color: Theme.borderColor
                         clip: true
 
@@ -142,19 +142,39 @@ Item {
                 Layout.rightMargin: 20 * root.uiScale
             }
 
-            // ── General (shared scope) ──────────────────────────
+            // ── Style ─────────────────────────────────────────────
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 20 * root.uiScale
                 Layout.rightMargin: 20 * root.uiScale
-                spacing: 12 * root.uiScale
+                spacing: 14 * root.uiScale
 
                 Text {
-                    text: "General"
+                    text: "Style"
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 14 * root.uiScale
+                    rowSpacing: 14 * root.uiScale
+
+                    Repeater {
+                        model: Styles.names
+
+                        StylePreview {
+                            required property string modelData
+                            Layout.fillWidth: true
+                            preset: Styles.get(modelData)
+                            selected: StyleSettings.style === modelData
+                            uiScale: root.uiScale
+                            onTapped: ThemeActions.setStyle(modelData)
+                        }
+                    }
                 }
 
                 ColumnLayout {
@@ -187,6 +207,43 @@ Item {
                         value: root.shared.radius ?? 20
                         onMoved: root._debouncedSet("radius", Math.round(value), "shared")
                     }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Widget Outlines"
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontBody * root.uiScale
+                    }
+                    ToggleSwitch {
+                        checked: root.shell.enableWidgetBorders ?? true
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("enableWidgetBorders", !checked, "shell")
+                    }
+                }
+            }
+
+            InfoDivider {
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+            }
+
+            // ── General (shared scope) ──────────────────────────
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                spacing: 12 * root.uiScale
+
+                Text {
+                    text: "General"
+                    color: Theme.foreground
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * root.uiScale
+                    font.bold: true
                 }
 
                 ColumnLayout {
@@ -243,7 +300,7 @@ Item {
                         background: Rectangle {
                             color: Theme.backgroundAlt
                             radius: Theme.radius / 2
-                            border.width: 1
+                            border.width: fontField.activeFocus ? 1 : Theme.widgetBorderWidth
                             border.color: fontField.activeFocus ? Theme.selected : Theme.borderColor
 
                             Behavior on border.color {
@@ -308,22 +365,6 @@ Item {
 
                         value: root.shell.barHeight ?? 50
                         onMoved: root._debouncedSet("barHeight", Math.round(value), "shell")
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text {
-                        Layout.fillWidth: true
-                        text: "Enable Widget Borders"
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                    }
-                    ToggleSwitch {
-                        checked: root.shell.enableWidgetBorders ?? true
-                        uiScale: root.uiScale
-                        onToggled: ThemeActions.setSetting("enableWidgetBorders", !checked, "shell")
                     }
                 }
 

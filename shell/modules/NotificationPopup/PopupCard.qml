@@ -31,7 +31,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radius
         color: Theme.backgroundAlt
-        border.width: 1
+        border.width: root.entry.isCritical ? 1 : Theme.widgetBorderWidth
         border.color: root.entry.isCritical ? root.accent : Theme.borderColor
         opacity: root.compact ? 1 : 0
         Behavior on opacity {
@@ -212,10 +212,10 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: (root.compact ? 30 : 36) * root.uiScale
-                    radius: Theme.radius
-                    border.width: 1
+                    radius: Theme.radiusButton
+                    border.width: Theme.widgetBorderWidth
                     border.color: Theme.borderColor
-                    color: actionHover.hovered ? Theme.selected : "transparent"
+                    color: actionHover.hovered ? Theme.selected : Theme.buttonFill(Theme.selected, Theme.buttonColor)
                     Behavior on color {
                         AnimColor {
                             type: Anim.FastEffects

@@ -32,6 +32,18 @@ QtObject {
     readonly property int screenBorderSize: StyleSettings.screenBorderSize
     readonly property int widgetBorderWidth: enableWidgetBorders ? 1 : 0
 
+    // ── Style → from Styles.qml ─────────────────────────────────────────
+    // Corners: `radius` for cards and panels, the others for what is
+    // inside them. They all follow the same setting.
+    readonly property var style: StyleSettings.preset
+    readonly property int radiusMedium: Math.round(radius * 0.6)
+    readonly property int radiusSmall: Math.round(radius * 0.4)
+    readonly property int radiusButton: style.pillButtons ? 999 : radius
+    readonly property bool filledControls: style.filledControls
+
+    // Plain buttons: without an outline they need a fill to be seen.
+    readonly property color buttonColor: enableWidgetBorders ? "transparent" : Qt.rgba(foreground.r, foreground.g, foreground.b, 0.08)
+
     // ── Font sizes, to be multiplied by uiScale ────────────────────
     // Use these instead of plain numbers, so the same kind of text has
     // the same size everywhere. Exceptions are text sized by its
@@ -65,7 +77,9 @@ QtObject {
     // them look faded/broken rather than "glassy". Built from
     // _opaqueBackground (not the now-translucent `background` above)
     // since Qt.tint's mix math assumes an opaque base.
-    property color borderColor: Qt.rgba(Colors.borderColor.r, Colors.borderColor.g, Colors.borderColor.b, StyleSettings.widgetOpacity)
+    // Some styles make it stand out more than the theme does.
+    readonly property color _strongBorder: tint(Colors.borderColor, Colors.foreground, style.outlineStrength)
+    property color borderColor: Qt.rgba(_strongBorder.r, _strongBorder.g, _strongBorder.b, StyleSettings.widgetOpacity)
 
     // Text/icons on top of a solid accent fill: never translucent.
     readonly property color accentText: Colors.background
@@ -78,6 +92,31 @@ QtObject {
         const mix = (t, b) => (t * strength + b * base.a * (1 - strength)) / a;
         return Qt.rgba(mix(top.r, base.r), mix(top.g, base.g), mix(top.b, base.b), a);
     }
+
+    // ── Button fills ─────────────────────────────────────────────────
+    // At rest and under the pointer. `other` is what the styles without
+    // solid buttons use in the same place.
+    function buttonFill(accent, other) {
+        if (!style.solidButtons)
+            return other;
+        // Nothing but the outline, or barely a fill when there is none.
+        return style.buttonTint > 0 ? tint(backgroundAlt, accent, style.buttonTint) : buttonColor;
+    }
+    function hoverFill(accent, other) {
+        return style.solidButtons ? tint(backgroundAlt, accent, style.hoverTint) : other;
+    }
+    // Plain cards and rows that don't use GlassBackground. Only the styles
+    // with faint flat cards change them.
+    readonly property color cardColor: style.cardGradient ? backgroundAlt : Qt.rgba(backgroundAlt.r, backgroundAlt.g, backgroundAlt.b, backgroundAlt.a * style.cardOpacity)
+
+    // The empty part of a thick slider. Faint cards need a lighter one.
+    readonly property color trackColor: style.solidButtons ? Qt.rgba(foreground.r, foreground.g, foreground.b, 0.08) : background
+
+    // Icon and text on hoverFill.
+    function hoverText(accent) {
+        return style.hoverOutline ? accent : foreground;
+    }
+    readonly property int hoverBorderWidth: style.hoverOutline ? 1 : widgetBorderWidth
 
     // ── Full palette → from Colors.qml ─────────────────────────────
     property color color0: Colors.color0

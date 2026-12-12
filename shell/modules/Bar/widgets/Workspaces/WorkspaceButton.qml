@@ -29,7 +29,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radius
         // The focused one gets the sliding highlight of Workspaces.qml.
-        color: hover.hovered && !wsItem.isFocused ? Theme.backgroundAlt : "transparent"
+        color: hover.hovered && !wsItem.isFocused ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : "transparent"
     }
 
     RowLayout {

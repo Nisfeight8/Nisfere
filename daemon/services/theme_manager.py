@@ -38,6 +38,7 @@ _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 _DEFAULT_SETTINGS: dict = {
     "shared": {"radius": 20, "fontName": "Noto Nerd Font", "workspacesPerMonitor": 10},
     "shell": {
+        "style": "glass",
         "enableWidgetBorders": True,
         "barHeight": 50,
         "screenBorderSize": 10,

@@ -32,15 +32,15 @@ Rectangle {
     // ── Look ─────────────────────────────────────────────────────
     property color accent: Theme.selected
     property bool solidHover: false // hover fills solid, like isActive
-    property bool outlined: variant === IconButton.Filled
+    property bool outlined: variant === IconButton.Filled || (variant === IconButton.Tonal && Theme.style.activeOutline)
     property color outlineColor: Theme.borderColor
     property color iconColor: variant === IconButton.Tonal ? accent : Theme.foreground
     property real idleOpacity: 0.6  // icon only, when not hovered or active
     property color fillColor: {
         if (variant === IconButton.Filled)
-            return Theme.backgroundAlt;
+            return Theme.buttonFill(Theme.selected, Theme.backgroundAlt);
         if (variant === IconButton.Tonal)
-            return Qt.rgba(accent.r, accent.g, accent.b, 0.10);
+            return Theme.buttonFill(accent, Qt.rgba(accent.r, accent.g, accent.b, 0.10));
         return "transparent";
     }
 
@@ -55,7 +55,8 @@ Rectangle {
 
     implicitWidth: size
     implicitHeight: size
-    radius: Theme.radius
+    // Where buttons are round, they get squarer while pressed.
+    radius: !Theme.style.pillButtons ? Theme.radius : pressed ? size * 0.3 : size / 2
     scale: pressed ? 0.92 : 1
 
     color: {
@@ -63,17 +64,22 @@ Rectangle {
             return "transparent";
         if (_solid)
             return accent;
-        return isHovered ? Theme.tint(fillColor, accent, 0.4) : fillColor;
+        return isHovered ? Theme.hoverFill(accent, Theme.tint(fillColor, accent, 0.4)) : fillColor;
     }
     border.width: {
         if (_flat)
             return 0;
         if (isActive || isHovered)
-            return 1;
+            return Theme.hoverBorderWidth;
         return outlined ? Theme.widgetBorderWidth : 0;
     }
     border.color: isActive || isHovered ? accent : outlineColor
 
+    Behavior on radius {
+        Anim {
+            type: Anim.FastEffects
+        }
+    }
     Behavior on scale {
         Anim {
             type: Anim.FastEffects
@@ -101,7 +107,7 @@ Rectangle {
         color: {
             if (root._solid)
                 return Theme.accentText;
-            return root.isHovered ? root.accent : root.iconColor;
+            return root.isHovered ? Theme.hoverText(root.accent) : root.iconColor;
         }
         opacity: {
             if (root.spinning)

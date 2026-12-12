@@ -102,6 +102,7 @@ PanelWindow {
 
     GlassBackground {
         anchors.fill: parent
+        strength: 0.65 // the desktop stays visible in every style
         Rectangle {
             anchors.fill: parent
             color: "black"

@@ -58,8 +58,8 @@ Rectangle {
     }
 
     border.color: cd.status === "running" ? Qt.rgba(Theme.color10.r, Theme.color10.g, Theme.color10.b, 0.25) : Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.40)
-    border.width: 1
-    color: Theme.backgroundAlt
+    border.width: Theme.widgetBorderWidth
+    color: Theme.cardColor
     height: 42 * root.uiScale
     radius: Theme.radius
     width: parent.width

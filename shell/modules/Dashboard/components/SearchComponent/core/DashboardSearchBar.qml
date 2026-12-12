@@ -100,8 +100,8 @@ Item {
             width: 40 * root.uiScale
             height: 40 * root.uiScale
             radius: Theme.radius
-            color: pickerHover.hovered || root._pickerPanelOpen ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15) : Theme.backgroundAlt
-            border.width: 1
+            color: pickerHover.hovered || root._pickerPanelOpen ? Theme.hoverFill(Theme.selected, Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15)) : Theme.buttonFill(Theme.selected, Theme.backgroundAlt)
+            border.width: Theme.widgetBorderWidth
             border.color: Theme.borderColor
             Behavior on color {
                 AnimColor {
