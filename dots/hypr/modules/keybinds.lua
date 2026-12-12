@@ -12,10 +12,19 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))                      
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close())                              -- close active window
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))                       -- open file manager
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))  -- toggle fullscreen
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" })) -- toggle maximize (keeps bar and gaps)
+hl.bind(mainMod .. " + J",      hl.dsp.layout("togglesplit"))                       -- switch between side-by-side and stacked split
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.window.pin())                             -- pin the active floating window on all workspaces
 hl.bind(mainMod .. " + V",      hl.dsp.window.float())                              -- toggle floating state
 hl.bind(mainMod .. " + C",      hl.dsp.window.center())                             -- center the active floating window on screen
-hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("hyprshutdown"))                    -- open shutdown/session menu
+hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("qs ipc call powermenu toggle"))    -- power menu (same as SUPER + X)
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"))                         -- open browser
+
+-- Focus the next window in the workspace, raising it if it's floating.
+hl.bind("ALT + Tab", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end)
 
 -- Pseudo-tiling (dwindle-only): keeps the window's set size instead of
 -- filling its tile slot. Uncomment if you want a dedicated key for it.
@@ -40,13 +49,18 @@ hl.bind(mainMod .. " + SHIFT + L",   hl.dsp.exec_cmd("systemctl suspend"), { loc
 hl.bind(mainMod .. " + SHIFT + V",   hl.dsp.exec_cmd("qs ipc call search toggle clipboard"))        -- clipboard manager
 hl.bind(mainMod .. " + P",           hl.dsp.exec_cmd("qs ipc call tool toggle screenshot"))         -- screenshot tool
 hl.bind(mainMod .. " + SHIFT + P",   hl.dsp.exec_cmd("qs ipc call tool toggle record"))             -- screen recorder
+hl.bind("Print",                     hl.dsp.exec_cmd("qs ipc call tool toggle screenshot"))         -- screenshot tool (secondary key)
+hl.bind(mainMod .. " + A",           hl.dsp.exec_cmd("qs ipc call search toggle files"))            -- file search
+hl.bind(mainMod .. " + SHIFT + D",   hl.dsp.exec_cmd("qs ipc call tool toggle docker"))             -- docker manager
+hl.bind(mainMod .. " + SHIFT + G",   hl.dsp.exec_cmd("qs ipc call search toggle git"))              -- git repos
+hl.bind(mainMod .. " + SHIFT + H",   hl.dsp.exec_cmd("qs ipc call search toggle ssh"))              -- ssh servers
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("qs ipc call terminal toggle"))                      -- terminal
  
 
 -- Color picker: grabs a hex color under the cursor, copies it, and
--- shows a notification with the picked value.
+-- shows a notification with the picked value. Does nothing on cancel.
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(
-    "hyprpicker -f hex | wl-copy && notify-send 'Color picked' \"$(wl-paste)\" -a color-picker"
+    "color=$(hyprpicker -f hex); [ -n \"$color\" ] && wl-copy \"$color\" && notify-send 'Color picked' \"$color\" -a color-picker"
 ))
 
 -- ═══════════════════════════════════════════════════════════════════
@@ -93,7 +107,7 @@ hl.bind(mainMod .. " + SHIFT + Equal", hl.dsp.window.resize({ x = 0, y = 10, rel
 hl.bind(mainMod .. " + G",       hl.dsp.group.toggle())                          -- make the active window a group / ungroup it
 hl.bind(mainMod .. " + comma",   hl.dsp.group.prev())                            -- switch to previous tab in the group
 hl.bind(mainMod .. " + period",  hl.dsp.group.next())                            -- switch to next tab in the group
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.window.move({ out_of_group = true }))  -- remove the active window from its group
+hl.bind(mainMod .. " + ALT + G", hl.dsp.window.move({ out_of_group = true }))  -- remove the active window from its group
 hl.bind(mainMod .. " + CTRL + G",  hl.dsp.group.lock())                          -- lock/unlock the group (blocks new windows from joining)
 
 -- ═══════════════════════════════════════════════════════════════════
@@ -108,11 +122,17 @@ for i = 1, 10 do
   local key = tostring(i % 10)
   hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd(script_path .. " " .. i .. " focus " .. per_mon))
   hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd(script_path .. " " .. i .. " movetoworkspace " .. per_mon))
+  -- Move the window without following it.
+  hl.bind(mainMod .. " + ALT + " .. key, hl.dsp.exec_cmd(script_path .. " " .. i .. " movetoworkspacesilent " .. per_mon))
 end
 
--- Jump to the next/previous workspace across all monitors.
+-- Jump to the next/previous workspace on the current monitor.
 hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "m+1" }))
 hl.bind(mainMod .. " + bracketleft",  hl.dsp.focus({ workspace = "m-1" }))
+
+-- Move the active window to the next/previous workspace and follow it.
+hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.window.move({ workspace = "r-1" }))
 
 -- Workspace overview grid.
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle"))
@@ -142,7 +162,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })  --
 -- MEDIA / VOLUME / BRIGHTNESS
 -- ═══════════════════════════════════════════════════════════════════
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"),  { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),  { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
@@ -155,13 +175,3 @@ hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("qs ipc call mpris next"),      { lock
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("qs ipc call mpris previous"),  { locked = true })
-
--- Function-key equivalents of the media keys above (F2–F4, F6–F8).
-hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("F2", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-hl.bind("F4", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-
-hl.bind("F8", hl.dsp.exec_cmd("qs ipc call mpris next"),      { locked = true })
-hl.bind("F7", hl.dsp.exec_cmd("qs ipc call mpris playPause"), { locked = true })
-hl.bind("F6", hl.dsp.exec_cmd("qs ipc call mpris previous"),  { locked = true })
-

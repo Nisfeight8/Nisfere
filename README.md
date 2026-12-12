@@ -98,9 +98,15 @@ This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't in
 | `SUPER + T` | Theme / color switcher |
 | `SUPER + W` | Wallpaper picker |
 | `SUPER + Shift + V` | Clipboard history |
-| `SUPER + X` | Power menu |
+| `SUPER + X` / `SUPER + M` | Power menu |
+| `SUPER + P` / `Print` | Screenshot |
+| `SUPER + A` | File search |
+| `SUPER + Shift + D` / `G` / `H` | Docker / Git repos / SSH |
 | `SUPER + L` | Lock screen |
 | `SUPER + Tab` | Workspace overview |
+| `ALT + Tab` | Next window |
+| `SUPER + F` / `SUPER + Shift + F` | Fullscreen / maximize |
+| `SUPER + Shift + 1…0` / `SUPER + Alt + 1…0` | Move window to workspace / without following |
 
 Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) — every shell action goes through `qs ipc call <target> <action>`, so remapping anything is just editing that file.
 

@@ -20,6 +20,8 @@ TARGET=$(( (INDEX * PER_MON) + KEY ))
 
 if [ "$ACTION" = "movetoworkspace" ]; then
     hyprctl dispatch "hl.dsp.window.move({ workspace = '${TARGET}' })"
+elif [ "$ACTION" = "movetoworkspacesilent" ]; then
+    hyprctl dispatch "hl.dsp.window.move({ workspace = '${TARGET}', follow = false })"
 else
     hyprctl dispatch "hl.dsp.focus({ workspace = '${TARGET}' })"
 fi
