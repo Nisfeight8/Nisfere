@@ -108,8 +108,15 @@ Singleton {
         _settingDebounce.restart();
     }
 
-    // Switches to one of Styles.presets. Corners and outlines go to the
-    // ones the user had with it, or else to its own.
+    // How solid the panels are, for a slider. The blur behind them is Hyprland's, and it
+    // is only turned on while there is something to see through.
+    function setOpacity(value) {
+        setSettingDebounced("widgetOpacity", value, "shell");
+        setSettingDebounced("blurShell", value < 1, "hyprland");
+    }
+
+    // Switches to one of Styles.presets. Corners, outlines and opacity go
+    // to the ones the user had with it, or else to its own.
     function setStyle(name) {
         const from = StyleSettings.style;
         if (name === from)
@@ -119,8 +126,12 @@ Singleton {
         setSetting("style", name, "shell");
         setSetting("radius", shell[name + "Radius"] ?? preset.radius, "shared");
         setSetting("enableWidgetBorders", shell[name + "Outline"] ?? preset.outline, "shell");
+        const opacity = shell[name + "Opacity"] ?? preset.opacity;
+        setSetting("widgetOpacity", opacity, "shell");
+        setSetting("blurShell", opacity < 1, "hyprland");
         setSetting(from + "Radius", ThemeState.shared.radius ?? StyleSettings.radius, "shell");
         setSetting(from + "Outline", StyleSettings.enableWidgetBorders, "shell");
+        setSetting(from + "Opacity", StyleSettings.widgetOpacity, "shell");
     }
 
     // Settings are sent one at a time, each after the previous answer.

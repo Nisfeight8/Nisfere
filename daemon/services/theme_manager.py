@@ -40,6 +40,7 @@ _DEFAULT_SETTINGS: dict = {
     "shell": {
         "style": "glass",
         "enableWidgetBorders": True,
+        "outlineColor": "auto",
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,
@@ -56,6 +57,7 @@ _DEFAULT_SETTINGS: dict = {
         "blurSize": 8,
         "blurPasses": 3,
         "blurPopups": True,
+        "blurShell": False,
         "shadowEnabled": True,
         "shadowRange": 15,
         "shadowRenderPower": 4,

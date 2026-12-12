@@ -24,6 +24,9 @@ Singleton {
 
     // Defaults match what Theme.qml used to hardcode directly.
     property bool enableWidgetBorders: true
+    // "auto" for the theme's own, or the name of a color in Theme. Kept as
+    // a name, so it follows the palette when the theme changes.
+    property string outlineColor: "auto"
     property string fontName: "Noto Nerd Font"
     property int radius: 20
     property int barHeight: 50
@@ -57,6 +60,7 @@ Singleton {
 
         if (shell.style !== undefined) root.style = shell.style;
         if (shell.enableWidgetBorders !== undefined) root.enableWidgetBorders = shell.enableWidgetBorders;
+        if (shell.outlineColor !== undefined) root.outlineColor = shell.outlineColor;
         if (shell.barHeight !== undefined) root.barHeight = shell.barHeight;
         if (shell.padding !== undefined) root.padding = shell.padding;
         if (shell.screenBorderSize !== undefined) root.screenBorderSize = shell.screenBorderSize;

@@ -104,6 +104,7 @@ Variants {
             readonly property bool hasMonitorBelow: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.y - (_monitorData.y + _monitorData.height)) < 2 && _xOverlaps(m)) : false
 
             WlrLayershell.keyboardFocus: needsExclusiveFocus ? WlrKeyboardFocus.Exclusive : (needsOnDemandFocus ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
+            WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
             WlrLayershell.layer: (isAnyUIOpen || osd.shown || notificationPopup.shown) ? WlrLayer.Overlay : WlrLayer.Top
 
             anchors {
@@ -189,6 +190,15 @@ Variants {
                 id: wallpaperOverlayLoader
                 anchors.fill: parent
                 active: visualWindow.showingWallpaper
+                // It is part of the same surface, so Hyprland can't blur it
+                // behind a see-through panel: out of the way instead.
+                readonly property bool _covered: visualWindow._isActiveScreen && (ShellState.dashboardOpened || ShellState.controlCenterOpened || ShellState.systemDrawerOpened || ShellState.terminalOpened || ShellState.overviewOpen)
+                opacity: _covered && StyleSettings.widgetOpacity < 1 ? 0 : 1
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.FastEffects
+                    }
+                }
                 sourceComponent: Component {
                     WallpaperOverlay {}
                 }

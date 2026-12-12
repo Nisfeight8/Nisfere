@@ -224,6 +224,12 @@ Item {
                         onToggled: ThemeActions.setSetting("enableWidgetBorders", !checked, "shell")
                     }
                 }
+
+                OutlineColorPicker {
+                    Layout.fillWidth: true
+                    enabled: StyleSettings.enableWidgetBorders
+                    uiScale: root.uiScale
+                }
             }
 
             InfoDivider {
@@ -430,7 +436,7 @@ Item {
                         to: 1.0
                         uiScale: root.uiScale
                         value: root.shell.widgetOpacity ?? 1.0
-                        onMoved: root._debouncedSet("widgetOpacity", value, "shell")
+                        onMoved: ThemeActions.setOpacity(value)
                     }
                 }
             }

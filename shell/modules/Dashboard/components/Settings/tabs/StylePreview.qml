@@ -18,7 +18,7 @@ Item {
     // The drawing is about half the real size.
     readonly property real _radius: preset.radius * 0.5 * uiScale
     readonly property int _outline: preset.outline ? 1 : 0
-    readonly property color _outlineColor: Theme.tint(Colors.borderColor, Theme.foreground, preset.outlineStrength)
+    readonly property color _outlineColor: Theme.outlineFor(preset)
 
     implicitWidth: 200 * uiScale
     implicitHeight: 150 * uiScale
@@ -60,9 +60,29 @@ Item {
             Layout.fillHeight: true
             radius: root._radius
             readonly property color _fill: Theme.tint(Theme.backgroundAlt, Theme.selected, root.preset.cardGradient ? 0 : root.preset.cardTint)
-            color: Qt.rgba(_fill.r, _fill.g, _fill.b, root.preset.cardOpacity)
+            color: Qt.rgba(_fill.r, _fill.g, _fill.b, root.preset.cardOpacity * root.preset.opacity)
             border.width: root._outline
             border.color: root._outlineColor
+
+            // Stands in for the desktop behind a see-through style.
+            Rectangle {
+                anchors.fill: parent
+                z: -1
+                visible: root.preset.opacity < 1
+                radius: parent.radius
+                opacity: 0.55
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop {
+                        position: 0
+                        color: Theme.selected
+                    }
+                    GradientStop {
+                        position: 1
+                        color: Theme.color5
+                    }
+                }
+            }
 
             RowLayout {
                 anchors.fill: parent

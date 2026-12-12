@@ -178,7 +178,7 @@ Item {
                 Rectangle {
                     width: 1
                     height: 10 * root.uiScale
-                    color: Theme.borderColor
+                    color: Theme.dividerColor
                     opacity: 0.5
                 }
                 LucideIcon {

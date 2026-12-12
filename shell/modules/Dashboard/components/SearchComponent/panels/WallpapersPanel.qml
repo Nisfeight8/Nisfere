@@ -159,7 +159,7 @@ Item {
                 Rectangle {
                     width: 1
                     height: 18 * root.uiScale
-                    color: Theme.borderColor
+                    color: Theme.dividerColor
                     opacity: 0.5
                 }
             }
@@ -184,7 +184,7 @@ Item {
             id: dividerRect
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.4
         }
 

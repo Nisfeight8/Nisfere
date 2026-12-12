@@ -23,7 +23,7 @@ Item {
                 subtitle: (Colors.sourceType === "static" && Colors.sourceName === t.name) ? "Active · " + Colors.mode : "",
                 icon: "palette",
                 confirmed: Colors.sourceType === "static" && Colors.sourceName === t.name,
-                swatches: ["color1", "color2", "color3", "color4", "color5"].map(k => t.colors?.[k] ?? Theme.borderColor)
+                swatches: ["color1", "color2", "color3", "color4", "color5"].map(k => t.colors?.[k] ?? Theme.dividerColor)
             }))
 
     // Applying a theme changes Colors.sourceType/sourceName/mode —
@@ -133,7 +133,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.4
         }
 

@@ -32,6 +32,7 @@ return {
     blurSize              = 8,
     blurPasses            = 3,
     blurPopups            = true,
+    blurShell             = false,
     ------------------
     ---- SHADOW ------
     ------------------

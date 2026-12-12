@@ -32,6 +32,7 @@ return {
     blurSize              = {{ blurSize }},
     blurPasses            = {{ blurPasses }},
     blurPopups            = {{ blurPopups | lua_bool }},
+    blurShell             = {{ blurShell | default(false) | lua_bool }},
     ------------------
     ---- SHADOW ------
     ------------------

@@ -310,7 +310,7 @@ BaseDrawer {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width
                                         text: "Terminal " + (index + 1)
-                                        color: index === contentRoot.activeTabIndex ? Theme.backgroundAlt : Theme.foreground
+                                        color: index === contentRoot.activeTabIndex ? Theme.accentText : Theme.foreground
                                         elide: Text.ElideRight
                                         font.family: Theme.fontName
                                         font.pixelSize: Theme.fontBody * Theme.scaleFor(terminalRoot.screen)
@@ -320,7 +320,7 @@ BaseDrawer {
                                     icon: "x"
                                     size: 20 * Theme.scaleFor(terminalRoot.screen)
                                     iconSize: 12 * Theme.scaleFor(terminalRoot.screen)
-                                    accent: index === contentRoot.activeTabIndex ? Theme.background : Theme.selected
+                                    accent: index === contentRoot.activeTabIndex ? Theme.accentText : Theme.selected
                                     iconColor: accent
                                     onTapped: contentRoot.closeTab(index)
                                 }

@@ -109,7 +109,7 @@ Item {
                         id: notifCountText
                         anchors.centerIn: parent
                         text: NotificationService.notifications.length
-                        color: Theme.background
+                        color: Theme.accentText
                         font.bold: true
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontBody * root.uiScale

@@ -59,7 +59,7 @@ GlassCard {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.3
             visible: root.chartValues !== null
         }

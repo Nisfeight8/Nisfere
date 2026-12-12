@@ -32,7 +32,7 @@ Rectangle {
                 id: coverMask
                 anchors.fill: parent
                 radius: Theme.radius * 0.7
-                color: Theme.background
+                color: Theme.accentText // a mask has to be solid
             }
             LucideIcon {
                 anchors.centerIn: parent

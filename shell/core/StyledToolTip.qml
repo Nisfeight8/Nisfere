@@ -45,7 +45,7 @@ ToolTip {
     }
 
     background: Rectangle {
-        color: Theme.backgroundAlt
+        color: Theme.popupColor
         border.color: Theme.borderColor
         border.width: Theme.widgetBorderWidth
         radius: Theme.radiusSmall * root.uiScale

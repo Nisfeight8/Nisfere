@@ -7,6 +7,7 @@ import qs.services
 // every existing `Theme.radius`/`Theme.background`/etc reference keeps
 // working exactly as before, only the SOURCE moved.
 QtObject {
+    id: root
 
     // ── Scale values ──────────────────────────
     readonly property real referenceHeight: 1080
@@ -72,14 +73,25 @@ QtObject {
     property color selected: Colors.selected
     property color cursor: Colors.cursor
 
-    // Border stays fully opaque regardless of widgetOpacity — thin
-    // outlines need definition, translucency here would just make
-    // them look faded/broken rather than "glassy". Built from
-    // _opaqueBackground (not the now-translucent `background` above)
-    // since Qt.tint's mix math assumes an opaque base.
-    // Some styles make it stand out more than the theme does.
-    readonly property color _strongBorder: tint(Colors.borderColor, Colors.foreground, style.outlineStrength)
-    property color borderColor: Qt.rgba(_strongBorder.r, _strongBorder.g, _strongBorder.b, StyleSettings.widgetOpacity)
+    // Outlines, in the color the user picked (Settings > Appearance) or
+    // the theme's own, which some styles make stand out more. They stay
+    // mostly solid on see-through panels: thin lines need definition.
+    readonly property var outlineColors: ["auto", "selected", "foreground", "color1", "color2", "color3", "color4", "color5", "color6"]
+    function outlineFor(preset) {
+        const picked = StyleSettings.outlineColor;
+        if (picked !== "auto" && outlineColors.includes(picked))
+            return tint(Colors.borderColor, root[picked], 0.6);
+        return tint(Colors.borderColor, Colors.foreground, preset.outlineStrength);
+    }
+    readonly property real _lineOpacity: Math.max(StyleSettings.widgetOpacity, 0.75)
+    readonly property color _outline: outlineFor(style)
+    property color borderColor: Qt.rgba(_outline.r, _outline.g, _outline.b, _lineOpacity)
+    // Separators and other neutral lines, always in the theme's color.
+    readonly property color dividerColor: Qt.rgba(Colors.borderColor.r, Colors.borderColor.g, Colors.borderColor.b, _lineOpacity)
+
+    // Anything that opens over other content: see-through, the two would
+    // be hard to tell apart.
+    readonly property color popupColor: Qt.rgba(Colors.backgroundAlt.r, Colors.backgroundAlt.g, Colors.backgroundAlt.b, Math.max(StyleSettings.widgetOpacity, 0.96))
 
     // Text/icons on top of a solid accent fill: never translucent.
     readonly property color accentText: Colors.background

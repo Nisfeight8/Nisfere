@@ -66,7 +66,7 @@ Rectangle {
             icon: root.loading ? "loader-circle" : root.icon
             size: 15 * root.uiScale
             visible: root.icon !== "" || root.loading
-            color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
+            color: root.isActive ? Theme.accentText : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
             Behavior on color {
                 AnimColor {
                     type: Anim.FastEffects
@@ -95,7 +95,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.label
-                color: root.isActive ? Theme.backgroundAlt : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
+                color: root.isActive ? Theme.accentText : root.isHovered && root.ready ? Theme.hoverText(root.hoverColor) : Theme.foreground
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontBody * root.uiScale
                 font.bold: root.isActive

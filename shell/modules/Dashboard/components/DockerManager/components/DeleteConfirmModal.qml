@@ -40,7 +40,7 @@ Rectangle {
     anchors.fill: parent
     border.color: Theme.borderColor
     border.width: Theme.widgetBorderWidth
-    color: Theme.backgroundAlt
+    color: Theme.popupColor
     radius: Math.max(0, Theme.radius - 2)
     visible: isOpen
 

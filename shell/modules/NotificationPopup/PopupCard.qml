@@ -226,7 +226,7 @@ Item {
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, parent.width - 12 * root.uiScale)
                         text: actionBtn.modelData.text
-                        color: actionHover.hovered ? Theme.background : Theme.foreground
+                        color: actionHover.hovered ? Theme.accentText : Theme.foreground
                         elide: Text.ElideRight
                         font.bold: true
                         font.family: Theme.fontName

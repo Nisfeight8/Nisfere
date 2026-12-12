@@ -7,6 +7,6 @@ import qs.core
 Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: 1
-    color: Theme.borderColor
+    color: Theme.dividerColor
     opacity: 0.5
 }

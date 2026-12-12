@@ -37,7 +37,7 @@ Rectangle {
         expandedProjects = copy;
     }
 
-    color: Theme.background
+    color: "transparent"
 
     ColumnLayout {
         anchors.fill: parent

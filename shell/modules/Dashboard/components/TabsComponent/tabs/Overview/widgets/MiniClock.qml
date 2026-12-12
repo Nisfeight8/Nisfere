@@ -211,7 +211,7 @@ GlassCard {
                     }
                     Text {
                         anchors.centerIn: parent
-                        color: model.today ? Theme.background : (parent.isHovered ? Theme.background : Theme.foreground)
+                        color: model.today ? Theme.accentText : (parent.isHovered ? Theme.accentText : Theme.foreground)
                         font.bold: model.today
                         font.family: Theme.fontName
                         font.pixelSize: Math.max(10, monthGrid.cellSize * 0.5)

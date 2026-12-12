@@ -150,7 +150,7 @@ BarWidget {
 
                 Text {
                     anchors.centerIn: parent
-                    color: Theme.background
+                    color: Theme.accentText
                     font.bold: true
                     font.pixelSize: clockWidget.smallFontSize
                     text: NotificationService.notifications.length

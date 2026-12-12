@@ -335,7 +335,7 @@ BaseDrawer {
                                     anchors.centerIn: parent
                                     width: parent.width - 16 * Theme.scaleFor(dockRoot.screen)
                                     height: 1
-                                    color: Theme.borderColor
+                                    color: Theme.dividerColor
                                     opacity: 0.4
                                 }
 

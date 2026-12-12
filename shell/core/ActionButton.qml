@@ -29,7 +29,7 @@ Rectangle {
         id: labelText
         anchors.centerIn: parent
         text: root.label
-        color: root.isHovered ? Theme.background : root.baseColor
+        color: root.isHovered ? Theme.accentText : root.baseColor
         font.family: Theme.fontName
         font.pixelSize: Theme.fontBody * root.uiScale
         font.bold: true

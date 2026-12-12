@@ -60,7 +60,7 @@ Item {
         Rectangle {
             Layout.fillHeight: true
             width: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.4
         }
 

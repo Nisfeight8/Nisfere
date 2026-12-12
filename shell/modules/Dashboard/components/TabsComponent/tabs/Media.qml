@@ -244,7 +244,7 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    color: playerDelegate.isHovered ? Theme.background : Theme.foreground
+                                    color: playerDelegate.isHovered ? Theme.accentText : Theme.foreground
                                     font.bold: true
                                     font.family: Theme.fontName
                                     font.letterSpacing: 1.5

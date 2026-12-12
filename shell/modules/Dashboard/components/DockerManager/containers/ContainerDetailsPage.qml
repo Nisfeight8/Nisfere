@@ -30,7 +30,7 @@ Rectangle {
         }
     }
 
-    color: Theme.background
+    color: "transparent"
 
     Component.onDestruction: {
         DockerService.isViewingDetails = false;

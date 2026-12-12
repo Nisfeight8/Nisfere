@@ -18,7 +18,7 @@ Slider {
     to: 1
 
     readonly property bool _thick: Theme.style.thickSliders
-    readonly property color _mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.borderColor
+    readonly property color _mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.dividerColor
 
     background: Rectangle {
         color: control._thick ? "transparent" : control.trackColor

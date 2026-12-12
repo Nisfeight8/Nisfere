@@ -26,7 +26,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.35
         }
 
@@ -38,7 +38,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.35
             visible: BatteryService.hasBattery
         }
@@ -52,7 +52,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.borderColor
+            color: Theme.dividerColor
             opacity: 0.35
         }
 

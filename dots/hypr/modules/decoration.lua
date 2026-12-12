@@ -31,3 +31,16 @@ hl.config({
         }
     }
 })
+
+-- Blur behind the shell, only while its panels are see-through. The shell
+-- is one layer as big as the screen: ignore_alpha leaves out the parts
+-- where it draws nothing.
+if vars.blurShell then
+    hl.layer_rule({
+        name = "blur-shell",
+        match = { namespace = "^nisfere-shell$" },
+        blur = true,
+        blur_popups = true,
+        ignore_alpha = 0.2,
+    })
+end

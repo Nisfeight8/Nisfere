@@ -84,7 +84,7 @@ Item {
     Component {
         id: dockerComp
         DockerManager {
-            color: Theme.background
+            color: "transparent"
             uiScale: wrapper.uiScale
         }
     }

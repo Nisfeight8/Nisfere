@@ -67,6 +67,7 @@ PanelWindow {
         item.action();
     }
 
+    WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     anchors {

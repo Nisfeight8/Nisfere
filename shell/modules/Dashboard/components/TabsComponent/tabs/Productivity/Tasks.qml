@@ -189,7 +189,7 @@ Item {
                             anchors.centerIn: parent
                             icon: "check"
                             size: 12 * root.uiScale
-                            color: Theme.background
+                            color: Theme.accentText
                             visible: modelData.done
                         }
 
