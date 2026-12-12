@@ -51,6 +51,7 @@ Singleton {
                     id: img
                     width: 128
                     height: 128
+                    fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false
                     opacity: 0
@@ -152,8 +153,13 @@ Singleton {
     }
 
     // True for a real picture (avatar, album art), false for icons.
+    // Goes by the resolved source: pictures sent as a file path arrive as
+    // "image://icon//path", the same prefix theme icons have.
     function hasPicture(notif) {
-        return !!notif && !!notif.nImage && !notif.nImage.startsWith("image://icon/");
+        const source = notif ? resolveImage(notif.nImage) : "";
+        if (source === "" || source.startsWith("image://icon/"))
+            return false;
+        return !/\/(icons|pixmaps)\/|\.svgz?$/i.test(source);
     }
 
     property NotificationServer server: NotificationServer {
