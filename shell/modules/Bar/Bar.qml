@@ -89,8 +89,9 @@ Item {
             clip: true
 
             // Mirror of leftCluster's cap — never renders past the
-            // clock's right edge.
-            readonly property real availableWidth: Math.max(0, contentArea.width - (clockWidget.x + clockWidget.width) - contentArea.clusterClockGap - (contentArea.width - x - width))
+            // clock's right edge. Uses the margin, not x/width: those
+            // depend on this value and caused a binding loop.
+            readonly property real availableWidth: Math.max(0, contentArea.width - (clockWidget.x + clockWidget.width) - contentArea.clusterClockGap - anchors.rightMargin)
             width: Math.min(implicitWidth, availableWidth)
 
             RecordingIndicator {
