@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import qs.core
+import qs.services
 
 // Visual border decoration (the 4 bezel lines + rounded corners) and
 // their hover detection. Deliberately knows NOTHING about drawers —
@@ -15,6 +16,11 @@ Item {
     property color borderLineColor: Theme.borderColor
     property int cornerRadius: Theme.radius
     property real topBarHeight: Theme.scaledBarHeight(QsWindow.window?.screen)
+
+    // Panels that may sit on top of the lines and corners, which then make
+    // room for them (see EdgeLine). Not needed while they are opaque.
+    property var panels: []
+    readonly property var _covers: StyleSettings.widgetOpacity < 1 ? panels.filter(p => p) : []
 
     readonly property alias topHovered: topBorderHover.hovered
     readonly property alias bottomHovered: bottomBorderHover.hovered
@@ -40,8 +46,15 @@ Item {
         anchors.rightMargin: root.bezelSize + Theme.radius
         anchors.top: parent.top
         anchors.topMargin: root.topBarHeight
-        color: root.borderLineColor
+        color: "transparent" // only here for the hover, EdgeLine draws it
         height: Theme.widgetBorderWidth
+
+        EdgeLine {
+            anchors.fill: parent
+            color: root.borderLineColor
+            covers: root._covers
+            origin: Qt.point(parent.x, parent.y)
+        }
 
         HoverHandler {
             id: topBorderHover
@@ -62,7 +75,9 @@ Item {
             id: bottomBorderHover
         }
 
-        Rectangle {
+        EdgeLine {
+            covers: root._covers
+            origin: Qt.point(parent.x + x, parent.y + y)
             anchors.bottom: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -89,7 +104,10 @@ Item {
             id: leftBorderHover
         }
 
-        Rectangle {
+        EdgeLine {
+            vertical: true
+            covers: root._covers
+            origin: Qt.point(parent.x + x, parent.y + y)
             anchors.bottom: parent.bottom
             anchors.left: parent.right
             anchors.top: parent.top
@@ -116,7 +134,10 @@ Item {
             id: rightBorderHover
         }
 
-        Rectangle {
+        EdgeLine {
+            vertical: true
+            covers: root._covers
+            origin: Qt.point(parent.x + x, parent.y + y)
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theme.radius
             anchors.topMargin: Theme.radius
@@ -164,6 +185,10 @@ Item {
         height: r
         preferredRendererType: Shape.CurveRenderer
         width: r
+
+        // A panel in this corner brings its own.
+        readonly property point _middle: Qt.point(x + width / 2, y + height / 2)
+        visible: !root._covers.some(p => p.visible && _middle.x > p.x && _middle.x < p.x + p.width && _middle.y > p.y && _middle.y < p.y + p.height)
 
         ShapePath {
             fillColor: Theme.background

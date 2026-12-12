@@ -209,12 +209,8 @@ Variants {
                 visible: !visualWindow.hasFullscreen
                 bezelSize: rootScope.bezelSize
                 topBarHeight: rootScope.topBarHeight
+                panels: [dashboardDrawer.panelItem, controlCenterDrawer.panelItem, systemDrawer.panelItem, terminalDrawer.panelItem, dock.panelItem, osd.panelItem, notificationPopup.panelItem, ...ShellState.visiblePopupItems.filter(p => p.hostWindow === visualWindow)]
             }
-
-            // BorderBezels' accent lines are now correctly covered by
-            // each drawer's own panel via z-ordering (see the z: 10 on
-            // each drawer above) whenever that drawer is open — no
-            // extra logic needed here.
 
             Connections {
                 target: borderBezels

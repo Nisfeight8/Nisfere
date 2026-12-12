@@ -562,4 +562,13 @@ Singleton {
         copy.splice(idx, 1);
         activePopupItems = copy;
     }
+
+    // The ones still on screen, so also those that are closing: the line
+    // under the bar leaves a gap for them (see BorderBezels).
+    property var visiblePopupItems: []
+
+    function setPopupVisible(item, shown) {
+        const others = visiblePopupItems.filter(p => p !== item);
+        visiblePopupItems = shown ? others.concat([item]) : others;
+    }
 }

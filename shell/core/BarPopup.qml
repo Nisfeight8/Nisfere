@@ -101,7 +101,11 @@ Item {
         else
             ShellState.unregisterPopup(root);
     }
-    Component.onDestruction: ShellState.unregisterPopup(root)
+    onVisibleChanged: ShellState.setPopupVisible(root, visible)
+    Component.onDestruction: {
+        ShellState.unregisterPopup(root);
+        ShellState.setPopupVisible(root, false);
+    }
 
     PopupContainer {
         id: container
