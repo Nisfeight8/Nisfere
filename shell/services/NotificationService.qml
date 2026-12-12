@@ -112,14 +112,54 @@ Singleton {
             if (jsonAdapter.savedNotifications) {
                 root.notifications = jsonAdapter.savedNotifications.map(n => {
                     n.rawObj = null;
+                    n.uid = n.uid || root.newUid();
+                    // In-memory image handles die with the old process.
+                    if (n.nImage && n.nImage.startsWith("image://qsimage"))
+                        n.nImage = "";
                     return n;
                 });
             }
         }
     }
     property var notifications: []
+
+    // Server ids restart at 1 every session, so they can't identify
+    // entries that were restored from the history file.
+    function newUid() {
+        return Date.now() + "-" + Math.floor(Math.random() * 1e9);
+    }
+
+    // Turns an icon/image value from a notification (theme icon name,
+    // absolute path or URL) into an Image source, "" if there is none.
+    function resolveImage(value) {
+        if (!value)
+            return "";
+        const themed = "image://icon/";
+        if (value.startsWith(themed) && !value.includes("?"))
+            value = value.substring(themed.length);
+        if (value.includes("://"))
+            return value;
+        if (value.startsWith("/"))
+            return "file://" + value;
+        return Quickshell.iconPath(value, true);
+    }
+
+    // The notification's own picture first, then the app icon.
+    function imageFor(notif) {
+        if (!notif)
+            return "";
+        return resolveImage(notif.nImage) || resolveImage(notif.nAppIcon);
+    }
+
+    // True for a real picture (avatar, album art), false for icons.
+    function hasPicture(notif) {
+        return !!notif && !!notif.nImage && !notif.nImage.startsWith("image://icon/");
+    }
+
     property NotificationServer server: NotificationServer {
         actionsSupported: true
+        // Without this, apps see no image support and don't send one.
+        imageSupported: true
 
         onNotification: notification => {
             notification.tracked = true;
@@ -147,6 +187,7 @@ Singleton {
                 }
 
                 const notif = {
+                    uid: (existingIndex >= 0) ? root.notifications[existingIndex].uid : root.newUid(),
                     notifId: notification.id,
                     nAppName: appName,
                     nAppIcon: notification.appIcon,
@@ -196,7 +237,7 @@ Singleton {
 
     function bindClose(notification, appName) {
         notification.closed.connect(() => {
-            let index = root.findIndex(notification, appName);
+            const index = root.notifications.findIndex(n => n.rawObj === notification);
             if (index >= 0) {
                 root.deleteCachedImage(root.notifications[index]);
                 root.notifications.splice(index, 1);
@@ -206,11 +247,14 @@ Singleton {
         });
     }
     function clearAll() {
-        root.notifications.forEach(item => {
+        // Detach the list first: dismissing fires the closed handler,
+        // which would otherwise modify it during the loop.
+        const items = root.notifications;
+        root.notifications = [];
+        items.forEach(item => {
             deleteNotif(item);
             root.deleteCachedImage(item);
         });
-        root.notifications = [];
         root.saveHistory();
     }
     function close(index) {
@@ -234,7 +278,7 @@ Singleton {
     function dismissNotification(notifData) {
         deleteNotif(notifData)
 
-        let idx = root.notifications.findIndex(n => n.notifId === notifData.notifId && n.nAppName === notifData.nAppName);
+        let idx = root.notifications.findIndex(n => n.uid === notifData.uid);
         if (idx >= 0) {
             root.deleteCachedImage(root.notifications[idx]);
             root.notifications.splice(idx, 1);
@@ -243,7 +287,8 @@ Singleton {
         }
     }
     function findIndex(notification, appName) {
-        let idx = root.notifications.findIndex(n => n.notifId === notification.id && n.nAppName === appName);
+        // rawObj: only entries from this session have a meaningful id.
+        let idx = root.notifications.findIndex(n => n.rawObj && n.notifId === notification.id && n.nAppName === appName);
         if (idx >= 0)
             return idx;
         return root.notifications.findIndex(n => n.nAppName === appName && n.nSummary === notification.summary && n.nBody === notification.body);
@@ -251,6 +296,7 @@ Singleton {
     function saveHistory() {
         const serializable = root.notifications.map(function (item) {
             return {
+                uid: item.uid,
                 notifId: item.notifId,
                 nAppName: item.nAppName,
                 nAppIcon: item.nAppIcon,

@@ -12,7 +12,6 @@ Item {
     required property real notifProgress
     required property bool isCritical
     required property bool hasImage
-    required property bool hasAppIcon
     required property bool hasActions
 
     readonly property bool hasNotif: currentNotif !== null
@@ -59,13 +58,7 @@ Item {
             Rectangle {
                 id: iconBadge
                 readonly property real _size: (content.hasImage ? 80 : 36) * content.uiScale
-                readonly property string _imageSource: {
-                    if (content.hasAppIcon)
-                        return content.currentNotif.nAppIcon;
-                    if (content.hasImage)
-                        return content.currentNotif.nImage;
-                    return "";
-                }
+                readonly property string _imageSource: NotificationService.imageFor(content.currentNotif)
 
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: _size
@@ -80,10 +73,11 @@ Item {
                     icon: content.isCritical ? "triangle-alert" : "bell"
                     color: content.isCritical ? Theme.color1 : Theme.selected
                     size: 24 * content.uiScale
-                    visible: !content.hasAppIcon && !content.hasImage
+                    visible: iconBadge._imageSource === "" || badgeImage.status === Image.Error
                 }
 
                 Image {
+                    id: badgeImage
                     anchors {
                         fill: parent
                         margins: content.hasImage ? 0 : (8 * content.uiScale)

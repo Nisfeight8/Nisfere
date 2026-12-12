@@ -18,16 +18,18 @@ Item {
 
     readonly property bool hasNotif: currentNotif !== null
     readonly property bool isCritical: hasNotif && currentNotif.isCritical
-    readonly property bool hasImage: hasNotif && currentNotif.nImage !== ""
-    readonly property bool hasAppIcon: hasNotif && currentNotif.nAppIcon !== ""
+    readonly property bool hasImage: NotificationService.hasPicture(currentNotif)
     readonly property bool hasActions: hasNotif && currentNotif.actions && currentNotif.actions.length > 0
 
-    property bool shown: hasNotif
+    // Separate from currentNotif, which is kept after dismissal so the
+    // popup doesn't go blank while it is still closing.
+    property bool shown: false
 
     Connections {
         target: NotificationService
         function onShowPopup(notifData) {
             root.currentNotif = notifData;
+            root.shown = true;
             hideTimer.restart();
             root.notifProgress = 1.0;
             progressAnim.restart();
@@ -37,7 +39,7 @@ Item {
     Timer {
         id: hideTimer
         interval: 5000
-        onTriggered: root.currentNotif = null
+        onTriggered: root.shown = false
     }
 
     NumberAnimation {
@@ -73,13 +75,14 @@ Item {
                     notifProgress: root.notifProgress
                     isCritical: root.isCritical
                     hasImage: root.hasImage
-                    hasAppIcon: root.hasAppIcon
                     hasActions: root.hasActions
 
-                    onDismissRequested: root.currentNotif = null
+                    onDismissRequested: root.shown = false
                     onActionInvoked: action => {
+                        if (!root.shown)
+                            return;
                         action.invoke();
-                        root.currentNotif = null;
+                        root.shown = false;
                     }
                 }
             }
@@ -113,6 +116,11 @@ Item {
                 opacity: root.shown ? 1.0 : 0.0
                 transform: Translate {
                     y: root.shown ? 0 : 30 * root.uiScale
+                    Behavior on y {
+                        Anim {
+                            type: Anim.FastToggle
+                        }
+                    }
                 }
                 Behavior on opacity {
                     Anim {
@@ -127,13 +135,14 @@ Item {
                     notifProgress: root.notifProgress
                     isCritical: root.isCritical
                     hasImage: root.hasImage
-                    hasAppIcon: root.hasAppIcon
                     hasActions: root.hasActions
 
-                    onDismissRequested: root.currentNotif = null
+                    onDismissRequested: root.shown = false
                     onActionInvoked: action => {
+                        if (!root.shown)
+                            return;
                         action.invoke();
-                        root.currentNotif = null;
+                        root.shown = false;
                     }
                 }
             }

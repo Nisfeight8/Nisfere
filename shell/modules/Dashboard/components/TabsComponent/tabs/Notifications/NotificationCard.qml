@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import qs.core
+import qs.services
 
 GlassCard {
     id: card
@@ -67,7 +68,7 @@ GlassCard {
                 size: card.iconSize * 0.8
                 icon: notif.isCritical ? "triangle-alert" : "bell"
                 color: card.accentColor
-                visible: !notif.nAppIcon && !notif.nImage
+                visible: notifImage.status === Image.Null || notifImage.status === Image.Error
             }
 
             Image {
@@ -75,7 +76,7 @@ GlassCard {
                 anchors.fill: parent
                 anchors.margins: 4 * card.uiScale
                 fillMode: Image.PreserveAspectFit
-                source: notif.nAppIcon || notif.nImage || ""
+                source: NotificationService.imageFor(card.notif)
                 asynchronous: true
                 cache: true
                 visible: false
@@ -92,7 +93,7 @@ GlassCard {
                 anchors.fill: notifImage
                 source: notifImage
                 maskSource: notifImageMask
-                visible: notifImage.source !== ""
+                visible: notifImage.status === Image.Ready
             }
         }
 
