@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-RowLayout {
+Item {
     id: root
     property var tabModel: []
     property int currentIndex: 0
@@ -10,88 +10,103 @@ RowLayout {
 
     signal tabClicked(int tabIndex)
 
-    spacing: 10 * root.uiScale
+    property real spacing: 10 * root.uiScale
 
-    Repeater {
-        model: root.tabModel
+    readonly property real _tabWidth: (width - spacing * (tabModel.length - 1)) / Math.max(1, tabModel.length)
 
-        delegate: Item {
-            property bool isHovered: tabHover.hovered
-            property bool isSelected: root.currentIndex === index
+    implicitHeight: row.implicitHeight
 
-            Layout.fillWidth: true
-            implicitHeight: content.implicitHeight + (12 * root.uiScale)
+    Row {
+        id: row
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: root.spacing
 
-            RowLayout {
-                id: content
-                anchors.centerIn: parent
-                spacing: 8 * root.uiScale
+        Repeater {
+            model: root.tabModel
 
-                LucideIcon {
-                    icon: modelData.icon
-                    size: 18 * root.uiScale
-                    color: isSelected ? Theme.selected : Theme.foreground
-                    opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
+            delegate: Item {
+                property bool isHovered: tabHover.hovered
+                property bool isSelected: root.currentIndex === index
+
+                width: root._tabWidth
+                implicitHeight: content.implicitHeight + (12 * root.uiScale)
+
+                RowLayout {
+                    id: content
+                    anchors.centerIn: parent
+                    spacing: 8 * root.uiScale
+
+                    LucideIcon {
+                        icon: modelData.icon
+                        size: 18 * root.uiScale
+                        color: isSelected ? Theme.selected : Theme.foreground
+                        opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
+                        Behavior on color {
+                            AnimColor {
+                                type: Anim.FastEffects
+                            }
+                        }
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.FastEffects
+                            }
                         }
                     }
-                    Behavior on opacity {
-                        Anim {
-                            type: Anim.FastEffects
+
+                    Text {
+                        text: modelData.title
+                        color: isSelected ? Theme.selected : Theme.foreground
+                        font.bold: isSelected
+                        font.family: Theme.fontName
+                        font.pixelSize: 14 * root.uiScale
+                        opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
+                        Behavior on color {
+                            AnimColor {
+                                type: Anim.FastEffects
+                            }
+                        }
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.FastEffects
+                            }
                         }
                     }
                 }
 
-                Text {
-                    text: modelData.title
-                    color: isSelected ? Theme.selected : Theme.foreground
-                    font.bold: isSelected
-                    font.family: Theme.fontName
-                    font.pixelSize: 14 * root.uiScale
-                    opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-                    Behavior on opacity {
-                        Anim {
-                            type: Anim.FastEffects
-                        }
-                    }
+                HoverHandler {
+                    id: tabHover
+                    cursorShape: Qt.PointingHandCursor
                 }
-            }
-
-            Rectangle {
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: Theme.selected
-                height: 3 * root.uiScale
-                radius: 2 * root.uiScale
-                opacity: isSelected ? 1 : 0
-                width: isSelected ? parent.width * 0.6 : 0
-
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.DefaultEffects
-                    }
-                }
-                Behavior on width {
-                    NumberAnimation {
-                        duration: 350
-                        easing.type: Easing.OutBack
-                    }
+                TapHandler {
+                    onTapped: root.tabClicked(index)
                 }
             }
+        }
+    }
 
-            HoverHandler {
-                id: tabHover
-                cursorShape: Qt.PointingHandCursor
+    // Slides between the tabs, by index and not by position, so it stays
+    // in place while the panel resizes. One end moves faster than the
+    // other, which makes it stretch on the way.
+    Rectangle {
+        property real lead: root.currentIndex
+        property real trail: root.currentIndex
+        readonly property real _step: root._tabWidth + root.spacing
+
+        x: Math.min(lead, trail) * _step + root._tabWidth * 0.2
+        width: Math.abs(lead - trail) * _step + root._tabWidth * 0.6
+        y: row.y + row.height - height
+        height: 3 * root.uiScale
+        radius: 2 * root.uiScale
+        color: Theme.selected
+
+        Behavior on lead {
+            Anim {
+                type: Anim.StandardSmall
             }
-            TapHandler {
-                onTapped: root.tabClicked(index)
+        }
+        Behavior on trail {
+            Anim {
+                type: Anim.Standard
             }
         }
     }

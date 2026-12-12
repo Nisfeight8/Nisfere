@@ -28,9 +28,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius
-        color: wsItem.isFocused ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15) : hover.hovered ? Theme.backgroundAlt : "transparent"
-        border.width: wsItem.isFocused ? 1 : 0
-        border.color: Theme.selected
+        // The focused one gets the sliding highlight of Workspaces.qml.
+        color: hover.hovered && !wsItem.isFocused ? Theme.backgroundAlt : "transparent"
     }
 
     RowLayout {

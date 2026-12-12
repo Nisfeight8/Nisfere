@@ -23,15 +23,14 @@ Item {
     signal activated
 
     width: ListView.view ? ListView.view.width : implicitWidth
-    // Must stay in sync with ResultsListView.rowHeight — see that
-    // file's own comment on this. Both use `56 * uiScale`.
     height: 56 * root.uiScale
 
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius
         color: Theme.selected
-        opacity: root.isSelected ? 0.18 : (root.isHovered ? 0.08 : 0)
+        // The selection itself is ResultsListView's sliding highlight.
+        opacity: root.isHovered && !root.isSelected ? 0.08 : 0
         Behavior on opacity {
             Anim {
                 type: Anim.FastEffects
