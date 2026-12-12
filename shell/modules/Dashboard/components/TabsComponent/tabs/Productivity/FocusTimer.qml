@@ -55,8 +55,7 @@ Item {
                 icon: "minus"
                 size: 46 * root.uiScale
                 iconSize: 18 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
                 enabled: !FocusService.running
                 tooltipText: "-" + (FocusService.stepSeconds / 60) + " min"
                 onTapped: FocusService.decreaseDuration()
@@ -88,8 +87,7 @@ Item {
                 icon: "plus"
                 size: 46 * root.uiScale
                 iconSize: 18 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
                 enabled: !FocusService.running
                 tooltipText: "+" + (FocusService.stepSeconds / 60) + " min"
                 onTapped: FocusService.increaseDuration()
@@ -105,9 +103,7 @@ Item {
                 icon: "rotate-ccw"
                 size: 44 * root.uiScale
                 iconSize: 18 * root.uiScale
-                activeSolid: true
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
                 tooltipText: "Reset"
                 onTapped: FocusService.reset()
             }
@@ -116,11 +112,7 @@ Item {
                 icon: FocusService.running ? "pause" : "play"
                 size: 60 * root.uiScale
                 iconSize: 26 * root.uiScale
-                activeSolid: true
-                radius: Theme.radius
-                normalColor: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15)
-                hoverColor: Theme.selected
-                activeColor: Theme.selected
+                variant: IconButton.Tonal
                 isActive: FocusService.running
                 tooltipText: FocusService.running ? "Pause" : "Start"
                 onTapped: FocusService.toggle()

@@ -17,7 +17,7 @@ RowLayout {
         icon: "chevron-left"
         size: 32 * root.uiScale
         iconSize: 18 * root.uiScale
-        normalColor: Theme.backgroundAlt
+        variant: IconButton.Filled
         onTapped: root.backRequested()
     }
 

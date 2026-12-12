@@ -86,11 +86,9 @@ Item {
             IconButton {
                 icon: Icons.getDndIcon(NotificationService.dndEnabled)
                 size: 40 * root.uiScale
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.selected
+                variant: IconButton.Filled
+                idleOpacity: 1
                 isActive: NotificationService.dndEnabled
-                activeSolid: true
-                dimWhenIdle: false
                 onTapped: NotificationService.toggleDnd()
             }
 
@@ -98,10 +96,10 @@ Item {
             IconButton {
                 icon: "trash"
                 size: 40 * root.uiScale
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.color1
-                fixedIconColor: Theme.color1
-                dimWhenIdle: false
+                variant: IconButton.Filled
+                accent: Theme.color1
+                iconColor: accent
+                idleOpacity: 1
                 visible: NotificationService.notifications.length > 0
                 onTapped: NotificationService.clearAll()
             }

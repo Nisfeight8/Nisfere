@@ -115,7 +115,7 @@ Item {
             IconButton {
                 icon: "refresh-cw"
                 size: 30 * root.uiScale
-                iconSize: 14 * root.uiScale
+                variant: IconButton.Filled
                 // Disabled while ANYTHING is pending for this repo
                 // (not just "status" specifically) — refreshing while
                 // a push/pull/commit is already in flight for the same
@@ -123,10 +123,7 @@ Item {
                 // per-repo now (see GitService) — a request for a
                 // DIFFERENT repo no longer affects this button at all.
                 enabled: !GitService.isRepoBusy(root.repoPath)
-                idleOpacity: GitService.isRepoBusy(root.repoPath) ? 0.35 : 0.7
                 tooltipText: GitService.isPending(root.repoPath, "status") ? "Refreshing..." : "Refresh"
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.selected
                 onTapped: GitService.requestStatus(root.repoPath)
             }
         }
@@ -255,9 +252,8 @@ Item {
                 icon: "check"
                 size: 36 * root.uiScale
                 iconSize: 16 * root.uiScale
+                variant: IconButton.Filled
                 tooltipText: "Commit staged changes"
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.selected
                 enabled: root.commitMessage.trim() !== "" && root.status && root.status.staged.length > 0 && !GitService.isRepoBusy(root.repoPath)
                 spinning: GitService.isPending(root.repoPath, "commit")
                 onTapped: GitService.commit(root.repoPath, root.commitMessage.trim())
@@ -267,9 +263,8 @@ Item {
                 icon: "arrow-down"
                 size: 36 * root.uiScale
                 iconSize: 16 * root.uiScale
+                variant: IconButton.Filled
                 tooltipText: "Pull"
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.selected
                 enabled: !GitService.isRepoBusy(root.repoPath)
                 spinning: GitService.isPending(root.repoPath, "pull")
                 onTapped: GitService.pull(root.repoPath)
@@ -279,9 +274,8 @@ Item {
                 icon: "arrow-up"
                 size: 36 * root.uiScale
                 iconSize: 16 * root.uiScale
+                variant: IconButton.Filled
                 tooltipText: "Push"
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.selected
                 enabled: !GitService.isRepoBusy(root.repoPath)
                 spinning: GitService.isPending(root.repoPath, "push")
                 onTapped: GitService.push(root.repoPath)
@@ -301,9 +295,8 @@ Item {
         anchors.right: parent.right
         icon: "x"
         size: 30 * root.uiScale
-        iconSize: 14 * root.uiScale
-        normalColor: Theme.backgroundAlt
-        hoverColor: Theme.color1
+        variant: IconButton.Filled
+        accent: Theme.color1
         tooltipText: "Close"
         onTapped: ShellState.closeResumableComponent()
     }

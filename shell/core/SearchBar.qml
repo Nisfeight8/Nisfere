@@ -90,8 +90,6 @@ Rectangle {
             visible: root.showClearButton && input.text !== ""
             icon: "x"
             size: 22 * root.uiScale
-            iconSize: 12 * root.uiScale
-            normalColor: "transparent"
             onTapped: input.text = ""
         }
     }

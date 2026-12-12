@@ -199,14 +199,13 @@ Item {
                             IconButton {
                                 id: actionBtn
                                 size: 32 * root.uiScale
-                                iconSize: 16 * root.uiScale
                                 Layout.alignment: Qt.AlignVCenter
-                                hoverSolid: true
-                                alwaysBorder: true
-                                borderColor: (modelData.connected || netCard.expanded) ? Theme.color1 : Theme.selected
-                                contrastColor: Theme.background
                                 icon: Icons.getWifiActionIcon(netCard.expanded, modelData.connected)
-                                hoverColor: (modelData.connected || netCard.expanded) ? Theme.color1 : Theme.selected
+                                accent: (modelData.connected || netCard.expanded) ? Theme.color1 : Theme.selected
+                                outlined: true
+                                outlineColor: accent
+                                iconColor: accent
+                                solidHover: true
                                 tooltipText: modelData.connected ? "Disconnect" : netCard.expanded ? "Cancel" : "Connect"
                                 // Native stateChanging drives real
                                 // spin/disable feedback — no custom
@@ -287,13 +286,11 @@ Item {
 
                             IconButton {
                                 size: 32 * root.uiScale
-                                iconSize: 16 * root.uiScale
                                 icon: "check"
-                                hoverSolid: true
-                                alwaysBorder: true
-                                borderColor: Theme.selected
-                                contrastColor: Theme.background
-                                hoverColor: Theme.selected
+                                outlined: true
+                                outlineColor: accent
+                                iconColor: accent
+                                solidHover: true
                                 tooltipText: "Connect"
                                 spinning: modelData.stateChanging
                                 enabled: !modelData.stateChanging

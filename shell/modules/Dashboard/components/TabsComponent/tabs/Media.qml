@@ -323,11 +323,10 @@ Item {
 
                 IconButton {
                     icon: "skip-back"
-                    flat: true
                     size: Math.max(20, root.ringOuter * 0.10)
                     iconSize: Math.max(20, root.ringOuter * 0.10)
-                    fixedIconColor: Theme.foreground
-                    idleOpacity: 0.6
+                    variant: IconButton.Flat
+                    accent: Theme.foreground
                     onTapped: MediaService.previous()
                 }
 
@@ -339,26 +338,16 @@ Item {
                     size: btnSize
                     iconSize: btnSize * 0.45
                     radius: btnSize / 2
-                    normalColor: Theme.selected
-                    activeSolid: true
                     isActive: true
-                    contrastColor: Theme.background
-                    scale: pressed ? 0.9 : 1.0
-                    Behavior on scale {
-                        Anim {
-                            type: Anim.FastEffects
-                        }
-                    }
                     onTapped: MediaService.togglePlayPause()
                 }
 
                 IconButton {
                     icon: "skip-forward"
-                    flat: true
                     size: Math.max(20, root.ringOuter * 0.10)
                     iconSize: Math.max(20, root.ringOuter * 0.10)
-                    fixedIconColor: Theme.foreground
-                    idleOpacity: 0.6
+                    variant: IconButton.Flat
+                    accent: Theme.foreground
                     onTapped: MediaService.next()
                 }
             }

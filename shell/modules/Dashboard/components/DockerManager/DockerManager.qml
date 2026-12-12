@@ -59,10 +59,8 @@ Rectangle {
             IconButton {
                 icon: "x"
                 size: 28 * root.uiScale
-                iconSize: 13 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.color1
+                variant: IconButton.Filled
+                accent: Theme.color1
                 tooltipText: "Close"
                 onTapped: ShellState.closeResumableComponent()
             }

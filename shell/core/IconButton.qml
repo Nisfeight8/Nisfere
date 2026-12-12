@@ -1,70 +1,93 @@
 import QtQuick
 import qs.core
 
-// Generic small icon-only button — covers every square/rounded icon
-// button pattern in the shell: hover-tint (refresh), toggle/solid-active
-// (DND), always-bordered (clear-all), hover-solid (popup close), and
-// fixed icon color (destructive actions that stay red regardless of state).
+// Icon-only button. Pick a variant, and an accent when it isn't the usual
+// highlight color; everything else has a sensible default:
+//
+//   IconButton { icon: "x"; onTapped: ... }
+//   IconButton { icon: "x"; variant: IconButton.Filled; accent: Theme.color1 }
+//
+// Hover tints the button with the accent, isActive fills it solid.
 Rectangle {
     id: root
 
-    property string icon: ""
-    property int size: 32
-    property int iconSize: 16
-    property string tooltipText: ""
-    property bool enabled: true
+    enum Variant {
+        Ghost,  // no background until hovered
+        Filled, // own background and outline, for use on any surface
+        Tonal,  // faint accent background with an accent colored icon
+        Flat    // icon only, never a background or outline
+    }
 
-    radius: Theme.radius   // dynamic from Theme — override per-instance when a smaller radius is needed
+    property string icon: ""
+    property string tooltipText: ""
+    property int variant: IconButton.Ghost
+    property int size: 32
+    property int iconSize: Math.round(size / 2)
 
     // ── State ────────────────────────────────────────────────────
-    property bool isActive: false   // persistent toggle state (e.g. DND on)
-    property bool activeSolid: false   // true: solid activeColor fill when active
-    // false: tinted activeColor fill when active
-    property bool hoverSolid: false   // true: solid hoverColor fill on hover
-    // (instead of the default tint)
-    property bool alwaysBorder: false  // true: static Theme.borderColor border,
+    // Item's own `enabled` works too: it dims the icon and ignores input.
+    property bool isActive: false
+    property bool spinning: false   // loading: shows a rotating spinner
 
-    // ignoring hover/active (e.g. clear-all button)
+    // ── Look ─────────────────────────────────────────────────────
+    property color accent: Theme.selected
+    property bool solidHover: false // hover fills solid, like isActive
+    property bool outlined: variant === IconButton.Filled
+    property color outlineColor: Theme.borderColor
+    property color iconColor: variant === IconButton.Tonal ? accent : Theme.foreground
+    property real idleOpacity: 0.6  // icon only, when not hovered or active
+    property color fillColor: {
+        if (variant === IconButton.Filled)
+            return Theme.backgroundAlt;
+        if (variant === IconButton.Tonal)
+            return Qt.rgba(accent.r, accent.g, accent.b, 0.10);
+        return "transparent";
+    }
 
-    // ── Colors ───────────────────────────────────────────────────
-    property color borderColor: Theme.foreground
-    property color normalColor: "transparent"
-    property color hoverColor: Theme.selected
-    property color activeColor: Theme.selected
-    property color contrastColor: Theme.background   // icon color on solid fills
-    property color fixedIconColor: "transparent"      // alpha>0 = force this icon color always
-
-    // ── Idle appearance ──────────────────────────────────────────
-    property real idleOpacity: 0.6   // icon opacity when neither hovered nor active
-    property bool dimWhenIdle: true  // false = icon always full opacity (e.g. destructive actions)
-    property bool spinning: false // true = icon rotates continuously (e.g. loading state)
-    property bool flat: false // true = no background/border ever — icon only (e.g. media controls)
-
+    readonly property bool isHovered: enabled && hover.hovered
     readonly property bool pressed: tap.pressed
 
-    readonly property bool isHovered: hover.hovered
-
     signal tapped
+    signal rightTapped
 
-    width: size
-    height: size
+    readonly property bool _flat: variant === IconButton.Flat
+    readonly property bool _solid: !_flat && (isActive || (isHovered && solidHover))
+
+    // `top` at the given strength over `base`. The tint goes over the
+    // background instead of replacing it, so a button that sits directly
+    // on the desktop doesn't turn see-through on hover.
+    function _blend(base, top, strength) {
+        const a = strength + base.a * (1 - strength);
+        const mix = (t, b) => (t * strength + b * base.a * (1 - strength)) / a;
+        return Qt.rgba(mix(top.r, base.r), mix(top.g, base.g), mix(top.b, base.b), a);
+    }
+
+    implicitWidth: size
+    implicitHeight: size
+    radius: Theme.radius
+    scale: pressed ? 0.92 : 1
 
     color: {
-        if (flat)
+        if (_flat)
             return "transparent";
-        if (isActive && activeSolid)
-            return activeColor;
-        if (isActive)
-            return Qt.rgba(activeColor.r, activeColor.g, activeColor.b, 0.40);
-        if (isHovered && hoverSolid)
-            return hoverColor;
-        if (isHovered)
-            return Qt.rgba(hoverColor.r, hoverColor.g, hoverColor.b, 0.40);
-        return normalColor;
+        if (_solid)
+            return accent;
+        return isHovered ? _blend(fillColor, accent, 0.4) : fillColor;
     }
-    border.width: flat ? 0 : alwaysBorder ? Theme.widgetBorderWidth : ((isActive || isHovered) ? 1 : 0)
-    border.color: alwaysBorder ? borderColor : (isActive ? activeColor : hoverColor)
+    border.width: {
+        if (_flat)
+            return 0;
+        if (isActive || isHovered)
+            return 1;
+        return outlined ? Theme.widgetBorderWidth : 0;
+    }
+    border.color: isActive || isHovered ? accent : outlineColor
 
+    Behavior on scale {
+        Anim {
+            type: Anim.FastEffects
+        }
+    }
     Behavior on color {
         AnimColor {
             type: Anim.FastEffects
@@ -75,47 +98,27 @@ Rectangle {
             type: Anim.FastEffects
         }
     }
-    Behavior on border.width {
-        Anim {
-            type: Anim.FastEffects
-        }
-    }
 
     LucideIcon {
         id: iconItem
         anchors.centerIn: parent
-        // Swapped to a dedicated spinner glyph while spinning, instead
-        // of rotating whatever icon the button normally shows. Most
-        // icons (play, refresh-cw, ...) have an inherent up/down
-        // orientation — rotating them looks wrong at almost every
-        // angle, not just when stopped. loader-circle has none, so it
-        // reads correctly through the whole rotation AND at rest.
+        // A dedicated glyph while spinning: most icons look wrong at
+        // almost every angle, this one doesn't.
         icon: root.spinning ? "loader-circle" : root.icon
         size: root.iconSize
 
         color: {
-            // Solid-fill states need a contrasting icon color, so they
-            // take priority over fixedIconColor (which is for the idle state).
-            if (root.isActive && root.activeSolid)
-                return root.contrastColor;
-            if (root.isHovered && root.hoverSolid)
-                return root.contrastColor;
-            if (root.fixedIconColor.a > 0)
-                return root.fixedIconColor;
-            if (root.isActive)
-                return root.activeColor;
-            if (root.isHovered)
-                return root.hoverColor;
-            if (root.borderColor != Theme.borderColor)
-                return root.borderColor;
-            return Theme.foreground;
+            // Theme.background without its widget opacity.
+            if (root._solid)
+                return Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 1);
+            return root.isHovered ? root.accent : root.iconColor;
         }
         opacity: {
             if (root.spinning)
-                return 0.35;
-            if (!root.dimWhenIdle)
-                return 1.0;
-            return (root.isActive || root.isHovered) ? 1.0 : root.idleOpacity;
+                return 0.5;
+            if (!root.enabled)
+                return 0.25;
+            return root.isActive || root.isHovered ? 1 : root.idleOpacity;
         }
 
         Behavior on color {
@@ -129,6 +132,8 @@ Rectangle {
             }
         }
 
+        // Not a RotationAnimator: that runs on the render thread and races
+        // with resetting the rotation below.
         NumberAnimation {
             target: iconItem
             property: "rotation"
@@ -137,16 +142,6 @@ Rectangle {
             duration: 900
             loops: Animation.Infinite
             running: root.spinning
-            // Was a RotationAnimator, reset via root's onSpinningChanged
-            // — RotationAnimator runs on the render thread, which
-            // doesn't reliably synchronize with a direct property write
-            // from the GUI thread (root.spinning changing and our reset
-            // could race against the animator's own last write). A
-            // plain NumberAnimation runs on the GUI thread like any
-            // other property write, and resetting HERE (in the
-            // animation's own onRunningChanged, which only fires once
-            // it has actually fully stopped) removes the race entirely
-            // — guaranteed to happen after, not possibly before/during.
             onRunningChanged: {
                 if (!running)
                     iconItem.rotation = 0;
@@ -156,21 +151,19 @@ Rectangle {
 
     HoverHandler {
         id: hover
-        // Was missing — without this, hover kept firing (and driving
-        // every color/opacity computation above) even while disabled,
-        // so a "disabled" button still visually reacted to hover, just
-        // without responding to taps. Only cursorShape depended on
-        // `enabled` before; now the handler itself does too.
-        enabled: root.enabled
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
     TapHandler {
         id: tap
-        enabled: root.enabled
         onTapped: root.tapped()
     }
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: root.rightTapped()
+    }
     StyledToolTip {
-        visible: root.isHovered && root.tooltipText !== ""
+        // Disabled buttons still explain themselves.
+        visible: hover.hovered && root.tooltipText !== ""
         text: root.tooltipText
     }
 }

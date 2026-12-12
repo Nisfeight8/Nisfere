@@ -268,7 +268,7 @@ Item {
                     icon: ProcessMonitorService.paused ? "play" : "pause"
                     size: 36 * root.uiScale
                     iconSize: 15 * root.uiScale
-                    normalColor: Theme.backgroundAlt
+                    variant: IconButton.Filled
                     isActive: ProcessMonitorService.paused
                     tooltipText: ProcessMonitorService.paused ? "Resume auto refresh" : "Pause auto refresh"
                     onTapped: ProcessMonitorService.paused = !ProcessMonitorService.paused
@@ -277,7 +277,7 @@ Item {
                     icon: "refresh-cw"
                     size: 36 * root.uiScale
                     iconSize: 15 * root.uiScale
-                    normalColor: Theme.backgroundAlt
+                    variant: IconButton.Filled
                     tooltipText: "Refresh now"
                     onTapped: ProcessMonitorService.refresh()
                 }
@@ -474,7 +474,6 @@ Item {
                             // Not `visible`, which would shift the other columns
                             opacity: row.hasMultiple ? 1 : 0
                             enabled: row.hasMultiple
-                            normalColor: "transparent"
                             onTapped: root.toggleExpanded(modelData.name)
                         }
                     }
@@ -538,10 +537,8 @@ Item {
         anchors.right: parent.right
         icon: "x"
         size: 28 * root.uiScale
-        iconSize: 13 * root.uiScale
-        radius: Theme.radius
-        normalColor: Theme.backgroundAlt
-        hoverColor: Theme.color1
+        variant: IconButton.Filled
+        accent: Theme.color1
         tooltipText: "Close"
         onTapped: ShellState.closeResumableComponent()
     }

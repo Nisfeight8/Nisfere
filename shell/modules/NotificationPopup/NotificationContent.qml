@@ -134,12 +134,9 @@ Item {
                         icon: "x"
                         size: 24 * content.uiScale
                         iconSize: 14 * content.uiScale
+                        accent: Theme.color1
+                        solidHover: true
                         radius: size / 2
-                        hoverSolid: true
-                        hoverColor: Theme.color1
-                        contrastColor: Theme.background
-                        fixedIconColor: Theme.foreground
-                        idleOpacity: 0.6
                         onTapped: {
                             // Dismissing can already switch currentNotif to
                             // the next one in the queue.

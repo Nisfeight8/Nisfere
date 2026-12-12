@@ -149,10 +149,7 @@ Item {
                 delegate: IconButton {
                     required property var modelData
                     size: 28 * root.uiScale
-                    iconSize: 14 * root.uiScale
                     icon: modelData.icon
-                    normalColor: "transparent"
-                    hoverColor: Theme.selected
                     onTapped: modelData.trigger()
                 }
             }

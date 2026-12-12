@@ -123,9 +123,9 @@ Item {
                                 icon: "x"
                                 size: 32 * root.uiScale
                                 iconSize: 14 * root.uiScale
+                                variant: IconButton.Filled
+                                accent: Theme.color1
                                 visible: AvatarService.hasAvatar
-                                normalColor: Theme.backgroundAlt
-                                hoverColor: Theme.color1
                                 tooltipText: "Remove"
                                 onTapped: AvatarService.clearAvatar()
                             }

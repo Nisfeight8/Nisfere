@@ -320,9 +320,8 @@ BaseDrawer {
                                     icon: "x"
                                     size: 20 * Theme.scaleFor(terminalRoot.screen)
                                     iconSize: 12 * Theme.scaleFor(terminalRoot.screen)
-                                    normalColor: "transparent"
-                                    hoverColor: index === contentRoot.activeTabIndex ? Theme.background : Theme.selected
-                                    fixedIconColor: index === contentRoot.activeTabIndex ? Theme.background : Theme.selected
+                                    accent: index === contentRoot.activeTabIndex ? Theme.background : Theme.selected
+                                    iconColor: accent
                                     onTapped: contentRoot.closeTab(index)
                                 }
                             }
@@ -332,7 +331,6 @@ BaseDrawer {
                     IconButton {
                         icon: "plus"
                         size: 28 * Theme.scaleFor(terminalRoot.screen)
-                        iconSize: 14 * Theme.scaleFor(terminalRoot.screen)
                         tooltipText: "New Tab (Ctrl+Shift+T)"
                         onTapped: contentRoot.createTab()
                     }

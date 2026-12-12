@@ -38,10 +38,7 @@ ColumnLayout {
             visible: section.sectionActionTooltip !== ""
             icon: "chevrons-" + (section.actionIcon === "plus" ? "up" : "down")
             size: 22 * section.uiScale
-            iconSize: 12 * section.uiScale
             tooltipText: section.sectionActionTooltip
-            normalColor: "transparent"
-            hoverColor: Theme.selected
             onTapped: section.sectionAction()
         }
     }
@@ -64,10 +61,7 @@ ColumnLayout {
             IconButton {
                 icon: section.actionIcon
                 size: 22 * section.uiScale
-                iconSize: 12 * section.uiScale
                 tooltipText: section.actionTooltip
-                normalColor: "transparent"
-                hoverColor: Theme.selected
                 onTapped: section.fileAction(modelData)
             }
         }

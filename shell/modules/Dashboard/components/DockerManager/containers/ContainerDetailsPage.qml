@@ -132,13 +132,11 @@ Rectangle {
                 IconButton {
                     icon: "play"
                     size: 32 * root.uiScale
-                    iconSize: 15 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color10
                     visible: root.details && root.details.status !== "running"
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "start"
-                    normalColor: Qt.rgba(Theme.color10.r, Theme.color10.g, Theme.color10.b, 0.10)
-                    hoverColor: Theme.color10
-                    fixedIconColor: Theme.color10
                     tooltipText: "Start"
                     onTapped: {
                         root.pendingAction = "start";
@@ -148,13 +146,11 @@ Rectangle {
                 IconButton {
                     icon: "square"
                     size: 32 * root.uiScale
-                    iconSize: 15 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color1
                     visible: root.details && root.details.status === "running"
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "stop"
-                    normalColor: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.10)
-                    hoverColor: Theme.color1
-                    fixedIconColor: Theme.color1
                     tooltipText: "Stop"
                     onTapped: {
                         root.pendingAction = "stop";
@@ -164,13 +160,11 @@ Rectangle {
                 IconButton {
                     icon: "refresh-cw"
                     size: 32 * root.uiScale
-                    iconSize: 15 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color3
                     visible: root.details && root.details.status === "running"
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "restart"
-                    normalColor: Qt.rgba(Theme.color3.r, Theme.color3.g, Theme.color3.b, 0.10)
-                    hoverColor: Theme.color3
-                    fixedIconColor: Theme.color3
                     tooltipText: "Restart"
                     onTapped: {
                         root.pendingAction = "restart";

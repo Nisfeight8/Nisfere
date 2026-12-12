@@ -150,16 +150,8 @@ GlassCard {
         IconButton {
             icon: "x"
             size: 28 * card.uiScale
-            iconSize: 14 * card.uiScale
-            normalColor: Theme.backgroundAlt
-            radius: Theme.radius
-            hoverColor: Theme.color1
-            opacity: card.isHovered ? 1 : 0.35
-            Behavior on opacity {
-                Anim {
-                    type: Anim.FastEffects
-                }
-            }
+            variant: IconButton.Filled
+            accent: Theme.color1
             onTapped: card.closeRequested()
         }
     }

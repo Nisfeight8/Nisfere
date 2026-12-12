@@ -68,10 +68,8 @@ Rectangle {
         IconButton {
             icon: "x"
             size: 22 * root.uiScale
-            iconSize: 12 * root.uiScale
-            normalColor: Qt.rgba(Theme.color9.r, Theme.color9.g, Theme.color9.b, 0.10)
-            hoverColor: Theme.color9
-            fixedIconColor: Theme.color9
+            variant: IconButton.Tonal
+            accent: Theme.color9
             tooltipText: "Delete"
             spinning: root.deleting
             enabled: !root.deleting

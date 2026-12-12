@@ -98,10 +98,6 @@ Item {
                 IconButton {
                     icon: "arrow-right"
                     size: 26 * root.uiScale
-                    iconSize: 13 * root.uiScale
-                    radius: Theme.radius
-                    hoverColor: Theme.selected
-                    activeColor: Theme.selected
                     enabled: input.text.trim() !== ""
                     onTapped: {
                         TasksService.addTask(input.text);
@@ -224,10 +220,7 @@ Item {
                     IconButton {
                         icon: "x"
                         size: 24 * root.uiScale
-                        iconSize: 12 * root.uiScale
-                        radius: Theme.radius
-                        hoverColor: Theme.color1
-                        activeColor: Theme.color1
+                        accent: Theme.color1
                         idleOpacity: 0.35
                         onTapped: TasksService.removeTask(modelData.id)
                     }
@@ -281,11 +274,8 @@ Item {
             IconButton {
                 icon: "trash-2"
                 size: 26 * root.uiScale
-                iconSize: 12 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
-                hoverColor: Theme.color1
-                activeColor: Theme.color1
+                variant: IconButton.Filled
+                accent: Theme.color1
                 tooltipText: "Clear completed"
                 onTapped: TasksService.clearCompleted()
             }

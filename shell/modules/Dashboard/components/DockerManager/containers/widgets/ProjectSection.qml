@@ -125,13 +125,11 @@ Column {
                 IconButton {
                     icon: "play"
                     size: 22 * root.uiScale
-                    iconSize: 12 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color10
                     visible: root.projRunning === 0
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "up"
-                    normalColor: Qt.rgba(Theme.color10.r, Theme.color10.g, Theme.color10.b, 0.10)
-                    hoverColor: Theme.color10
-                    fixedIconColor: Theme.color10
                     tooltipText: "Start project"
                     onTapped: {
                         root.pendingAction = "up";
@@ -141,13 +139,11 @@ Column {
                 IconButton {
                     icon: "square"
                     size: 22 * root.uiScale
-                    iconSize: 12 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color1
                     visible: root.projRunning > 0
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "stop"
-                    normalColor: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.10)
-                    hoverColor: Theme.color1
-                    fixedIconColor: Theme.color1
                     tooltipText: "Stop project"
                     onTapped: {
                         root.pendingAction = "stop";
@@ -157,13 +153,11 @@ Column {
                 IconButton {
                     icon: "refresh-cw"
                     size: 22 * root.uiScale
-                    iconSize: 12 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color3
                     visible: root.projRunning > 0
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "restart"
-                    normalColor: Qt.rgba(Theme.color3.r, Theme.color3.g, Theme.color3.b, 0.10)
-                    hoverColor: Theme.color3
-                    fixedIconColor: Theme.color3
                     tooltipText: "Restart project"
                     onTapped: {
                         root.pendingAction = "restart";
@@ -173,12 +167,10 @@ Column {
                 IconButton {
                     icon: "x"
                     size: 22 * root.uiScale
-                    iconSize: 12 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color9
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "down"
-                    normalColor: Qt.rgba(Theme.color9.r, Theme.color9.g, Theme.color9.b, 0.10)
-                    hoverColor: Theme.color9
-                    fixedIconColor: Theme.color9
                     tooltipText: "Tear down project"
                     onTapped: {
                         root.pendingAction = "down";

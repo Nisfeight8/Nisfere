@@ -50,9 +50,7 @@ Item {
             IconButton {
                 icon: "refresh-cw"
                 size: 30 * root.uiScale
-                iconSize: 14 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
                 tooltipText: "Check for updates"
                 enabled: !UpdateService.loading && !UpdateService.updateRunning
                 spinning: UpdateService.loading
@@ -63,12 +61,9 @@ Item {
             IconButton {
                 icon: "circle-fading-arrow-up"
                 size: 30 * root.uiScale
-                iconSize: 14 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
+                accent: Theme.color2
                 visible: UpdateService.count > 0 && !UpdateService.updateRunning
-                hoverColor: Theme.color2
-                activeColor: Theme.color2
                 tooltipText: "Update all packages\nopens polkit dialog"
                 onTapped: UpdateService.runUpdates()
             }
@@ -78,11 +73,9 @@ Item {
                 icon: "x"
                 size: 30 * root.uiScale
                 iconSize: 13 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
+                accent: Theme.color1
                 visible: UpdateService.updateLog.length > 0 && !UpdateService.updateRunning
-                hoverColor: Theme.color1
-                activeColor: Theme.color1
                 tooltipText: "Clear log"
                 onTapped: UpdateService.clearLog()
             }

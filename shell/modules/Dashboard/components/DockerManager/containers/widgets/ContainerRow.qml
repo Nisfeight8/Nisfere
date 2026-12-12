@@ -169,13 +169,11 @@ Rectangle {
             IconButton {
                 icon: "play"
                 size: 22 * root.uiScale
-                iconSize: 12 * root.uiScale
+                variant: IconButton.Tonal
+                accent: Theme.color10
                 visible: cd.status !== "running"
                 enabled: root.pendingAction === ""
                 spinning: root.pendingAction === "start"
-                normalColor: Qt.rgba(Theme.color10.r, Theme.color10.g, Theme.color10.b, 0.10)
-                hoverColor: Theme.color10
-                fixedIconColor: Theme.color10
                 tooltipText: "Start"
                 onTapped: {
                     root.pendingAction = "start";
@@ -185,13 +183,11 @@ Rectangle {
             IconButton {
                 icon: "square"
                 size: 22 * root.uiScale
-                iconSize: 12 * root.uiScale
+                variant: IconButton.Tonal
+                accent: Theme.color1
                 visible: cd.status === "running"
                 enabled: root.pendingAction === ""
                 spinning: root.pendingAction === "stop"
-                normalColor: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.10)
-                hoverColor: Theme.color1
-                fixedIconColor: Theme.color1
                 tooltipText: "Stop"
                 onTapped: {
                     root.pendingAction = "stop";
@@ -201,13 +197,11 @@ Rectangle {
             IconButton {
                 icon: "refresh-cw"
                 size: 22 * root.uiScale
-                iconSize: 12 * root.uiScale
+                variant: IconButton.Tonal
+                accent: Theme.color3
                 visible: cd.status === "running"
                 enabled: root.pendingAction === ""
                 spinning: root.pendingAction === "restart"
-                normalColor: Qt.rgba(Theme.color3.r, Theme.color3.g, Theme.color3.b, 0.10)
-                hoverColor: Theme.color3
-                fixedIconColor: Theme.color3
                 tooltipText: "Restart"
                 onTapped: {
                     root.pendingAction = "restart";
@@ -217,12 +211,10 @@ Rectangle {
             IconButton {
                 icon: "x"
                 size: 22 * root.uiScale
-                iconSize: 12 * root.uiScale
+                variant: IconButton.Tonal
+                accent: Theme.color1
                 enabled: root.pendingAction === ""
                 spinning: root.pendingAction === "delete"
-                normalColor: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.05)
-                hoverColor: Theme.color1
-                fixedIconColor: Theme.color1
                 tooltipText: "Delete"
                 // No confirm dialog and no bubbled-up signal anymore —
                 // deletes immediately on tap, same as Volumes/Images.

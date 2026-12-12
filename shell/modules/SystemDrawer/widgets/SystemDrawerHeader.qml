@@ -128,11 +128,7 @@ Item {
                 IconButton {
                     icon: "settings"
                     size: 32 * root.uiScale
-                    iconSize: 16 * root.uiScale
-                    radius: Theme.radius
-                    hoverColor: Theme.selected
-                    activeColor: Theme.color2
-                    normalColor: Theme.backgroundAlt
+                    variant: IconButton.Filled
                     idleOpacity: 0.4
                     tooltipText: "Open Settings Menu"
                     onTapped: {
@@ -144,11 +140,8 @@ Item {
                 IconButton {
                     icon: "power"
                     size: 32 * root.uiScale
-                    iconSize: 16 * root.uiScale
-                    radius: Theme.radius
-                    hoverColor: Theme.color1
-                    activeColor: Theme.color1
-                    normalColor: Theme.backgroundAlt
+                    variant: IconButton.Filled
+                    accent: Theme.color1
                     idleOpacity: 0.4
                     tooltipText: "Open Power Menu"
                     onTapped: ShellState.powerMenuOpened = true

@@ -72,9 +72,7 @@ Item {
             IconButton {
                 icon: "refresh-cw"
                 size: 28 * root.uiScale
-                iconSize: 13 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
                 tooltipText: "Refresh"
                 spinning: ClipboardService.loading
                 onTapped: ClipboardService.refresh()
@@ -83,12 +81,9 @@ Item {
             IconButton {
                 icon: "trash-2"
                 size: 28 * root.uiScale
-                iconSize: 13 * root.uiScale
-                radius: Theme.radius
-                normalColor: Theme.backgroundAlt
+                variant: IconButton.Filled
+                accent: Theme.color1
                 visible: ClipboardService.entries.length > 0
-                hoverColor: Theme.color1
-                activeColor: Theme.color1
                 tooltipText: "Clear all"
                 onTapped: ClipboardService.wipeAll()
             }

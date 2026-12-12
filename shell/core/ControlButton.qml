@@ -115,7 +115,6 @@ GlassCard {
             icon: "chevron-right"
             size: 30 * root.uiScale
             iconSize: 17 * root.uiScale
-            normalColor: "transparent"
             onTapped: root.moreClicked()
         }
     }

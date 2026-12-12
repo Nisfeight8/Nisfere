@@ -98,10 +98,10 @@ GlassCard {
 
                 IconButton {
                     icon: "skip-back"
-                    flat: true
                     size: Math.max(18, miniMedia.refSize * 0.18)
                     iconSize: Math.max(18, miniMedia.refSize * 0.18)
-                    fixedIconColor: Theme.foreground
+                    variant: IconButton.Flat
+                    accent: Theme.foreground
                     idleOpacity: 0.7
                     onTapped: MediaService.previous()
                 }
@@ -109,27 +109,20 @@ GlassCard {
                 IconButton {
                     id: playBtn
                     icon: MediaService.isPlaying ? "pause" : "play"
-                    flat: true
                     size: Math.max(20, miniMedia.refSize * 0.20)
                     iconSize: Math.max(20, miniMedia.refSize * 0.20)
-                    fixedIconColor: Theme.selected
-                    dimWhenIdle: false
-                    scale: pressed ? 0.9 : 1.0
-
-                    Behavior on scale {
-                        Anim {
-                            type: Anim.FastEffects
-                        }
-                    }
+                    variant: IconButton.Flat
+                    iconColor: Theme.selected
+                    idleOpacity: 1
                     onTapped: MediaService.togglePlayPause()
                 }
 
                 IconButton {
                     icon: "skip-forward"
-                    flat: true
                     size: Math.max(18, miniMedia.refSize * 0.18)
                     iconSize: Math.max(18, miniMedia.refSize * 0.18)
-                    fixedIconColor: Theme.foreground
+                    variant: IconButton.Flat
+                    accent: Theme.foreground
                     idleOpacity: 0.7
                     onTapped: MediaService.next()
                 }

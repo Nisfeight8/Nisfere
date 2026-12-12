@@ -199,12 +199,6 @@ Item {
 
                             IconButton {
                                 size: 32 * root.uiScale
-                                iconSize: 16 * root.uiScale
-                                hoverSolid: true
-                                alwaysBorder: true
-                                borderColor: model.connected ? Theme.color1 : Theme.selected
-                                contrastColor: Theme.background
-                                hoverColor: model.connected ? Theme.color1 : Theme.selected
                                 tooltipText: {
                                     if (model.connected)
                                         return "Disconnect";
@@ -213,6 +207,11 @@ Item {
                                     return "Connect";
                                 }
                                 icon: model.connected ? "x" : "check"
+                                accent: model.connected ? Theme.color1 : Theme.selected
+                                outlined: true
+                                outlineColor: accent
+                                iconColor: accent
+                                solidHover: true
                                 spinning: deviceCard._pending || model.pairing
                                 enabled: !deviceCard._pending && !model.pairing
 
