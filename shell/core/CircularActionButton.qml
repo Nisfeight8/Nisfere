@@ -20,7 +20,7 @@ ColumnLayout {
 
     readonly property bool isHovered: hover.hovered || forceHover
     property bool forceHover: false
-    readonly property color _stateColor: root.isActive ? Theme.backgroundAlt : root.isHovered ? root.hoverColor : Theme.foreground
+    readonly property color _stateColor: root.isActive ? Theme.accentText : root.isHovered ? root.hoverColor : Theme.foreground
 
     signal tapped
 
@@ -32,11 +32,17 @@ ColumnLayout {
         width: root.diameter * root.uiScale
         height: root.diameter * root.uiScale
         radius: width / 2
+        scale: tap.pressed ? 0.94 : 1
 
-        color: root.isActive ? root.activeColor : root.isHovered ? Qt.rgba(root.hoverColor.r, root.hoverColor.g, root.hoverColor.b, 0.40) : Theme.background
+        color: root.isActive ? root.activeColor : root.isHovered ? Theme.tint(Theme.background, root.hoverColor, 0.4) : Theme.background
         border.width: Theme.widgetBorderWidth
         border.color: root.isActive ? root.activeColor : root.isHovered ? root.hoverColor : Theme.borderColor
 
+        Behavior on scale {
+            Anim {
+                type: Anim.FastEffects
+            }
+        }
         Behavior on color {
             AnimColor {
                 type: Anim.FastEffects
@@ -115,6 +121,7 @@ ColumnLayout {
         cursorShape: Qt.PointingHandCursor
     }
     TapHandler {
+        id: tap
         onTapped: root.tapped()
     }
     StyledToolTip {

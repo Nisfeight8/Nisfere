@@ -160,13 +160,6 @@ PanelWindow {
                     activeColor: modelData.color
                     tooltipText: modelData.label
 
-                    // NOT VERIFIED: assumes CircularActionButton has
-                    // an `isActive`-style property (matching
-                    // IconButton's own isActive/activeColor
-                    // convention elsewhere in this shell) that
-                    // visually highlights it — if the real component
-                    // uses a different property name for this, swap
-                    // it in here.
                     isActive: index === powerMenu.currentIndex
 
                     onTapped: {

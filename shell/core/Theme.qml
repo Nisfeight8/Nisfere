@@ -56,6 +56,18 @@ QtObject {
     // since Qt.tint's mix math assumes an opaque base.
     property color borderColor: Qt.rgba(Colors.borderColor.r, Colors.borderColor.g, Colors.borderColor.b, StyleSettings.widgetOpacity)
 
+    // Text/icons on top of a solid accent fill: never translucent.
+    readonly property color accentText: Colors.background
+
+    // `top` at the given strength over `base`. For hover tints: the tint
+    // goes over the background instead of replacing it, so a button that
+    // sits directly on the desktop doesn't turn see-through.
+    function tint(base, top, strength) {
+        const a = strength + base.a * (1 - strength);
+        const mix = (t, b) => (t * strength + b * base.a * (1 - strength)) / a;
+        return Qt.rgba(mix(top.r, base.r), mix(top.g, base.g), mix(top.b, base.b), a);
+    }
+
     // ── Full palette → from Colors.qml ─────────────────────────────
     property color color0: Colors.color0
     property color color1: Colors.color1

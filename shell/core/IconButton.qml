@@ -53,15 +53,6 @@ Rectangle {
     readonly property bool _flat: variant === IconButton.Flat
     readonly property bool _solid: !_flat && (isActive || (isHovered && solidHover))
 
-    // `top` at the given strength over `base`. The tint goes over the
-    // background instead of replacing it, so a button that sits directly
-    // on the desktop doesn't turn see-through on hover.
-    function _blend(base, top, strength) {
-        const a = strength + base.a * (1 - strength);
-        const mix = (t, b) => (t * strength + b * base.a * (1 - strength)) / a;
-        return Qt.rgba(mix(top.r, base.r), mix(top.g, base.g), mix(top.b, base.b), a);
-    }
-
     implicitWidth: size
     implicitHeight: size
     radius: Theme.radius
@@ -72,7 +63,7 @@ Rectangle {
             return "transparent";
         if (_solid)
             return accent;
-        return isHovered ? _blend(fillColor, accent, 0.4) : fillColor;
+        return isHovered ? Theme.tint(fillColor, accent, 0.4) : fillColor;
     }
     border.width: {
         if (_flat)
@@ -108,9 +99,8 @@ Rectangle {
         size: root.iconSize
 
         color: {
-            // Theme.background without its widget opacity.
             if (root._solid)
-                return Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 1);
+                return Theme.accentText;
             return root.isHovered ? root.accent : root.iconColor;
         }
         opacity: {
