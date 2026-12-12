@@ -35,6 +35,7 @@ ColumnLayout {
             opacity: 0.6
         }
         IconButton {
+            visible: section.sectionActionTooltip !== ""
             icon: "chevrons-" + (section.actionIcon === "plus" ? "up" : "down")
             size: 22 * section.uiScale
             iconSize: 12 * section.uiScale

@@ -186,6 +186,14 @@ Item {
 
                 GitFileSection {
                     uiScale: root.uiScale
+                    title: "Conflicts"
+                    files: root.status?.conflicted ?? []
+                    actionIcon: "check"
+                    actionTooltip: "Mark as resolved"
+                    onFileAction: file => GitService.stage(root.repoPath, [file])
+                }
+                GitFileSection {
+                    uiScale: root.uiScale
                     title: "Staged"
                     files: root.status ? root.status.staged : []
                     actionIcon: "minus"
@@ -218,7 +226,7 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     Layout.topMargin: 20 * root.uiScale
-                    visible: root.status && root.status.staged.length === 0 && root.status.unstaged.length === 0 && root.status.untracked.length === 0
+                    visible: root.status && root.status.staged.length === 0 && root.status.unstaged.length === 0 && root.status.untracked.length === 0 && (root.status.conflicted ?? []).length === 0
                     text: "Working tree clean"
                     horizontalAlignment: Text.AlignHCenter
                     color: Theme.foreground

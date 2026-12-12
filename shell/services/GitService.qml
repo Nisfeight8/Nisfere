@@ -12,7 +12,7 @@ import qs.services
 Singleton {
     id: root
 
-    property var statusByRepo: ({})   // repoPath -> {branch, ahead, behind, staged, unstaged, untracked}
+    property var statusByRepo: ({})   // repoPath -> {branch, ahead, behind, staged, unstaged, untracked, conflicted}
     property var errorByRepo: ({})    // repoPath -> {action, message}
 
     // Was a single flat `loading: bool` — set true by ANY _send() call
@@ -40,7 +40,7 @@ Singleton {
     }
 
     signal statusUpdated(string repo)
-    // `action` is what was pending when the daemon answered successfully.
+    // `action` is the one the daemon answered successfully.
     signal actionSucceeded(string repo, string action)
     signal errorOccurred(string repo, string action, string message)
 
@@ -81,10 +81,13 @@ Singleton {
                     delete errCopy[repo];
                     root.errorByRepo = errCopy;
                 }
-                const action = root.pendingActionByRepo[repo] ?? "";
-                root._clearPending(repo);
+                // What this status answers. "refresh" comes before the error
+                // of a failed action, so it doesn't end anything by itself.
+                const action = payload.action ?? "";
+                if (root.isPending(repo, action))
+                    root._clearPending(repo);
                 root.statusUpdated(repo);
-                if (action !== "")
+                if (action !== "" && action !== "refresh")
                     root.actionSucceeded(repo, action);
             } else if (type === "git_error") {
                 const repo = payload.repo;
@@ -93,8 +96,8 @@ Singleton {
         }
     }
 
-    // Client-side safety net — the daemon already bounds push/pull to
-    // 15s and everything else to 10s (see git_manager.py), guaranteeing
+    // Client-side safety net — the daemon already bounds commit/push/
+    // pull to 60s and everything else to 10s (see git_service.py), guaranteeing
     // SOME response eventually IF the request actually reaches it and
     // the daemon is alive. This covers the remaining gap: the socket
     // disconnecting mid-request, or the request never making it there
@@ -107,6 +110,10 @@ Singleton {
     // — running only while there's actually something to watch.
     property var pendingStartTimeByRepo: ({})
     readonly property int _timeoutMs: 20000
+    readonly property int _longTimeoutMs: 75000
+    function _timeoutFor(action) {
+        return ["commit", "push", "pull"].includes(action) ? root._longTimeoutMs : root._timeoutMs;
+    }
     property Timer _timeoutSweepTimer: Timer {
         interval: 1000
         repeat: true
@@ -114,8 +121,8 @@ Singleton {
         onTriggered: {
             const now = Date.now();
             for (const repo in root.pendingStartTimeByRepo) {
-                if (now - root.pendingStartTimeByRepo[repo] > root._timeoutMs) {
-                    const action = root.pendingActionByRepo[repo];
+                const action = root.pendingActionByRepo[repo];
+                if (now - root.pendingStartTimeByRepo[repo] > root._timeoutFor(action)) {
                     root._fail(repo, action, "No response from daemon (timed out) — check the daemon is running.");
                 }
             }
@@ -129,12 +136,16 @@ Singleton {
             message: message
         };
         root.errorByRepo = errCopy;
-        root._clearPending(repo);
+        if (root.isPending(repo, action))
+            root._clearPending(repo);
         root.errorOccurred(repo, action, message);
     }
 
     function _send(action, repo, extraPayload) {
-        root._setPending(repo, action);
+        // Reopening the panel refreshes the status, which must not hide a
+        // push or a commit that is still running.
+        if (action !== "status" || !root.isRepoBusy(repo))
+            root._setPending(repo, action);
         const payload = Object.assign({
             repo: repo
         }, extraPayload ?? {});
