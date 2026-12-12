@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Quickshell
 import Quickshell.Networking
 import qs.core
 import qs.services
@@ -14,6 +15,20 @@ Item {
 
     property string activeSsidPrompt: ""
     property var wifiDevice: NetworkService.wifi.device
+
+    // While a password prompt is open the rows keep the order they had
+    // when it opened, so signal changes don't move the field around.
+    property var _promptOrder: []
+    readonly property var displayedNetworks: {
+        const nets = wifiDevice ? NetworkService.wifi.sortedNetworks : [];
+        if (!nets.some(n => n.name === activeSsidPrompt))
+            return nets;
+        const rank = n => {
+            const i = _promptOrder.indexOf(n.name);
+            return i === -1 ? _promptOrder.length : i;
+        };
+        return nets.slice().sort((a, b) => rank(a) - rank(b));
+    }
 
     signal backRequested
 
@@ -54,7 +69,12 @@ Item {
                 spacing: 6 * root.uiScale
 
                 Repeater {
-                    model: root.wifiDevice ? NetworkService.wifi.sortedNetworks : null
+                    // ScriptModel diffs the list and keeps existing rows.
+                    // A plain array rebuilds every row on each reorder,
+                    // which wiped the password and its focus.
+                    model: ScriptModel {
+                        values: root.displayedNetworks
+                    }
 
                     delegate: GlassCard {
                         id: netCard
@@ -205,6 +225,7 @@ Item {
                                     } else if (modelData.known || modelData.security === WifiSecurityType.Open) {
                                         NetworkService.wifi.connectTo(modelData.name);
                                     } else {
+                                        root._promptOrder = root.displayedNetworks.map(n => n.name);
                                         root.activeSsidPrompt = modelData.name;
                                         Qt.callLater(() => passwordInput.forceActiveFocus());
                                     }
