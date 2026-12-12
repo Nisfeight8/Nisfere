@@ -112,6 +112,12 @@ BaseDrawer {
                     hasRunCommand: false
                 };
                 contentRoot.tabs = contentRoot.tabs.concat([tab]);
+                // The shell ended (`exit`, Ctrl+D). Deferred, because this is
+                // emitted by the session that closeTab() destroys, and also
+                // while closeTab() itself is ending it.
+                item.session.finished.connect(() => Qt.callLater(() => {
+                    contentRoot.closeTab(contentRoot.tabs.findIndex(t => t.key === tab.key));
+                }));
                 switchToTab(contentRoot.tabs.length - 1);
                 return tab;
             }
@@ -132,7 +138,9 @@ BaseDrawer {
                     ShellState.terminalOpened = false;
                     return;
                 }
-                switchToTab(Math.min(index, contentRoot.tabs.length - 1));
+                // A background tab can close too: keep the active one.
+                const active = contentRoot.activeTabIndex;
+                switchToTab(Math.min(index < active ? active - 1 : active, contentRoot.tabs.length - 1));
             }
 
             function switchToTab(index) {
