@@ -11,6 +11,8 @@ import qs.services
 CustomSlider {
     id: control
 
+    progressColor: MediaColors.accent
+
     to: MediaService.hasPlayer ? MediaService.length : 1
 
     Binding {

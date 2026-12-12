@@ -49,8 +49,10 @@ Singleton {
     // ── Theme change ─────────────────────────────────────────────
     // A new theme fades in instead of snapping. One animation drives
     // every color, so they all move together. AnimColor checks
-    // `transitioning` to follow along without adding its own delay.
-    readonly property bool transitioning: fade.running
+    // `transitioning` to follow along without adding its own delay (the
+    // album art accent of MediaColors works the same way).
+    readonly property bool themeFading: fade.running
+    readonly property bool transitioning: themeFading || MediaColors.fading
 
     readonly property var _names: ["background", "backgroundAlt", "foreground", "foregroundAlt", "cursor", "borderColor", "selected", "color0", "color1", "color2", "color3", "color4", "color5", "color6", "color7", "color8", "color9", "color10", "color11", "color12", "color13", "color14", "color15"]
     property var _changes: []    // [{ name, from, to }] of the running fade

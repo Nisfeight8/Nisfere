@@ -4,6 +4,8 @@ import qs.core
 Item {
     id: root
     property real bgRadius: Theme.radius
+    property color tint: Theme.selected
+    property real tintStrength: 0.08
     anchors.fill: parent
     clip: true
 
@@ -27,7 +29,7 @@ Item {
             // ControlButton, IconButton, ...).
             GradientStop { position: 0.0;  color: Qt.rgba(Theme.backgroundAlt.r, Theme.backgroundAlt.g, Theme.backgroundAlt.b, 0.2) }
             GradientStop { position: 0.55; color: "transparent" }
-            GradientStop { position: 1.0;  color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.08) }
+            GradientStop { position: 1.0;  color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.tintStrength) }
         }
     }
 

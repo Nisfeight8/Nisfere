@@ -33,7 +33,7 @@ Slider {
     handle: Rectangle {
         border.color: Theme.background
         border.width: 2
-        color: control.pressed || control.hovered ? Theme.foreground : Theme.selected
+        color: control.pressed || control.hovered ? Theme.foreground : control.progressColor
         implicitHeight: 16 * control.uiScale
         implicitWidth: 16 * control.uiScale
         radius: width / 2

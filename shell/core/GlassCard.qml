@@ -6,7 +6,11 @@ Item {
 
     default property alias content: container.data
 
+    property alias tint: glass.tint
+    property alias tintStrength: glass.tintStrength
+
     GlassBackground {
+        id: glass
     }
     Item {
         id: container

@@ -32,6 +32,29 @@ Item {
         return m + ":" + (s < 10 ? "0" : "") + s;
     }
 
+    // Soft light in the color of the cover, gone before the edges.
+    RadialGradient {
+        anchors.fill: parent
+        horizontalRadius: width / 2
+        verticalRadius: height / 2
+        opacity: MediaService.hasPlayer ? 0.2 : 0
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: MediaColors.accent
+            }
+            GradientStop {
+                position: 1
+                color: Qt.rgba(MediaColors.accent.r, MediaColors.accent.g, MediaColors.accent.b, 0)
+            }
+        }
+        Behavior on opacity {
+            Anim {
+                type: Anim.SlowEffects
+            }
+        }
+    }
+
     RowLayout {
         id: content
         anchors.fill: parent
@@ -46,7 +69,7 @@ Item {
             Rectangle {
                 id: glow
                 anchors.centerIn: parent
-                color: Theme.selected
+                color: MediaColors.accent
                 height: root.artSize + (20 * root.uiScale)
                 opacity: 0.15 + (AudioVisualizer.bass / 2000)
                 radius: width / 2
@@ -148,7 +171,7 @@ Item {
                     }
 
                     Text {
-                        color: Theme.selected
+                        color: MediaColors.accent
                         font.family: Theme.fontName
                         font.pixelSize: 14 * root.uiScale
                         text: Icons.getPlayerIcon(MediaService.active)
@@ -163,7 +186,7 @@ Item {
                         text: MediaService.hasPlayer ? MediaService.active.identity.toUpperCase() : "NO ACTIVE PLAYER"
                     }
                     LucideIcon {
-                        color: Theme.selected
+                        color: MediaColors.accent
                         size: 22 * root.uiScale
                         opacity: 0.7
                         icon: root.dropdownOpen ? "chevron-up" : "chevron-down"
@@ -210,7 +233,7 @@ Item {
                                 readonly property bool isHovered: dropHover.hovered
 
                                 Layout.fillWidth: true
-                                color: isHovered ? Theme.selected : "transparent"
+                                color: isHovered ? MediaColors.accent : "transparent"
                                 height: 32 * root.uiScale
                                 radius: 6 * root.uiScale
                                 Behavior on color {
@@ -288,7 +311,7 @@ Item {
                 spacing: 8 * root.uiScale
 
                 Text {
-                    color: Theme.selected
+                    color: MediaColors.accent
                     font.bold: true
                     font.family: Theme.fontName
                     font.pixelSize: 11 * root.uiScale
@@ -339,6 +362,7 @@ Item {
                     iconSize: btnSize * 0.45
                     radius: btnSize / 2
                     isActive: true
+                    accent: MediaColors.accent
                     onTapped: MediaService.togglePlayPause()
                 }
 

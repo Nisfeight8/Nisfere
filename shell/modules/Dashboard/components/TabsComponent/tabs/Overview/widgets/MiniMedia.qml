@@ -8,6 +8,9 @@ GlassCard {
     id: miniMedia
     property real uiScale: 1.0
 
+    tint: MediaColors.accent
+    tintStrength: MediaService.hasPlayer ? 0.22 : 0.08
+
     // Same reasoning as MiniWeather.baseCardWidth — rightColumn reads
     // this to help decide its own width, so it can't be derived from
     // miniMedia's own actual size.
@@ -112,7 +115,8 @@ GlassCard {
                     size: Math.max(20, miniMedia.refSize * 0.20)
                     iconSize: Math.max(20, miniMedia.refSize * 0.20)
                     variant: IconButton.Flat
-                    iconColor: Theme.selected
+                    iconColor: MediaColors.accent
+                    accent: MediaColors.accent
                     idleOpacity: 1
                     onTapped: MediaService.togglePlayPause()
                 }
