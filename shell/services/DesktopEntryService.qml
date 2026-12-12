@@ -37,7 +37,7 @@ Singleton {
         const entry = DesktopEntries.heuristicLookup(key);
         // Mutate in place — do NOT reassign root._cache to a new object.
         // This function runs as part of evaluating property bindings
-        // (e.g. OverviewWindow's _iconName), which read _cache. A
+        // (e.g. OverviewWindow's _iconPath), which read _cache. A
         // reassignment fires _cache's changed() signal, which
         // re-triggers evaluation of whatever binding is CURRENTLY
         // running mid-flight — a binding loop, evaluating itself while
@@ -48,27 +48,29 @@ Singleton {
         return entry ?? null;
     }
 
-    // Convenience — the common case is "give me an icon name for this
-    // class/appId, or a fallback if nothing matched".
-    function iconFor(classOrName, fallback) {
-        const entry = root.lookup(classOrName);
-        return (entry && entry.icon) ? entry.icon : (fallback ?? "");
-    }
-
     property var _pathCache: ({})
 
-    // Quickshell.iconPath() resolves an icon NAME to an actual file
-    // path via theme lookup — also worth memoizing, since many
-    // components (LauncherAppsPanel, OverviewWindow, WorkspaceButton)
-    // request the SAME icon names repeatedly.
-    function resolveIconPath(iconName) {
-        const key = iconName ?? "";
-        if (key === "")
+    // Quickshell.iconPath() resolves an icon NAME (or absolute path) to
+    // an Image source via theme lookup — also worth memoizing, since
+    // many components request the SAME icon names repeatedly.
+    //
+    // Returns "" when the icon doesn't exist, so callers can show their
+    // own placeholder instead of Qt's pink "missing texture" squares.
+    // `fallbackName` (usually the desktop entry id) is tried second: some
+    // apps point Icon= at a file that an update has since removed, while
+    // the icon theme still has one under the app's id.
+    // Failures are cached too, until the next desktop entry scan.
+    function resolveIconPath(iconName, fallbackName) {
+        const name = iconName || fallbackName || "";
+        if (name === "")
             return "";
+        const key = name + "\n" + (fallbackName ?? "");
         if (root._pathCache.hasOwnProperty(key)) {
             return root._pathCache[key];
         }
-        const path = Quickshell.iconPath(key);
+        let path = Quickshell.iconPath(name, true);
+        if (path === "" && fallbackName)
+            path = Quickshell.iconPath(fallbackName, true);
         // Mutate in place — same reasoning as _cache above, avoids a
         // binding-loop risk if this is ever called from inside a
         // property binding.
@@ -85,7 +87,8 @@ Singleton {
             id: "app-" + app.name,
             title: app.name,
             subtitle: (app.categories || [])[0] || "",
-            thumbnail: root.resolveIconPath(app.icon),
+            icon: "app-window", // shown when there is no thumbnail
+            thumbnail: root.resolveIconPath(app.icon, app.id),
             actions: [
                 {
                     icon: AppUsageService.isFavorite(app.name) ? "star" : "star-off",
@@ -97,6 +100,18 @@ Singleton {
                 AppUsageService.recordLaunch(app.name);
             }
         };
+    }
+
+    // Emitted once after every scan (startup, app installed or removed).
+    // Drops failed lookups and entries that no longer exist. Reassigning
+    // is safe here, outside of any binding, and re-evaluates the users.
+    Connections {
+        target: DesktopEntries
+
+        function onApplicationsChanged() {
+            root._pathCache = {};
+            root._cache = {};
+        }
     }
 
     Component.onCompleted: {

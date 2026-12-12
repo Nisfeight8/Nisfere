@@ -1,3 +1,7 @@
+//@ pragma IconTheme Papirus
+// The icon theme is set here, not only in qtengine's config: Qt silently
+// ignores the qtengine plugin after every Qt minor update until it is
+// rebuilt, and without it most theme icons can't be found.
 import QtQuick
 import Quickshell
 import qs.modules.ScreenBorder

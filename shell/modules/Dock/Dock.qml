@@ -60,7 +60,7 @@ BaseDrawer {
             items.push({
                 name: name,
                 entry: entry,
-                iconPath: entry ? DesktopEntryService.resolveIconPath(entry.icon) : "",
+                iconPath: entry ? DesktopEntryService.resolveIconPath(entry.icon, entry.id) : "",
                 windows: running ? running.windows : []
             });
             seen.add(name);
@@ -72,7 +72,7 @@ BaseDrawer {
             items.push({
                 name: name,
                 entry: running.entry,
-                iconPath: running.entry ? DesktopEntryService.resolveIconPath(running.entry.icon) : "",
+                iconPath: running.entry ? DesktopEntryService.resolveIconPath(running.entry.icon, running.entry.id) : "",
                 windows: running.windows
             });
         }

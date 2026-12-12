@@ -80,9 +80,9 @@ Item {
         }
     }
 
-    readonly property string _iconName: {
-        const cls = root.windowData?.class ?? "";
-        return DesktopEntryService.iconFor(cls, "");
+    readonly property string _iconPath: {
+        const entry = DesktopEntryService.lookup(root.windowData?.class);
+        return entry ? DesktopEntryService.resolveIconPath(entry.icon, entry.id) : "";
     }
 
     readonly property real _cornerRadius: Theme.radius
@@ -139,8 +139,8 @@ Item {
             id: appIcon
             anchors.centerIn: parent
             z: 10
-            visible: root._iconName !== ""
-            source: root._iconName !== "" ? Quickshell.iconPath(root._iconName) : ""
+            visible: root._iconPath !== ""
+            source: root._iconPath
             sourceSize: Qt.size(Math.min(parent.width, parent.height) * 0.4, Math.min(parent.width, parent.height) * 0.4)
             asynchronous: true
         }
