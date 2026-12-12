@@ -1,8 +1,8 @@
 pragma Singleton
 import Quickshell
 
-// System power actions — reboot/suspend/poweroff via systemd, lock via
-// loginctl, logout via hyprshutdown. Quickshell.execDetached is
+// System power actions — reboot/suspend/poweroff via systemd, logout via
+// hyprshutdown, lock by the shell itself. Quickshell.execDetached is
 // fire-and-forget (no stdout/lifecycle to track, unlike Process), which
 // is all any of these need — the shell doesn't stick around to see the
 // result anyway. Adjust the commands below if your setup needs
@@ -23,7 +23,8 @@ Singleton {
     }
 
     function lock() {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        // Not through loginctl: that only works while hypridle is running.
+        ShellState.isLocked = true;
     }
 
     function logout() {
