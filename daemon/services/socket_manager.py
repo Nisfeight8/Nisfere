@@ -15,12 +15,21 @@ MessageHandler = Callable[[str], Awaitable[None]]
 # ever expect one here.
 _SYSTEMD_LISTEN_FDS_START = 3
 
+# One command is one line. asyncio's default of 64 KiB is too small for
+# e.g. staging a few thousand files by name.
+_MAX_COMMAND_BYTES = 16 * 1024 * 1024
+
+# How long a client may leave its messages unread before it's dropped.
+_SEND_TIMEOUT_SECONDS = 10.0
+
 
 class DevShellSocket:
     def __init__(self, path: str = "/tmp/nisfere-shell.sock"):
         self.path = path
         self.active_connections: set[asyncio.StreamWriter] = set()
         self._message_handler: MessageHandler | None = None
+        # Strong references, asyncio itself keeps only weak ones.
+        self._command_tasks: set[asyncio.Task] = set()
 
     # ── Server lifecycle ────────────────────────────────────────────────────
 
@@ -59,13 +68,13 @@ class DevShellSocket:
         systemd_sock = self._get_systemd_socket()
         if systemd_sock is not None:
             server = await asyncio.start_unix_server(
-                self._handle_client, sock=systemd_sock
+                self._handle_client, sock=systemd_sock, limit=_MAX_COMMAND_BYTES
             )
             logger.info("Socket listening via systemd activation on %s", self.path)
         else:
             self._remove_stale_socket()
             server = await asyncio.start_unix_server(
-                self._handle_client, path=self.path
+                self._handle_client, path=self.path, limit=_MAX_COMMAND_BYTES
             )
             os.chmod(self.path, 0o600)  # owner-only access
             logger.info(
@@ -92,50 +101,38 @@ class DevShellSocket:
         addr = writer.get_extra_info("peername", "unknown")
         logger.info("Client connected: %s", addr)
         self.active_connections.add(writer)
-        # Tracks in-flight command tasks for this connection, so a slow
-        # one (Docker prune/compose, a big git operation, etc.) doesn't
-        # stop this loop from reading the NEXT incoming line. Previously
-        # this loop did `await self._message_handler(message)` directly,
-        # which meant the connection couldn't process any other module's
-        # command until the current one fully finished — even though the
-        # handler itself might already offload the slow part to a thread
-        # (asyncio.to_thread), the *outer* await here still serialized
-        # everything at the connection level. Firing each command as its
-        # own task instead lets the read loop go straight back to
-        # reading while previous commands are still running.
-        #
-        # Trade-off: commands sent back-to-back on the same connection
-        # are no longer guaranteed to finish in the order they arrived
-        # (e.g. a slow docker prune started just before a quick theme
-        # change could finish AFTER it). For this daemon's mostly
-        # independent modules that's an acceptable trade for
-        # responsiveness; if any single module's commands specifically
-        # need strict in-order handling, that module's own handler is
-        # the right place to add a lock/queue, not this general layer.
-        pending_tasks: set[asyncio.Task] = set()
         try:
             while True:
                 data = await reader.readline()
                 if not data:
                     break
-                message = data.decode("utf-8").strip()
+                message = data.decode("utf-8", errors="replace").strip()
                 if message and self._message_handler:
+                    # Each command runs as its own task, so a slow one
+                    # (Docker prune, git push) doesn't stop this loop from
+                    # reading the next. So commands can finish in a
+                    # different order than they arrived. A module that needs
+                    # a strict order has to queue them itself.
+                    #
+                    # They keep running if the client disconnects: reloading
+                    # the shell must not abandon a commit or a compose
+                    # action halfway. Answers go to whoever is connected.
                     task = asyncio.create_task(self._run_handler(message, addr))
-                    pending_tasks.add(task)
-                    task.add_done_callback(pending_tasks.discard)
-        except (asyncio.CancelledError, ConnectionResetError):
+                    self._command_tasks.add(task)
+                    task.add_done_callback(self._command_tasks.discard)
+        except (asyncio.CancelledError, ConnectionError):
             pass
+        except ValueError:
+            logger.error(
+                "Client %s sent a command over %d bytes, disconnecting it",
+                addr,
+                _MAX_COMMAND_BYTES,
+            )
         except Exception as e:
             logger.error("Unexpected error for client %s: %s", addr, e)
         finally:
             logger.info("Client disconnected: %s", addr)
-            self.active_connections.discard(writer)
-            await self._close_writer(writer)
-            # Don't leave orphaned command tasks running forever against
-            # a connection that's already gone.
-            for t in pending_tasks:
-                if not t.done():
-                    t.cancel()
+            self._drop(writer)
 
     async def _run_handler(self, message: str, addr) -> None:
         """Runs one command's handler and makes sure a failure in it is
@@ -147,13 +144,10 @@ class DevShellSocket:
         except Exception as e:
             logger.error("Message handler error for client %s: %s", addr, e)
 
-    @staticmethod
-    async def _close_writer(writer: asyncio.StreamWriter) -> None:
-        try:
-            writer.close()
-            await writer.wait_closed()
-        except Exception:
-            pass
+    def _drop(self, writer: asyncio.StreamWriter) -> None:
+        self.active_connections.discard(writer)
+        # Not close(), which waits for a client that may never read again.
+        writer.transport.abort()
 
     # ── Outgoing broadcast ──────────────────────────────────────────────────
 
@@ -166,16 +160,21 @@ class DevShellSocket:
             return
 
         payload = (json.dumps(data) + "\n").encode("utf-8")
-        dead: set[asyncio.StreamWriter] = set()
+        writers = list(self.active_connections)
 
-        for writer in list(self.active_connections):
-            try:
-                writer.write(payload)
-                await writer.drain()
-            except Exception as e:
-                logger.warning("Send failed, dropping connection: %s", e)
-                dead.add(writer)
+        # Everyone gets the message before waiting for anyone, so a client
+        # that stopped reading can't delay the others.
+        for writer in writers:
+            writer.write(payload)
+        await asyncio.gather(*(self._drain(writer) for writer in writers))
 
-        for writer in dead:
-            self.active_connections.discard(writer)
-            await self._close_writer(writer)
+    async def _drain(self, writer: asyncio.StreamWriter) -> None:
+        """Waits until the client has caught up, which also slows down
+        whoever produces the messages (e.g. a fast Docker log)."""
+        try:
+            await asyncio.wait_for(writer.drain(), timeout=_SEND_TIMEOUT_SECONDS)
+        except (asyncio.TimeoutError, OSError) as e:
+            if writer in self.active_connections:
+                reason = str(e) or "it stopped reading"
+                logger.warning("Send failed, dropping connection: %s", reason)
+                self._drop(writer)

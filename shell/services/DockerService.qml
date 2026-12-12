@@ -130,6 +130,9 @@ Singleton {
     property string liveCpu: "0%"
     property string liveRam: "0B"
     property string liveLogs: ""
+    // The stream starts by repeating the last lines, so its first message
+    // replaces whatever was shown until then.
+    property bool _logsStarting: false
 
     // Keeps only the newest part of a followed log, cut at a line start.
     readonly property int _maxLogChars: 100000
@@ -182,7 +185,8 @@ Singleton {
                 root.activeContainerDetails = payload;
                 root.dataRefreshed();
             } else if (type === "stream_log") {
-                root.liveLogs = root._trimLogs(root.liveLogs + payload);
+                root.liveLogs = root._trimLogs(root._logsStarting ? payload : root.liveLogs + payload);
+                root._logsStarting = false;
             } else if (type === "stream_stat") {
                 root.liveCpu = payload.CPUPerc;
                 root.liveRam = payload.MemUsage;
@@ -195,6 +199,12 @@ Singleton {
                 root.lastActionError = payload.error ?? "Docker action failed";
                 root.lastActionErrorAction = payload.action ?? "";
             }
+        }
+
+        // A restarted daemon has no streams, and a reloaded shell may have
+        // left one running.
+        function onConnected() {
+            root._sendStreamCommand();
         }
     }
 
@@ -295,11 +305,17 @@ Singleton {
         root.liveLogs = initialLogs || "";
         root.liveCpu = "0%";
         root.liveRam = "0B";
-        const payload = {
+        root._sendStreamCommand();
+    }
+
+    // Tells the daemon to stream what we want now, or to stop.
+    function _sendStreamCommand() {
+        const id = root.streamingContainerId;
+        root._logsStarting = id !== "";
+        SocketService.sendCommand("docker", id !== "" ? "start_stream" : "stop_stream", {
             "action_type": "container",
-            "target": containerId
-        };
-        SocketService.sendCommand("docker", "start_stream", payload);
+            "target": id
+        });
     }
 
     function stopStream() {
@@ -308,15 +324,7 @@ Singleton {
             return;
 
         root.streamingContainerId = "";
-        // No "target" here deliberately — the daemon's stop_stream
-        // handler (_streams.stop_all()) stops every active stream
-        // unconditionally, it doesn't look at target at all. Kept
-        // action_type for consistency with every other payload shape
-        // even though this specific action doesn't use it.
-        const payload = {
-            "action_type": "container"
-        };
-        SocketService.sendCommand("docker", "stop_stream", payload);
+        root._sendStreamCommand();
     }
 
     function requestDockerStats() {

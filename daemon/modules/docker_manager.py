@@ -1,4 +1,5 @@
 import asyncio
+import codecs
 import json
 import logging
 
@@ -9,33 +10,59 @@ logger = logging.getLogger(__name__)
 docker_svc = DockerService()
 
 
-# ── Stream manager ────────────────────────────────────────────────────────────
+# ── Live stats and logs ───────────────────────────────────────────────────────
 
 
-class _StreamManager:
-    """Tracks active streaming tasks and their subprocesses as pairs."""
+class _Streams:
+    """The live stats and logs of one container at a time."""
 
     def __init__(self):
-        self._streams: list[tuple[asyncio.Task, asyncio.subprocess.Process]] = []
+        self._running: list[tuple[asyncio.Task, asyncio.subprocess.Process]] = []
+        self._watcher: asyncio.Task | None = None
+        # Starting takes a moment. Without this, two quick starts would both
+        # go through and mix the output of two containers.
+        self._lock = asyncio.Lock()
 
-    def register(self, task: asyncio.Task, proc) -> None:
-        self._streams.append((task, proc))
+    async def start(self, container_id: str, sock) -> None:
+        async with self._lock:
+            self._stop()
+            proc = await docker_svc.get_stats_process(container_id)
+            self._add(_stream_stats(proc, sock), proc)
+            proc = await docker_svc.get_logs_process(container_id)
+            self._add(_stream_logs(proc, sock), proc)
+            self._watcher = asyncio.create_task(self._stop_when_unseen(sock))
 
-    def stop_all(self) -> None:
-        for task, proc in self._streams:
+    async def _stop_when_unseen(self, sock) -> None:
+        while sock.has_active_connections():
+            await asyncio.sleep(2)
+        self._watcher = None
+        await self.stop()
+
+    async def stop(self) -> None:
+        async with self._lock:
+            self._stop()
+
+    def _add(self, coro, proc) -> None:
+        self._running.append((asyncio.create_task(coro), proc))
+
+    def _stop(self) -> None:
+        if self._watcher:
+            self._watcher.cancel()
+            self._watcher = None
+        for task, proc in self._running:
             task.cancel()
-            try:
-                proc.terminate()
-            except Exception:
-                pass
-        self._streams.clear()
-        logger.debug("All streams stopped")
+            _terminate(proc)
+        self._running.clear()
 
 
-_streams = _StreamManager()
+_streams = _Streams()
 
 
-# ── Stream coroutines ─────────────────────────────────────────────────────────
+def _terminate(proc) -> None:
+    try:
+        proc.terminate()
+    except ProcessLookupError:
+        pass  # Already exited
 
 
 async def _stream_stats(proc, sock) -> None:
@@ -44,34 +71,39 @@ async def _stream_stats(proc, sock) -> None:
             line = await proc.stdout.readline()
             if not line:
                 break
-            raw = line.decode("utf-8").strip()
+            raw = line.decode("utf-8", errors="replace")
             start = raw.find("{")
             end = raw.rfind("}") + 1
             if start == -1 or end == 0:
                 continue
             try:
-                await sock.send(
-                    {"type": "stream_stat", "payload": json.loads(raw[start:end])}
-                )
+                stats = json.loads(raw[start:end])
             except json.JSONDecodeError:
-                pass
-    except asyncio.CancelledError:
-        pass
+                continue
+            await sock.send({"type": "stream_stat", "payload": stats})
+    except Exception as e:
+        logger.error("Docker stats stream failed: %s", e)
     finally:
-        proc.terminate()
+        _terminate(proc)
 
 
 async def _stream_logs(proc, sock) -> None:
+    # In chunks, not in lines: a line can be longer than readline() accepts.
+    # The decoder keeps a character that is split between two chunks, and
+    # replaces bytes that are not valid UTF-8.
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
     try:
         while True:
-            line = await proc.stdout.readline()
-            if not line:
+            chunk = await proc.stdout.read(65536)
+            text = decoder.decode(chunk, final=not chunk)
+            if text:
+                await sock.send({"type": "stream_log", "payload": text})
+            if not chunk:
                 break
-            await sock.send({"type": "stream_log", "payload": line.decode("utf-8")})
-    except asyncio.CancelledError:
-        pass
+    except Exception as e:
+        logger.error("Docker log stream failed: %s", e)
     finally:
-        proc.terminate()
+        _terminate(proc)
 
 
 # ── Command handler ───────────────────────────────────────────────────────────
@@ -95,18 +127,10 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 await sock.send(details)
 
             case "start_stream":
-                _streams.stop_all()
-                stats_proc = await docker_svc.get_stats_process(target)
-                logs_proc = await docker_svc.get_logs_process(target)
-                _streams.register(
-                    asyncio.create_task(_stream_stats(stats_proc, sock)), stats_proc
-                )
-                _streams.register(
-                    asyncio.create_task(_stream_logs(logs_proc, sock)), logs_proc
-                )
+                await _streams.start(target, sock)
 
             case "stop_stream":
-                _streams.stop_all()
+                await _streams.stop()
 
             case _:
                 # Container / image / volume / compose actions

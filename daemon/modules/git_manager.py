@@ -1,4 +1,3 @@
-import asyncio
 import logging
 
 from services.git_service import GitService
@@ -6,9 +5,6 @@ from services.git_service import GitService
 logger = logging.getLogger(__name__)
 
 git_svc = GitService()
-
-# Strong references, asyncio itself keeps only weak ones.
-_running: set[asyncio.Task] = set()
 
 
 # ── Outgoing message helpers ──────────────────────────────────────────────────
@@ -51,15 +47,6 @@ async def handle_command(action: str, payload: dict, sock) -> None:
         await _send_error("", action, "Missing 'repo' in payload", sock)
         return
 
-    # The socket cancels a client's commands when it disconnects. Shielded,
-    # so reloading the shell can't abandon a commit or a pull halfway.
-    task = asyncio.create_task(_run(action, repo, payload, sock))
-    _running.add(task)
-    task.add_done_callback(_running.discard)
-    await asyncio.shield(task)
-
-
-async def _run(action: str, repo: str, payload: dict, sock) -> None:
     try:
         match action:
             case "status":

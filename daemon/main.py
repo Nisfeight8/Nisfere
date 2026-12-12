@@ -55,9 +55,13 @@ async def handle_command(msg: str, sock: DevShellSocket) -> None:
         logger.warning("Invalid JSON received: %s", e)
         return
 
+    if not isinstance(data, dict):
+        logger.warning("Command is not a JSON object: %.100s", msg)
+        return
+
     module_name: str | None = data.get("module")
     action: str | None = data.get("action")
-    payload: dict = data.get("payload", {})
+    payload: dict = data.get("payload") or {}
 
     if not module_name:
         logger.warning("Command missing 'module' key: %s", data)
@@ -99,6 +103,10 @@ async def main() -> None:
         )
         for task in pending:
             task.cancel()
+        # If it wasn't a normal shutdown, exit with an error: systemd only
+        # restarts the service on failure.
+        for task in done:
+            task.result()
 
     logger.info("Daemon stopped.")
 
