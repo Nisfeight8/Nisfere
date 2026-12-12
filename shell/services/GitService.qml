@@ -40,13 +40,19 @@ Singleton {
     }
 
     signal statusUpdated(string repo)
+    // `action` is what was pending when the daemon answered successfully.
+    signal actionSucceeded(string repo, string action)
     signal errorOccurred(string repo, string action, string message)
 
     function _setPending(repo, action) {
         const copy = Object.assign({}, root.pendingActionByRepo);
         copy[repo] = action;
         root.pendingActionByRepo = copy;
-        root.pendingStartTimeByRepo[repo] = Date.now();
+        // Replaced, not mutated in place: the sweep timer below is bound to
+        // this property and only sees reassignments.
+        root.pendingStartTimeByRepo = Object.assign({}, root.pendingStartTimeByRepo, {
+            [repo]: Date.now()
+        });
     }
     function _clearPending(repo) {
         if (!root.pendingActionByRepo.hasOwnProperty(repo))
@@ -54,7 +60,9 @@ Singleton {
         const copy = Object.assign({}, root.pendingActionByRepo);
         delete copy[repo];
         root.pendingActionByRepo = copy;
-        delete root.pendingStartTimeByRepo[repo];
+        const times = Object.assign({}, root.pendingStartTimeByRepo);
+        delete times[repo];
+        root.pendingStartTimeByRepo = times;
     }
 
     Connections {
@@ -73,18 +81,14 @@ Singleton {
                     delete errCopy[repo];
                     root.errorByRepo = errCopy;
                 }
+                const action = root.pendingActionByRepo[repo] ?? "";
                 root._clearPending(repo);
                 root.statusUpdated(repo);
+                if (action !== "")
+                    root.actionSucceeded(repo, action);
             } else if (type === "git_error") {
                 const repo = payload.repo;
-                const errCopy = Object.assign({}, root.errorByRepo);
-                errCopy[repo] = {
-                    action: payload.action,
-                    message: payload.message
-                };
-                root.errorByRepo = errCopy;
-                root._clearPending(repo);
-                root.errorOccurred(repo, payload.action, payload.message);
+                root._fail(repo, payload.action, payload.message);
             }
         }
     }
@@ -112,11 +116,21 @@ Singleton {
             for (const repo in root.pendingStartTimeByRepo) {
                 if (now - root.pendingStartTimeByRepo[repo] > root._timeoutMs) {
                     const action = root.pendingActionByRepo[repo];
-                    root._clearPending(repo);
-                    root.errorOccurred(repo, action, "No response from daemon (timed out) — check the daemon is running.");
+                    root._fail(repo, action, "No response from daemon (timed out) — check the daemon is running.");
                 }
             }
         }
+    }
+
+    function _fail(repo, action, message) {
+        const errCopy = Object.assign({}, root.errorByRepo);
+        errCopy[repo] = {
+            action: action,
+            message: message
+        };
+        root.errorByRepo = errCopy;
+        root._clearPending(repo);
+        root.errorOccurred(repo, action, message);
     }
 
     function _send(action, repo, extraPayload) {

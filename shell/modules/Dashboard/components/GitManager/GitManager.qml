@@ -42,8 +42,10 @@ Item {
 
     Connections {
         target: GitService
-        function onStatusUpdated(repo) {
-            if (repo === root.repoPath && commitMessageField.text !== "")
+        // Not onStatusUpdated: that also fires after stage, unstage and
+        // refresh, which wiped the message while it was being written.
+        function onActionSucceeded(repo, action) {
+            if (repo === root.repoPath && action === "commit")
                 commitMessageField.text = "";
         }
     }
