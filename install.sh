@@ -19,7 +19,8 @@
 #                           just to sanity-check paths/package list.
 #   ./install.sh --update   for machines that already have nisfere
 #                           installed — re-syncs daemon/shell/
-#                           templates/themes from this checkout and
+#                           templates/themes from this checkout,
+#                           refreshes the Papirus icon copy and
 #                           restarts the daemon + Quickshell to pick
 #                           up the change, but skips EVERYTHING that's
 #                           one-time setup (packages, dotfiles, XDG
@@ -184,10 +185,11 @@ run_quiet() {
         echo "+ $*"
     } >> "$LOG_FILE"
     "$@" </dev/null >> "$LOG_FILE" 2>&1 &
-    local pid=$! status
+    local pid=$! status=0
     CURRENT_BG_PID="$pid"
-    spin "$pid" "$msg"
-    status=$?
+    # `||` keeps `set -e` from ending the script here, before the log tail
+    # below has been shown.
+    spin "$pid" "$msg" || status=$?
     CURRENT_BG_PID=""
     if [[ $status -ne 0 ]]; then
         err "$msg — failed. Last 30 lines of log:"
@@ -245,7 +247,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
     warn "DRY RUN — no packages will be installed, no files written, nothing enabled. Just printing what would happen."
 fi
 if [[ $UPDATE_MODE -eq 1 ]]; then
-    log "UPDATE MODE — skipping packages/dotfiles/prompts, only re-syncing daemon/shell/templates/themes and restarting the daemon + Quickshell."
+    log "UPDATE MODE — skipping packages/dotfiles/prompts, only re-syncing daemon/shell/templates/themes/icons and restarting the daemon + Quickshell."
     if [[ ! -d "$NISFERE_DIR" ]]; then
         err "--update given, but $NISFERE_DIR doesn't exist yet — run a normal (non --update) install first."
         exit 1
@@ -295,8 +297,10 @@ PACKAGES=(
     bluez-utils
     networkmanager
     wl-clipboard
+    libnotify
     trash-cli
     quickshell
+    qt6-5compat
     awww
     adw-gtk-theme
     papirus-icon-theme
@@ -306,6 +310,8 @@ PACKAGES=(
     bibata-cursor-theme
     ttf-noto-nerd
     noto-fonts
+    noto-fonts-emoji
+    noto-fonts-cjk
     pipewire
     pipewire-pulse
     pipewire-alsa
@@ -325,8 +331,9 @@ PACKAGES=(
     ffmpegthumbnailer
     zip
     unzip
-    p7zip
+    7zip
     unrar
+    firefox
     alacritty
     bpytop
     zsh
@@ -401,7 +408,7 @@ run xdg-user-dirs-update
 
 run mkdir -p "$HOME/.config"
 
-step "Installing dotfiles (hypr, qtengine, gtk-3.0, gtk-4.0, xfce4)"
+step "Installing dotfiles (hypr, fontconfig, qtengine, gtk, bpytop, alacritty, fastfetch)"
 install_dotdir "hypr"
 install_dotdir "fontconfig"
 install_dotdir "qtengine"
@@ -462,6 +469,50 @@ else
     fi
 fi
 
+# papirus-folders needs a user-writable copy of Papirus to recolor folders
+# without sudo. That copy hides the system theme, so it has to be replaced
+# whenever the package is updated, or icons added since stay missing.
+sync_papirus() {
+    local icons_dir="$HOME/.local/share/icons"
+    local marker="$icons_dir/.nisfere-papirus-version"
+    local version variant src dst
+    version="$(pacman -Q papirus-icon-theme 2>/dev/null || true)"
+
+    if [[ -z "$version" ]]; then
+        warn "papirus-icon-theme isn't installed — skipping the icon theme copy."
+        return 0
+    fi
+    if [[ -d "$icons_dir/Papirus" && "$(cat "$marker" 2>/dev/null || true)" == "$version" ]]; then
+        log "Papirus copy is up to date, skipping"
+        return 0
+    fi
+
+    run mkdir -p "$icons_dir"
+    for variant in Papirus Papirus-Dark Papirus-Light; do
+        src="/usr/share/icons/$variant"
+        dst="$icons_dir/$variant"
+        [[ -d "$src" ]] || continue
+        # Copy next to the target first, so a failed copy (e.g. full disk)
+        # leaves the old theme in place.
+        run rm -rf "$dst.nisfere-new"
+        run_quiet "Copying $variant" cp -r "$src" "$dst.nisfere-new"
+        run rm -rf "$dst"
+        run mv "$dst.nisfere-new" "$dst"
+    done
+
+    # Reapply the folder color that was in use before the copy.
+    if command -v papirus-folders >/dev/null 2>&1; then
+        run papirus-folders -R || true
+    fi
+    run gtk-update-icon-cache -qf "$icons_dir/Papirus" 2>/dev/null || true
+    if [[ $DRY_RUN -eq 0 ]]; then
+        echo "$version" > "$marker"
+    fi
+}
+
+step "Syncing the Papirus icon theme -> ~/.local/share/icons"
+sync_papirus
+
 if [[ $UPDATE_MODE -eq 0 ]]; then
 
 step "Setting up cache/data directories and system defaults"
@@ -488,17 +539,6 @@ create_cache_file() {
 log "Applying Papirus icon theme (best-effort gsettings, harmless if it no-ops)..."
 run gsettings set org.gnome.desktop.interface icon-theme 'Papirus' || true
 run gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' || true
-
-log "Copying Papirus into ~/.local/share/icons (user-writable, for papirus-folders etc.)..."
-run mkdir -p "$HOME/.local/share/icons"
-for variant in Papirus Papirus-Dark Papirus-Light; do
-    src="/usr/share/icons/$variant"
-    dst="$HOME/.local/share/icons/$variant"
-    if [[ -d "$src" && ! -d "$dst" ]]; then
-        run cp -r "$src" "$dst"
-    fi
-done
-run gtk-update-icon-cache -f "$HOME/.local/share/icons/Papirus" 2>/dev/null || true
 
 
 if [[ $DRY_RUN -eq 1 ]]; then
@@ -655,11 +695,8 @@ if [[ $UPDATE_MODE -eq 0 ]]; then
     echo "Next steps:"
     echo "  1. Drop at least one wallpaper image into ~/Pictures/Wallpapers/"
     echo "     (a default static theme is already applied, but no wallpaper is set yet)."
-    echo "  2. Check dots/hypr/modules/autostart.lua includes:"
-    echo "       exec-once = quickshell > ~/.cache/nisfere/quickshell.log 2>&1"
-    echo "     (no -p needed anymore — ~/.config/quickshell now symlinks to the"
-    echo "     real shell folder, so the default path is already correct, and"
-    echo "     'qs ipc call'/'qs ipc show' will find the running instance too)."
+    echo "  2. Quickshell starts with Hyprland (~/.config/hypr/modules/autostart.lua)."
+    echo "     Its log is in ~/.cache/nisfere/quickshell.log."
     echo "  3. systemctl --user status nisfere-daemon.socket nisfere-daemon.service"
     echo "     -> the .socket should show 'active (listening)'; the .service starts"
     echo "     automatically on first connection, no need to start it yourself."
