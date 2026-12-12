@@ -15,39 +15,26 @@ Singleton {
     })
 
     // ── notify-send ───────────────────────────────────────────────
-    property Process _proc: Process {
-        running: false
-        onExited: running = false
-    }
-
     function send(title, body, icon, urgency) {
-        _proc.command = ["notify-send", "--app-name", "Nisfere", "--icon", icon ?? "preferences-desktop", "--urgency", urgency ?? "normal", "--expire-time", "4000", title, body ?? ""];
-        _proc.running = true;
+        // Detached: a shared Process dropped messages sent close together.
+        Quickshell.execDetached(["notify-send", "--app-name", "Nisfere", "--icon", icon ?? "preferences-desktop", "--urgency", urgency ?? "normal", "--expire-time", "4000", title, body ?? ""]);
     }
 
-    property var _pendingActions: ({})
-
-    property Process _actionProc: Process {
-        id: actionProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const chosen = text.trim();
-                const cmd = root._pendingActions[chosen];
-                if (cmd)
-                    root._runDetached(cmd);
-                root._pendingActions = {};
+    // notify-send stays alive until the notification is answered or closed,
+    // so each one with actions needs its own process.
+    property Component _actionProcComp: Component {
+        Process {
+            id: actionProc
+            property var commands: ({})
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const cmd = actionProc.commands[text.trim()];
+                    if (cmd)
+                        Quickshell.execDetached(cmd);
+                }
             }
+            onExited: Qt.callLater(() => actionProc.destroy())
         }
-        onExited: running = false
-    }
-
-    property Process _detachedProc: Process {
-        onExited: running = false
-    }
-
-    function _runDetached(cmd) {
-        _detachedProc.command = cmd;
-        _detachedProc.running = true;
     }
 
     // actions: [{ id: "open", label: "Open Video", command: [...] }, ...]
@@ -60,9 +47,11 @@ Singleton {
         }
         args.push(title, body ?? "");
 
-        root._pendingActions = map;
-        _actionProc.command = ["notify-send"].concat(args);
-        _actionProc.running = true;
+        const proc = root._actionProcComp.createObject(root, {
+            commands: map,
+            command: ["notify-send"].concat(args)
+        });
+        proc.running = true;
     }
     // ── Theme & Wallpaper ─────────────────────────────────────────
     property Connections themeCon: Connections {

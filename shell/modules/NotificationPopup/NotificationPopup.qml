@@ -28,18 +28,78 @@ Item {
     Connections {
         target: NotificationService
         function onShowPopup(notifData) {
-            root.currentNotif = notifData;
-            root.shown = true;
-            hideTimer.restart();
-            root.notifProgress = 1.0;
-            progressAnim.restart();
+            // An update of the one on screen replaces it in place.
+            if (!root.shown || root.currentNotif.uid === notifData.uid) {
+                root._show(notifData);
+                return;
+            }
+            const queue = root._queue.filter(n => n.uid !== notifData.uid).concat([notifData]);
+            // A burst shouldn't play for minutes. Everything is in the
+            // notification list anyway, so drop the oldest normal ones.
+            while (queue.length > root._maxQueued) {
+                const i = queue.findIndex(n => !n.isCritical);
+                queue.splice(i === -1 ? 0 : i, 1);
+            }
+            root._queue = queue;
+            // A critical one has no countdown until something waits.
+            if (root.isCritical && !hideTimer.running)
+                root._startCountdown();
         }
+        // Dismissed elsewhere or closed by the app that sent it.
+        function onNotificationsChanged() {
+            const alive = n => NotificationService.notifications.some(x => x.uid === n.uid);
+            root._queue = root._queue.filter(alive);
+            if (root.shown && !alive(root.currentNotif))
+                root._next();
+        }
+    }
+
+    // Notifications waiting for their turn.
+    property var _queue: []
+    readonly property int _maxQueued: 5
+
+    function _show(notifData) {
+        root.currentNotif = notifData;
+        root.shown = true;
+        hideTimer.stop();
+        progressAnim.stop();
+        root.notifProgress = 1.0;
+        // Critical ones stay until dismissed, unless others are waiting.
+        if (!notifData.isCritical || root._queue.length > 0)
+            root._startCountdown();
+    }
+    function _startCountdown() {
+        hideTimer.restart();
+        progressAnim.restart();
+    }
+    function _next() {
+        if (root._queue.length === 0) {
+            hideTimer.stop();
+            progressAnim.stop();
+            root.shown = false;
+            return;
+        }
+        const next = root._queue[0];
+        root._queue = root._queue.slice(1);
+        root._show(next);
+    }
+
+    // Removing it from the service usually advances already (see
+    // onNotificationsChanged), so only advance if it is still showing.
+    function _dismissed(notif) {
+        if (root.shown && root.currentNotif === notif)
+            root._next();
     }
 
     Timer {
         id: hideTimer
         interval: 5000
-        onTriggered: root.shown = false
+        onTriggered: {
+            // A critical one gives way, but comes back after the others.
+            if (root.isCritical && root._queue.length > 0)
+                root._queue = root._queue.concat([root.currentNotif]);
+            root._next();
+        }
     }
 
     NumberAnimation {
@@ -77,12 +137,13 @@ Item {
                     hasImage: root.hasImage
                     hasActions: root.hasActions
 
-                    onDismissRequested: root.shown = false
+                    onDismissRequested: notif => root._dismissed(notif)
                     onActionInvoked: action => {
                         if (!root.shown)
                             return;
+                        const notif = root.currentNotif;
                         action.invoke();
-                        root.shown = false;
+                        root._dismissed(notif);
                     }
                 }
             }
@@ -137,12 +198,13 @@ Item {
                     hasImage: root.hasImage
                     hasActions: root.hasActions
 
-                    onDismissRequested: root.shown = false
+                    onDismissRequested: notif => root._dismissed(notif)
                     onActionInvoked: action => {
                         if (!root.shown)
                             return;
+                        const notif = root.currentNotif;
                         action.invoke();
-                        root.shown = false;
+                        root._dismissed(notif);
                     }
                 }
             }

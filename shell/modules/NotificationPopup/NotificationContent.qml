@@ -18,7 +18,7 @@ Item {
 
     readonly property real uiScale: Theme.scaleFor(QsWindow.window?.screen)
 
-    signal dismissRequested
+    signal dismissRequested(var notif)
     signal actionInvoked(var action)
 
     implicitWidth: 350 * uiScale
@@ -141,9 +141,12 @@ Item {
                         fixedIconColor: Theme.foreground
                         idleOpacity: 0.6
                         onTapped: {
-                            if (content.hasNotif)
-                                NotificationService.dismissNotification(content.currentNotif);
-                            content.dismissRequested();
+                            // Dismissing can already switch currentNotif to
+                            // the next one in the queue.
+                            const notif = content.currentNotif;
+                            if (notif)
+                                NotificationService.dismissNotification(notif);
+                            content.dismissRequested(notif);
                         }
                     }
                 }
@@ -217,9 +220,9 @@ Item {
                     }
                     TapHandler {
                         onTapped: {
+                            const notif = content.currentNotif;
                             content.actionInvoked(modelData);
-                            if (content.hasNotif) {
-                                const notif = content.currentNotif;
+                            if (notif) {
                                 Qt.callLater(() => NotificationService.dismissNotification(notif));
                             }
                         }
