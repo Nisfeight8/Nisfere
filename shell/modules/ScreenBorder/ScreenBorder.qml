@@ -45,8 +45,27 @@ Variants {
 
             readonly property bool isAnyUIOpen: _isActiveScreen && (ShellState.dashboardWantsOverlayLayer || ShellState.overviewOpen || ShellState.controlCenterWantsOverlayLayer)
 
-            readonly property bool needsExclusiveFocus: _isActiveScreen && (ShellState.overviewOpen || ShellState.terminalOpened || ShellState.dashboardWantsExclusiveFocus)
-            readonly property bool needsOnDemandFocus: _isActiveScreen && (ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
+            // The terminal takes Exclusive focus only for a moment, so it
+            // can be typed into right after its shortcut opens it, and
+            // then drops to OnDemand so other windows can take the
+            // keyboard back while it stays open.
+            readonly property bool terminalOpenHere: _isActiveScreen && ShellState.terminalOpened
+            property bool terminalGrab: false
+            onTerminalOpenHereChanged: {
+                terminalGrab = terminalOpenHere;
+                if (terminalOpenHere)
+                    terminalGrabTimer.restart();
+                else
+                    terminalGrabTimer.stop();
+            }
+            Timer {
+                id: terminalGrabTimer
+                interval: 150
+                onTriggered: visualWindow.terminalGrab = false
+            }
+
+            readonly property bool needsExclusiveFocus: _isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus)
+            readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
 
             readonly property var _monitorData: screen ? HyprlandData.monitors.values.find(m => m.name === screen.name) : null
 

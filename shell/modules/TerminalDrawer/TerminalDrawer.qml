@@ -28,6 +28,33 @@ BaseDrawer {
         Item {
             id: contentRoot
 
+            // preload keeps this content alive while the drawer is
+            // closed, and a hidden item can still hold the window's
+            // active focus. Disabling it makes it release the focus, so
+            // a closed terminal never receives keys meant for other UI.
+            enabled: terminalRoot.opened
+
+            // Runs on every open. Also recreates a tab if the last one
+            // was closed (see closeTab()).
+            onEnabledChanged: {
+                if (!enabled)
+                    return;
+                if (tabs.length === 0)
+                    createTab();
+                else
+                    focusActiveTab();
+            }
+
+            // True while another part of this window needs the keyboard
+            // (dashboard search/tools, Wi-Fi password).
+            readonly property bool otherUiWantsFocus: ShellState.dashboardWantsOverlayLayer || ShellState.controlCenterWantsOverlayLayer
+            onOtherUiWantsFocusChanged: focusActiveTab()
+
+            function focusActiveTab() {
+                if (contentRoot.enabled && !contentRoot.otherUiWantsFocus)
+                    contentRoot.activeTab?.item.forceActiveFocus();
+            }
+
             // ── Tab state ────────────────────────────────────────────
             // Each entry: { key, item (the live QMLTermWidget
             // instance), label, hasRunCommand }. Deliberately NOT
@@ -114,7 +141,7 @@ BaseDrawer {
                 for (let i = 0; i < contentRoot.tabs.length; i++)
                     contentRoot.tabs[i].item.visible = (i === index);
                 contentRoot.activeTabIndex = index;
-                contentRoot.tabs[index].item.forceActiveFocus();
+                focusActiveTab();
             }
 
             function nextTab() {
@@ -129,7 +156,9 @@ BaseDrawer {
             }
 
             function getOrCreateFreshTab() {
-                const idx = contentRoot.tabs.findIndex(t => !t.hasRunCommand);
+                // hasActiveProcess: never type a command into a program
+                // the user started in that tab (vim, ssh, ...).
+                const idx = contentRoot.tabs.findIndex(t => !t.hasRunCommand && !t.item.session.hasActiveProcess);
                 if (idx !== -1) {
                     switchToTab(idx);
                     return contentRoot.tabs[idx];
@@ -221,7 +250,7 @@ BaseDrawer {
             HoverHandler {
                 onHoveredChanged: {
                     if (hovered)
-                        contentRoot.activeTab?.item.forceActiveFocus();
+                        contentRoot.focusActiveTab();
                 }
             }
 
@@ -315,26 +344,6 @@ BaseDrawer {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.margins: 10
-                }
-            }
-
-            // Re-focuses the active tab every time the drawer is shown
-            // — still needed since preload keeps this content alive
-            // across close/reopen (Component.onCompleted only fires
-            // once, at initial creation). Also recreates a tab if the
-            // drawer was left with zero (e.g. you closed the last tab
-            // last time, which also closes the drawer — see
-            // closeTab()).
-            Connections {
-                target: terminalRoot
-                function onOpenedChanged() {
-                    if (!terminalRoot.opened)
-                        return;
-                    if (contentRoot.tabs.length === 0) {
-                        contentRoot.createTab();
-                        return;
-                    }
-                    contentRoot.activeTab?.item.forceActiveFocus();
                 }
             }
         }
