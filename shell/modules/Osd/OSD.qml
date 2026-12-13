@@ -175,8 +175,8 @@ Item {
                 anchors {
                     bottom: parent.bottom
                     right: parent.right
-                    bottomMargin: Theme.screenBorderSize + (20 * root.uiScale)
-                    rightMargin: Theme.screenBorderSize + (20 * root.uiScale)
+                    bottomMargin: Theme.edgeGap + (20 * root.uiScale)
+                    rightMargin: Theme.edgeGap + (20 * root.uiScale)
                 }
                 width: 260 * root.uiScale
                 height: contentInner.implicitHeight

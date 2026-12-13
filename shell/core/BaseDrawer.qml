@@ -32,7 +32,7 @@ Item {
     property bool cornerMode: false
     property bool sidePanelMode: false
     property int cornerSecondaryEdge: Qt.TopEdge
-    property real edgeMargin: Theme.screenBorderSize
+    property real edgeMargin: Theme.edgeGap
 
     property real minPanelWidth: 0
     property real minPanelHeight: 0
@@ -148,6 +148,7 @@ Item {
 
         clip: true
         visible: root.offset < 1
+        opacity: Theme.floatingBar ? 1 - root.offset : 1
 
         x: {
             if (root.edge === Qt.LeftEdge)

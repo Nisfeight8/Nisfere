@@ -20,7 +20,7 @@ QtObject {
     property bool cornerMode: false
     property bool sidePanelMode: false
     property int cornerSecondaryEdge: Qt.TopEdge
-    property real edgeMargin: Theme.screenBorderSize
+    property real edgeMargin: Theme.edgeGap
 
     property real minPanelWidth: 0
     property real minPanelHeight: 0
@@ -41,10 +41,13 @@ QtObject {
     readonly property bool anchorLeft: edge === Qt.LeftEdge || (cornerMode && cornerSecondaryEdge === Qt.LeftEdge)
     readonly property bool anchorRight: edge === Qt.RightEdge || (cornerMode && cornerSecondaryEdge === Qt.RightEdge)
 
-    readonly property real _mTop: anchorTop ? 0 : 30
-    readonly property real _mBottom: anchorBottom ? 0 : 30
-    readonly property real _mLeft: anchorLeft ? 0 : 30
-    readonly property real _mRight: anchorRight ? 0 : 30
+    // Nothing to blend into when it floats, so the same as what the other
+    // sides are left with inside their outline.
+    readonly property real _mAnchored: Theme.floatingBar ? 14 : 0
+    readonly property real _mTop: anchorTop ? _mAnchored : 30
+    readonly property real _mBottom: anchorBottom ? _mAnchored : 30
+    readonly property real _mLeft: anchorLeft ? _mAnchored : 30
+    readonly property real _mRight: anchorRight ? _mAnchored : 30
 
     // ── Panel's own (content-driven) size — used ONLY for panelItem,
     // never for any window ────────────────────────────────────────
@@ -94,6 +97,9 @@ QtObject {
     // ── Slide distance — always non-negative, scales 0 (open) to
     // full panel extent (closed). THIS is what BaseDrawer.qml's
     // panelItem x/y actually reference — was missing entirely before.
-    readonly property real slideDistanceH: (panelWidth + screenOffset) * offset
-    readonly property real slideDistanceV: (panelHeight + screenOffset) * offset
+    // A floating panel fades in over a short distance: there is no bar to
+    // come out of, and it would cross over the islands.
+    readonly property real _floatDistance: 40
+    readonly property real slideDistanceH: (Theme.floatingBar ? _floatDistance : panelWidth + screenOffset) * offset
+    readonly property real slideDistanceV: (Theme.floatingBar ? _floatDistance : panelHeight + screenOffset) * offset
 }

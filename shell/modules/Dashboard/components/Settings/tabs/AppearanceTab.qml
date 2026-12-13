@@ -434,6 +434,34 @@ Item {
                     font.bold: true
                 }
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2 * root.uiScale
+                        Text {
+                            text: "Floating Bar"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Separate islands and panels, without the frame around the screen"
+                            color: Theme.foreground
+                            elide: Text.ElideRight
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            opacity: 0.5
+                        }
+                    }
+                    ToggleSwitch {
+                        checked: Theme.floatingBar
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("barStyle", checked ? "full" : "islands", "shell")
+                    }
+                }
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4 * root.uiScale
@@ -476,7 +504,7 @@ Item {
                         Layout.fillWidth: true
                         Text {
                             Layout.fillWidth: true
-                            text: "Screen Border Size"
+                            text: Theme.floatingBar ? "Gap Around Panels" : "Screen Border Size"
                             color: Theme.foreground
                             font.family: Theme.fontName
                             font.pixelSize: Theme.fontBody * root.uiScale

@@ -48,6 +48,7 @@ _DEFAULT_SETTINGS: dict = {
         "enableWidgetBorders": True,
         "outlineColor": "auto",
         "windowsFollowStyle": True,
+        "barStyle": "full",
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,

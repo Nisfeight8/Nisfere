@@ -42,6 +42,7 @@ InfoDivider 1.0 InfoDivider.qml
 DelayedUnloadLoader 1.0 DelayedUnloadLoader.qml
 OpenCloseOffset 1.0 anim/OpenCloseOffset.qml
 SearchResultRow 1.0 SearchResultRow.qml
+FloatingPanel 1.0 FloatingPanel.qml
 FooterDrawer 1.0 FooterDrawer.qml
 
 singleton Theme 1.0 Theme.qml

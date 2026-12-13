@@ -12,7 +12,10 @@ import qs.services
 Item {
     id: root
 
-    property real bezelSize: Theme.screenBorderSize
+    // With a floating bar there is no frame, only thin strips along the
+    // edges for the hover.
+    readonly property bool framed: !Theme.floatingBar
+    property real bezelSize: framed ? Theme.screenBorderSize : 3
     property color borderLineColor: Theme.borderColor
     property int cornerRadius: Theme.radius
     property real topBarHeight: Theme.scaledBarHeight(QsWindow.window?.screen)
@@ -50,6 +53,7 @@ Item {
         height: Theme.widgetBorderWidth
 
         EdgeLine {
+            visible: root.framed
             anchors.fill: parent
             color: root.borderLineColor
             covers: root._covers
@@ -68,7 +72,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        color: Theme.background
+        color: root.framed ? Theme.background : "transparent"
         height: root.bezelSize
 
         HoverHandler {
@@ -76,6 +80,7 @@ Item {
         }
 
         EdgeLine {
+            visible: root.framed
             covers: root._covers
             origin: Qt.point(parent.x + x, parent.y + y)
             anchors.bottom: parent.top
@@ -97,7 +102,7 @@ Item {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.topMargin: root.topBarHeight
-        color: Theme.background
+        color: root.framed ? Theme.background : "transparent"
         width: root.bezelSize
 
         HoverHandler {
@@ -105,6 +110,7 @@ Item {
         }
 
         EdgeLine {
+            visible: root.framed
             vertical: true
             covers: root._covers
             origin: Qt.point(parent.x + x, parent.y + y)
@@ -127,7 +133,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: root.topBarHeight
-        color: Theme.background
+        color: root.framed ? Theme.background : "transparent"
         width: root.bezelSize
 
         HoverHandler {
@@ -135,6 +141,7 @@ Item {
         }
 
         EdgeLine {
+            visible: root.framed
             vertical: true
             covers: root._covers
             origin: Qt.point(parent.x + x, parent.y + y)
@@ -188,7 +195,7 @@ Item {
 
         // A panel in this corner brings its own.
         readonly property point _middle: Qt.point(x + width / 2, y + height / 2)
-        visible: !root._covers.some(p => p.visible && _middle.x > p.x && _middle.x < p.x + p.width && _middle.y > p.y && _middle.y < p.y + p.height)
+        visible: root.framed && !root._covers.some(p => p.visible && _middle.x > p.x && _middle.x < p.x + p.width && _middle.y > p.y && _middle.y < p.y + p.height)
 
         ShapePath {
             fillColor: Theme.background

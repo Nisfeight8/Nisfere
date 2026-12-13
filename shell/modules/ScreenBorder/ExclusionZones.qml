@@ -15,21 +15,25 @@ Scope {
     ExclusionZone {
         screen: root.screen
         anchors.top: true
-        implicitHeight: root.barHeight
+        // Windows keep their own distance from the islands.
+        implicitHeight: root.barHeight - (Theme.floatingBar ? Theme.edgeGap : 0)
     }
     ExclusionZone {
         screen: root.screen
         anchors.bottom: true
+        visible: !Theme.floatingBar
         implicitHeight: root.bezelSize
     }
     ExclusionZone {
         screen: root.screen
         anchors.left: true
+        visible: !Theme.floatingBar
         implicitWidth: root.bezelSize
     }
     ExclusionZone {
         screen: root.screen
         anchors.right: true
+        visible: !Theme.floatingBar
         implicitWidth: root.bezelSize
     }
 

@@ -44,12 +44,22 @@ Item {
 
     PanelShape {
         anchors.fill: parent
+        visible: !Theme.floatingBar
         edge: Qt.TopEdge
+    }
+    FloatingPanel {
+        anchors.fill: parent
+        visible: Theme.floatingBar
+        insetLeft: 16
+        insetRight: 16
+        insetBottom: 13
     }
 
     WrapperItem {
         id: contentWrapper
         anchors.fill: parent
         margin: container.padding
+        // Same as below the content.
+        topMargin: Theme.floatingBar ? container.padding - 13 : container.padding
     }
 }

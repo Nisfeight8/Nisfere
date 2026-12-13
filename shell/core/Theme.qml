@@ -21,8 +21,23 @@ QtObject {
         return Math.max(minUiScale, Math.min(maxUiScale, raw));
     }
 
+    // The strip at the top that belongs to the bar. Drawers and popups
+    // start right below it.
     function scaledBarHeight(screen) {
-        return barHeight * scaleFor(screen);
+        return floatingBar ? islandHeight(screen) + edgeGap * 2 : barHeight * scaleFor(screen);
+    }
+    function barWidgetHeight(screen) {
+        return (barHeight - 15) * scaleFor(screen);
+    }
+
+    // ── Floating bar ────────────────────────────────────────────────────
+    // The bar splits into islands, the frame around the screen goes away,
+    // and the panels float too instead of growing out of them.
+    readonly property bool floatingBar: StyleSettings.barStyle === "islands"
+    // Between the screen's edges, the islands and the panels.
+    readonly property int edgeGap: floatingBar ? Math.max(4, screenBorderSize) : screenBorderSize
+    function islandHeight(screen) {
+        return (barHeight - 8) * scaleFor(screen);
     }
 
     // ── Layout values → from StyleSettings.qml ──────────────────────────

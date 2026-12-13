@@ -200,8 +200,8 @@ Item {
                 anchors {
                     bottom: parent.bottom
                     right: parent.right
-                    bottomMargin: Theme.screenBorderSize + (20 * root.uiScale)
-                    rightMargin: Theme.screenBorderSize + (20 * root.uiScale)
+                    bottomMargin: Theme.edgeGap + (20 * root.uiScale)
+                    rightMargin: Theme.edgeGap + (20 * root.uiScale)
                 }
                 width: 450 * root.uiScale
                 height: stackLoader.item?.implicitHeight ?? 0

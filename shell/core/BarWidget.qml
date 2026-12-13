@@ -8,7 +8,7 @@ Item {
     required property PanelWindow hostWindow
 
     readonly property real _uiScale: Theme.scaleFor(hostWindow?.screen)
-    readonly property int widgetHeight: Theme.scaledBarHeight(hostWindow?.screen) - (15 * _uiScale)
+    readonly property int widgetHeight: Theme.barWidgetHeight(hostWindow?.screen)
     readonly property real iconSize: Math.max(13, widgetHeight * 0.55)
     readonly property real fontSize: Math.max(11, widgetHeight * 0.37)
     readonly property real smallFontSize: Math.max(9, widgetHeight * 0.31)

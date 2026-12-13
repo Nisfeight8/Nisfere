@@ -19,8 +19,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !Theme.floatingBar
         color: Theme.background
     }
+
+    // As much around the widgets as there is above and below them.
+    readonly property real _islandPadding: (Theme.islandHeight(hostWindow.screen) - Theme.barWidgetHeight(hostWindow.screen)) / 2
+    readonly property real _sideMargin: Theme.floatingBar ? Theme.edgeGap + _islandPadding : 20
+    readonly property real _spacing: Theme.floatingBar ? 6 : 15
 
     Item {
         id: contentArea
@@ -28,7 +34,23 @@ Item {
 
         // Gap kept clear between each cluster and the clock — clusters
         // are never allowed to render closer to the clock than this.
-        readonly property real clusterClockGap: 10
+        readonly property real clusterClockGap: Theme.floatingBar ? Theme.edgeGap + root._islandPadding : 10
+
+        BarIsland {
+            cluster: leftCluster
+            hostWindow: root.hostWindow
+            padding: root._islandPadding
+        }
+        BarIsland {
+            cluster: clockWidget
+            hostWindow: root.hostWindow
+            // No padding: the clock has its own.
+        }
+        BarIsland {
+            cluster: rightCluster
+            hostWindow: root.hostWindow
+            padding: root._islandPadding
+        }
 
         // True visual center, always — independent of either cluster's
         // width, so this can never drift off-center the way two
@@ -45,10 +67,10 @@ Item {
             id: leftCluster
             anchors {
                 left: parent.left
-                leftMargin: 20
+                leftMargin: root._sideMargin
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 15
+            spacing: root._spacing
             clip: true
 
             // Capped so it can never render past the clock's left
@@ -82,10 +104,10 @@ Item {
             id: rightCluster
             anchors {
                 right: parent.right
-                rightMargin: 20
+                rightMargin: root._sideMargin
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 15
+            spacing: root._spacing
             clip: true
 
             // Mirror of leftCluster's cap — never renders past the

@@ -29,6 +29,8 @@ Singleton {
     property string outlineColor: "auto"
     property string fontName: "Noto Nerd Font"
     property int radius: 20
+    // "full", or "islands" for a bar in separate floating pieces.
+    property string barStyle: "full"
     property int barHeight: 50
 
     // Shapes morph when the style changes, but not while starting up.
@@ -61,6 +63,7 @@ Singleton {
         if (shell.style !== undefined) root.style = shell.style;
         if (shell.enableWidgetBorders !== undefined) root.enableWidgetBorders = shell.enableWidgetBorders;
         if (shell.outlineColor !== undefined) root.outlineColor = shell.outlineColor;
+        if (shell.barStyle !== undefined) root.barStyle = shell.barStyle;
         if (shell.barHeight !== undefined) root.barHeight = shell.barHeight;
         if (shell.padding !== undefined) root.padding = shell.padding;
         if (shell.screenBorderSize !== undefined) root.screenBorderSize = shell.screenBorderSize;

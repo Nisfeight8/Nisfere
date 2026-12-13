@@ -62,7 +62,9 @@ Item {
     // size (see container below), the clip window itself grows from 0
     // to full — reveals top-to-bottom, the correct direction for
     // something unfurling out from under the bar.
-    height: implicitHeight * (1.0 - motion.offset)
+    // With a floating bar there is nothing to unfurl from: it fades in.
+    height: Theme.floatingBar ? implicitHeight : implicitHeight * (1.0 - motion.offset)
+    opacity: Theme.floatingBar ? 1.0 - motion.offset : 1
     clip: true
     // No window to make invisible anymore — same offset-driven
     // visibility the old `visible: motion.offset < 1` gave, just on a

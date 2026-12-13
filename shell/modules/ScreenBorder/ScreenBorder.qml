@@ -207,7 +207,6 @@ Variants {
             BorderBezels {
                 id: borderBezels
                 visible: !visualWindow.hasFullscreen
-                bezelSize: rootScope.bezelSize
                 topBarHeight: rootScope.topBarHeight
                 panels: [dashboardDrawer.panelItem, controlCenterDrawer.panelItem, systemDrawer.panelItem, terminalDrawer.panelItem, dock.panelItem, osd.panelItem, notificationPopup.panelItem, ...ShellState.visiblePopupItems.filter(p => p.hostWindow === visualWindow)]
             }
@@ -253,33 +252,41 @@ Variants {
             }
 
             // ── Mask ──────────────────────────────────────────────
+            // Only what is on screen takes the pointer. A region follows its
+            // item even while that is hidden, and a closed panel that floats
+            // is still right where it opens.
+            function _ifShown(panel) {
+                return panel && panel.visible && panel.opacity > 0 ? panel : null;
+            }
             mask: Region {
                 Region {
-                    item: bar
+                    width: visualWindow.width
+                    // Without the gap below the islands.
+                    height: rootScope.topBarHeight - (Theme.floatingBar ? Theme.edgeGap : 0)
                 }
                 Region {
-                    item: dashboardDrawer.panelItem
+                    item: visualWindow._ifShown(dashboardDrawer.panelItem)
                 }
                 Region {
-                    item: dashboardDrawer.footerMaskTarget
+                    item: visualWindow._ifShown(dashboardDrawer.panelItem) ? dashboardDrawer.footerMaskTarget : null
                 }
                 Region {
-                    item: controlCenterDrawer.panelItem
+                    item: visualWindow._ifShown(controlCenterDrawer.panelItem)
                 }
                 Region {
-                    item: systemDrawer.panelItem
+                    item: visualWindow._ifShown(systemDrawer.panelItem)
                 }
                 Region {
-                    item: terminalDrawer.panelItem
+                    item: visualWindow._ifShown(terminalDrawer.panelItem)
                 }
                 Region {
-                    item: dock.panelItem
+                    item: visualWindow._ifShown(dock.panelItem)
                 }
                 Region {
-                    item: osd.panelItem
+                    item: visualWindow._ifShown(osd.panelItem)
                 }
                 Region {
-                    item: notificationPopup.panelItem
+                    item: visualWindow._ifShown(notificationPopup.panelItem)
                 }
                 Region {
                     width: overviewLoader.shouldBeActive ? visualWindow.width : 0
