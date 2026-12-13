@@ -241,7 +241,7 @@ Variants {
                     if (opens(systemDrawer))
                         ShellState.openSystemDrawer(screen.name);
                     if (opens(dashboardDrawer))
-                        ShellState.openDashboardTabs(screen.name);
+                        dashboardDrawer.openByHover();
                     if (opens(controlCenterDrawer))
                         ShellState.openControlCenter(screen.name);
                 }

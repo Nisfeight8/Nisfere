@@ -54,6 +54,11 @@ Item {
 
     property bool triggerHovered: false
     property bool toggleOnHover: true
+    // Closes when the pointer leaves, after this long.
+    property bool closeOnLeave: toggleOnHover
+    property int closeDelay: 150
+    // The pointer is on something else that belongs to the drawer.
+    property bool extraHovered: false
 
     signal closeRequest
 
@@ -131,8 +136,8 @@ Item {
 
     Timer {
         id: autoCloseTimer
-        interval: 150
-        running: root.toggleOnHover && root.opened && root._wasHovered && !root.triggerHovered && !contentHover.hovered
+        interval: root.closeDelay
+        running: root.closeOnLeave && root.opened && root._wasHovered && !root.triggerHovered && !contentHover.hovered && !root.extraHovered
         onTriggered: root.closeRequest()
     }
 

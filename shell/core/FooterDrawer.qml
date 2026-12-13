@@ -18,6 +18,7 @@ BaseDrawer {
 
     readonly property alias footerLoadedItem: footerLoader.item 
     readonly property alias footerItem: footerItem
+    extraHovered: footerHover.hovered
 
     Item {
         id: footerItem
