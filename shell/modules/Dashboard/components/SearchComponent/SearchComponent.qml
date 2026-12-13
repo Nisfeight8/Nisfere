@@ -93,6 +93,7 @@ Item {
             "apps": appsComponent,
             "wallpapers": wallpapersComponent,
             "colors": colorsComponent,
+            "style": stylesComponent,
             "clipboard": clipboardComponent,
             "files": filesComponent,
             "providerSuggest": providerSuggestComponent
@@ -137,6 +138,13 @@ Item {
     Component {
         id: colorsComponent
         ColorsPanel {
+            searchText: root.providerQuery
+            uiScale: root.uiScale
+        }
+    }
+    Component {
+        id: stylesComponent
+        StylesPanel {
             searchText: root.providerQuery
             uiScale: root.uiScale
         }

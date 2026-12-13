@@ -138,23 +138,65 @@ Singleton {
         _queueSetting("set_setting", "windowBorderColor", follow ? outlineColor : "auto", "hyprland");
     }
 
+    // The style in use, or the one on its way: the daemon takes a moment,
+    // and by then the user may have moved on to another.
+    readonly property string currentStyle: _wantedStyle !== "" ? _wantedStyle : StyleSettings.style
+    property string _wantedStyle: ""
+
+    property Timer _wantedStyleTimeout: Timer {
+        interval: 5000
+        onTriggered: root._wantedStyle = ""
+    }
+    property Connections _styleArrival: Connections {
+        target: StyleSettings
+        function onStyleChanged() {
+            if (StyleSettings.style === root._wantedStyle)
+                root._wantedStyle = "";
+        }
+    }
+
+    // For keybinds: nothing is open to show the change, so the OSD does.
+    // `what` is "style" or "bar".
+    signal switched(string what, string name)
+
+    function cycleStyle(step) {
+        const names = Styles.names;
+        const index = names.indexOf(currentStyle) + step;
+        const name = names[(index + names.length) % names.length];
+        setStyle(name);
+        switched("style", Styles.get(name).label);
+    }
+    function setFloatingBar(floating) {
+        setSetting("barStyle", floating ? "islands" : "full", "shell");
+    }
+    function toggleFloatingBar() {
+        const floating = StyleSettings.barStyle !== "islands";
+        setFloatingBar(floating);
+        switched("bar", floating ? "Floating" : "Full width");
+    }
+
     // Switches to one of Styles.presets. What the user can change goes to
     // what they had with it, or else to the style's own.
     function setStyle(name) {
-        const from = StyleSettings.style;
-        if (name === from)
+        if (name === currentStyle)
             return;
+        // Until the last switch arrives, this is still the one before it.
+        const from = StyleSettings.style;
+        _wantedStyle = name;
+        _wantedStyleTimeout.restart();
+
         const shell = ThemeState.shell;
         const preset = Styles.get(name);
-        const opacity = shell[name + "Opacity"] ?? preset.opacity;
+        const opacity = name === from ? StyleSettings.widgetOpacity : shell[name + "Opacity"] ?? preset.opacity;
+        const radius = ThemeState.shared.radius ?? StyleSettings.radius;
         const queue = (key, value, scope) => _queueSetting("set_setting", key, value, scope);
 
-        queue(from + "Radius", ThemeState.shared.radius ?? StyleSettings.radius, "shell");
+        queue(from + "Radius", radius, "shell");
         queue(from + "Outline", StyleSettings.enableWidgetBorders, "shell");
         queue(from + "Opacity", StyleSettings.widgetOpacity, "shell");
         queue("style", name, "shell");
-        queue("radius", shell[name + "Radius"] ?? preset.radius, "shared");
-        queue("enableWidgetBorders", shell[name + "Outline"] ?? preset.outline, "shell");
+        queue("radius", name === from ? radius : shell[name + "Radius"] ?? preset.radius, "shared");
+        queue("enableWidgetBorders", name === from ? StyleSettings.enableWidgetBorders : shell[name + "Outline"] ?? preset.outline, "shell");
         queue("widgetOpacity", opacity, "shell");
         queue("blurShell", opacity < 1, "hyprland");
 
@@ -164,7 +206,7 @@ Singleton {
                 const current = ThemeState.hyprland[key];
                 if (current !== undefined)
                     queue(from + "_" + key, current, "shell");
-                queue(key, shell[name + "_" + key] ?? preset.windows[key], "hyprland");
+                queue(key, (name === from ? current : shell[name + "_" + key]) ?? preset.windows[key], "hyprland");
             }
         }
         _sendNextSetting();

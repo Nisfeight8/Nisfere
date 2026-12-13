@@ -51,6 +51,10 @@ Item {
             return "keyboard";
         case "screenshot":
             return "camera";
+        case "style":
+            return "swatch-book";
+        case "bar":
+            return "panel-top";
         default:
             return "activity";
         }
@@ -128,6 +132,13 @@ Item {
                 root.show("screenshot", "Screenshot in", remaining, false, "Hold still...");
             else
                 hideTimer.interval = 1800;
+        }
+    }
+
+    Connections {
+        target: ThemeActions
+        function onSwitched(what, name) {
+            root.show(what, what === "bar" ? "Bar" : "Style", 0.0, false, name);
         }
     }
 

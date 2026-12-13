@@ -11,6 +11,9 @@ Item {
 
     required property var preset
     required property bool selected
+    // Where the arrow keys are, in a list that has them.
+    property bool highlighted: false
+    property bool showHint: true
     required property real uiScale
 
     signal tapped
@@ -33,9 +36,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMedium
-        color: hover.hovered && !root.selected ? Theme.tint(Theme.background, Theme.foreground, 0.05) : Theme.background
+        color: (hover.hovered || root.highlighted) && !root.selected ? Theme.tint(Theme.background, Theme.foreground, 0.05) : Theme.background
         border.width: root.selected ? 2 : 1
-        border.color: root.selected ? Theme.selected : Theme.borderColor
+        border.color: root.selected ? Theme.selected : root.highlighted ? Theme.tint(Theme.borderColor, Theme.foreground, 0.6) : Theme.borderColor
 
         Behavior on color {
             AnimColor {
@@ -150,6 +153,7 @@ Item {
         }
         Text {
             Layout.fillWidth: true
+            visible: root.showHint
             text: root.preset.hint
             color: Theme.foreground
             elide: Text.ElideRight

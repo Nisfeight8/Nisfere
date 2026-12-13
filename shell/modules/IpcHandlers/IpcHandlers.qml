@@ -146,6 +146,33 @@ Item {
         }
     }
 
+    // ── Look — for keybinds, without opening anything. `set` takes one
+    // of the names in Styles.qml.
+    IpcHandler {
+        target: "style"
+
+        function next(): void {
+            ThemeActions.cycleStyle(1);
+        }
+        function previous(): void {
+            ThemeActions.cycleStyle(-1);
+        }
+        function set(name: string): string {
+            if (!Styles.names.includes(name))
+                return "Unknown style. Available: " + Styles.names.join(", ");
+            ThemeActions.setStyle(name);
+            return "";
+        }
+    }
+
+    IpcHandler {
+        target: "bar"
+
+        function toggleFloating(): void {
+            ThemeActions.toggleFloatingBar();
+        }
+    }
+
     // ── Any standalone top-level tool — one generic target instead of
     // one IpcHandler block per tool, same reasoning as "search" above.
     // Usage: `qs ipc call tool open docker`, `qs ipc call tool toggle

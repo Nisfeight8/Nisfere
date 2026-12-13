@@ -41,6 +41,9 @@ hl.bind(mainMod .. " + R",           hl.dsp.exec_cmd("qs ipc call launcher toggl
 hl.bind(mainMod .. " + SPACE",       hl.dsp.exec_cmd("qs ipc call launcher toggle"))                -- app launcher (secondary key)
 hl.bind(mainMod .. " + X",           hl.dsp.exec_cmd("qs ipc call powermenu toggle"))               -- power menu
 hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd("qs ipc call search toggle colors"))           -- theme/color switcher
+hl.bind(mainMod .. " + Y",           hl.dsp.exec_cmd("qs ipc call search toggle style"))            -- shell style picker
+hl.bind(mainMod .. " + SHIFT + Y",   hl.dsp.exec_cmd("qs ipc call style next"))                     -- next shell style
+hl.bind(mainMod .. " + SHIFT + B",   hl.dsp.exec_cmd("qs ipc call bar toggleFloating"))             -- floating bar on/off
 hl.bind(mainMod .. " + D",           hl.dsp.exec_cmd("qs ipc call dashboard toggle"))               -- dashboard
 hl.bind(mainMod .. " + N",           hl.dsp.exec_cmd("qs ipc call controlcenter toggle"))           -- control center
 hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd("qs ipc call search toggle wallpapers"))       -- wallpaper picker

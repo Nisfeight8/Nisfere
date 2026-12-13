@@ -96,6 +96,8 @@ This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't in
 | `SUPER + D` | Dashboard |
 | `SUPER + N` | Control Center |
 | `SUPER + T` | Theme / color switcher |
+| `SUPER + Y` / `SUPER + Shift + Y` | Shell style picker / next style |
+| `SUPER + Shift + B` | Floating bar on / off |
 | `SUPER + W` | Wallpaper picker |
 | `SUPER + Shift + V` | Clipboard history |
 | `SUPER + X` / `SUPER + M` | Power menu |

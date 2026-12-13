@@ -458,7 +458,7 @@ Item {
                     ToggleSwitch {
                         checked: Theme.floatingBar
                         uiScale: root.uiScale
-                        onToggled: ThemeActions.setSetting("barStyle", checked ? "full" : "islands", "shell")
+                        onToggled: ThemeActions.setFloatingBar(!checked)
                     }
                 }
 

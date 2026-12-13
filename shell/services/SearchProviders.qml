@@ -481,6 +481,14 @@ Singleton {
             component: null // set from CentralLauncher.qml, same reason as "apps"
         },
         {
+            id: "style",
+            keyword: "@style",
+            label: "Shell Style",
+            icon: "swatch-book",
+            pushOnActivate: false,
+            component: null // StylesPanel, see SearchComponent
+        },
+        {
             id: "websearch",
             keyword: "@web",
             label: "Web Search",
