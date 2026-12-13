@@ -4,8 +4,8 @@ import Quickshell
 import qs.core
 import qs.services
 
-// The cards of the popup, newest at the bottom. Everything is placed from
-// the bottom up, so cards stay put while the panel grows above them.
+// The cards of the popup, the newest nearest to the corner. Everything is
+// placed from there, so cards stay put while the panel grows past them.
 Item {
     id: root
 
@@ -13,6 +13,8 @@ Item {
     required property int openCount
     required property int hiddenCount // notifications without a place
     required property bool interactive
+    property bool fromTop: false
+    property bool fromLeft: false
 
     readonly property real uiScale: Theme.scaleFor(QsWindow.window?.screen)
     readonly property alias hovered: hover.hovered
@@ -55,8 +57,8 @@ Item {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.implicitHeight - root._margin - implicitHeight
+        property real _away: root.implicitHeight - root._margin - implicitHeight
+        y: root.fromTop ? _away : root.height - _away - height
         text: "+" + root.hiddenCount + " more"
         color: Theme.foreground
         font.family: Theme.fontName
@@ -68,7 +70,7 @@ Item {
                 type: Anim.DefaultEffects
             }
         }
-        Behavior on anchors.bottomMargin {
+        Behavior on _away {
             enabled: root._animate
             Anim {
                 type: Anim.DefaultSpatial
@@ -100,16 +102,16 @@ Item {
                 right: root.right
                 leftMargin: root._margin
                 rightMargin: root._margin
-                bottom: root.bottom
-                bottomMargin: root._margin + root._heightAfter(index)
             }
+            property real _away: root._margin + root._heightAfter(index)
+            y: root.fromTop ? _away : root.height - _away - height
             implicitHeight: content.implicitHeight
             height: implicitHeight
             opacity: reveal
             visible: reveal > 0
             enabled: entry.open && root.interactive
             transform: Translate {
-                x: (1 - card.reveal) * 40 * root.uiScale
+                x: (1 - card.reveal) * (root.fromLeft ? -40 : 40) * root.uiScale
             }
 
             wheelGesture: swipeGesture
@@ -127,7 +129,7 @@ Item {
                     type: Anim.DefaultSpatial
                 }
             }
-            Behavior on anchors.bottomMargin {
+            Behavior on _away {
                 enabled: root._animate
                 Anim {
                     type: Anim.DefaultSpatial

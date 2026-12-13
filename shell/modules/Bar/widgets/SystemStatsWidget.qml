@@ -11,7 +11,6 @@ BarWidget {
 
     // ── CPU ──────────────────────────────────────────────────────
     Item {
-        anchors.verticalCenter: parent.verticalCenter
         implicitWidth: widgetHeight - 4
         implicitHeight: widgetHeight - 4
 
@@ -36,7 +35,6 @@ BarWidget {
 
     // ── RAM ──────────────────────────────────────────────────────
     Item {
-        anchors.verticalCenter: parent.verticalCenter
         implicitWidth: widgetHeight - 4
         implicitHeight: widgetHeight - 4
 
@@ -55,7 +53,6 @@ BarWidget {
 
     // ── Disk ─────────────────────────────────────────────────────
     Item {
-        anchors.verticalCenter: parent.verticalCenter
         implicitWidth: widgetHeight - 4
         implicitHeight: widgetHeight - 4
 

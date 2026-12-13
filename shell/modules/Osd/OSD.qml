@@ -154,8 +154,8 @@ Item {
         id: drawerModeComp
         BaseDrawer {
             cornerMode: true
-            edge: Qt.RightEdge
-            cornerSecondaryEdge: Qt.BottomEdge
+            edge: ScreenLayouts.current.popups.edge
+            cornerSecondaryEdge: ScreenLayouts.current.popups.corner
             toggleOnHover: false
             openedRequest: root.shown
 
@@ -183,12 +183,10 @@ Item {
 
             Rectangle {
                 id: card
-                anchors {
-                    bottom: parent.bottom
-                    right: parent.right
-                    bottomMargin: Theme.edgeGap + (20 * root.uiScale)
-                    rightMargin: Theme.edgeGap + (20 * root.uiScale)
-                }
+                readonly property real _margin: Theme.edgeGap + (20 * root.uiScale)
+                readonly property bool _atTop: ScreenLayouts.current.popups.corner === Qt.TopEdge
+                x: ScreenLayouts.current.popups.edge === Qt.LeftEdge ? _margin : parent.width - width - _margin
+                y: _atTop ? _margin : parent.height - height - _margin
                 width: 260 * root.uiScale
                 height: contentInner.implicitHeight
                 radius: Theme.radius
@@ -200,7 +198,7 @@ Item {
                 opacity: root.shown ? 1.0 : 0.0
                 scale: root.shown ? 1.0 : 0.94
                 transform: Translate {
-                    y: root.shown ? 0 : 24 * root.uiScale
+                    y: root.shown ? 0 : (card._atTop ? -24 : 24) * root.uiScale
                     Behavior on y {
                         Anim {
                             type: Anim.FastToggle

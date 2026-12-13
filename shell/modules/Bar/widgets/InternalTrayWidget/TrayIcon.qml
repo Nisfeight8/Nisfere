@@ -14,16 +14,19 @@ Item {
     implicitWidth: contentRow.implicitWidth
     implicitHeight: contentRow.implicitHeight
 
-    Row {
+    Grid {
         id: contentRow
-        spacing: 6
+        rows: Theme.barVertical ? -1 : 1
+        columns: Theme.barVertical ? 1 : -1
+        spacing: Theme.barVertical ? 2 : 6
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
         anchors.centerIn: parent
 
         LucideIcon {
             icon: root.iconName
             size: root.iconSize
             color: Theme.foreground
-            anchors.verticalCenter: parent.verticalCenter
         }
 
         Text {
@@ -32,7 +35,6 @@ Item {
             font.family: Theme.fontName
             font.pixelSize: root.fontSize
             color: Theme.foreground
-            anchors.verticalCenter: parent.verticalCenter
         }
     }
 

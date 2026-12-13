@@ -32,7 +32,7 @@ Item {
         anchors {
             top: parent.top
             horizontalCenter: parent.horizontalCenter
-            topMargin: Theme.scaledBarHeight(QsWindow.window?.screen) + 100
+            topMargin: Theme.edgeInset(Qt.TopEdge, QsWindow.window?.screen) + 100
         }
     }
 

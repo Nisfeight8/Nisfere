@@ -10,18 +10,21 @@ BarWidget {
 
     property bool popupOpened: false
 
-    RowLayout {
-        spacing: 6
-        Layout.alignment: Qt.AlignVCenter
+    GridLayout {
+        columns: kbWidget.vertical ? 1 : -1
+        rowSpacing: 2
+        columnSpacing: 6
         LucideIcon {
+            Layout.alignment: Qt.AlignCenter
             size: kbWidget.iconSize
             color: Theme.selected
             icon: "keyboard"
         }
         Text {
+            Layout.alignment: Qt.AlignCenter
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: kbWidget.fontSize
+            font.pixelSize: kbWidget.textSize
             text: KeyboardService.getShort(KeyboardService.currentLayout)
         }
     }

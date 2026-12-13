@@ -18,7 +18,6 @@ BarWidget {
         model: SystemTray.items
 
         delegate: Item {
-            anchors.verticalCenter: parent.verticalCenter
             height: 20
             width: 20
 

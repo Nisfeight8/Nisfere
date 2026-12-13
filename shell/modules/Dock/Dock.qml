@@ -11,7 +11,7 @@ import qs.services
 BaseDrawer {
     id: dockRoot
 
-    edge: Qt.BottomEdge
+    edge: ScreenLayouts.current.dock
     openedRequest: ShellState.dockOpened
     toggleOnHover: true
     onCloseRequest: ShellState.dockOpened = false
@@ -241,7 +241,10 @@ BaseDrawer {
 
                 readonly property point _anchorPos: anchorItem ? anchorItem.mapToItem(pinPopup.parent, 0, 0) : Qt.point(0, 0)
                 x: _anchorPos.x
-                y: _anchorPos.y - height - (6 * Theme.scaleFor(dockRoot.screen))
+                // Away from the side the dock is on.
+                readonly property bool _below: dockRoot.edge === Qt.TopEdge
+                readonly property real _gap: 6 * Theme.scaleFor(dockRoot.screen)
+                y: _below ? _anchorPos.y + (anchorItem?.height ?? 0) + _gap : _anchorPos.y - height - _gap
 
                 width: 190 * Theme.scaleFor(dockRoot.screen)
                 height: {
@@ -254,7 +257,7 @@ BaseDrawer {
                 opacity: _open ? 1 : 0
                 scale: _open ? 1 : 0.92
                 visible: opacity > 0.01
-                transformOrigin: Item.Bottom
+                transformOrigin: _below ? Item.Top : Item.Bottom
 
                 Behavior on opacity {
                     Anim {

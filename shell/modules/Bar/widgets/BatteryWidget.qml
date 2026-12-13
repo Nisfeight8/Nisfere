@@ -7,7 +7,6 @@ import qs.services
 BarWidget {
     id: root
     visible: BatteryService.hasBattery
-    spacing: 8
     useGradient: true
 
 
@@ -35,7 +34,6 @@ BarWidget {
     // ── Compact bar display — icon + percentage ────────────────────
     LucideIcon {
         id: battIcon
-        anchors.verticalCenter: parent.verticalCenter
         icon: Icons.getBatteryIcon(BatteryService.percentage, BatteryService.isCharging)
         size: root.iconSize
         color: root.statusColor
@@ -60,11 +58,10 @@ BarWidget {
     }
 
     Text {
-        anchors.verticalCenter: parent.verticalCenter
         text: BatteryService.percentage + "%"
         color: root.statusColor
         font.family: Theme.fontName
-        font.pixelSize: root.fontSize
+        font.pixelSize: root.textSize
         font.bold: BatteryService.isCharging || root.isCritical
         Behavior on color {
             AnimColor {

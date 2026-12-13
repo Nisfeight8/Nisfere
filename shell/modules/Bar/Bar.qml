@@ -10,12 +10,13 @@ Item {
     id: root
     required property PanelWindow hostWindow
     
-    anchors {
-        left: parent.left
-        right: parent.right
-        top: parent.top
-    }
-    height: Theme.scaledBarHeight(hostWindow.screen)
+    readonly property bool _vertical: Theme.barVertical
+    readonly property real _thickness: Theme.scaledBarHeight(hostWindow.screen)
+
+    width: _vertical ? _thickness : parent.width
+    height: _vertical ? parent.height : _thickness
+    x: Theme.barEdge === Qt.RightEdge ? parent.width - width : 0
+    y: Theme.barEdge === Qt.BottomEdge ? parent.height - height : 0
 
     Rectangle {
         anchors.fill: parent
@@ -23,10 +24,10 @@ Item {
         color: Theme.background
     }
 
-    // As much around the widgets as there is above and below them.
+    // As much around the widgets as there is on their other two sides.
     readonly property real _islandPadding: (Theme.islandHeight(hostWindow.screen) - Theme.barWidgetHeight(hostWindow.screen)) / 2
     readonly property real _sideMargin: Theme.floatingBar ? Theme.edgeGap + _islandPadding : 20
-    readonly property real _spacing: Theme.floatingBar ? 6 : 15
+    readonly property real _spacing: Theme.floatingBar ? 6 : _vertical ? 8 : 15
 
     Item {
         id: contentArea
@@ -37,7 +38,7 @@ Item {
         readonly property real clusterClockGap: Theme.floatingBar ? Theme.edgeGap + root._islandPadding : 10
 
         BarIsland {
-            cluster: leftCluster
+            cluster: startCluster
             hostWindow: root.hostWindow
             padding: root._islandPadding
         }
@@ -47,7 +48,7 @@ Item {
             // No padding: the clock has its own.
         }
         BarIsland {
-            cluster: rightCluster
+            cluster: endCluster
             hostWindow: root.hostWindow
             padding: root._islandPadding
         }
@@ -56,32 +57,38 @@ Item {
         // width, so this can never drift off-center the way two
         // unequal fillWidth spacers would (their split only balances
         // LEFTOVER space, not the clock's actual screen position).
+        // A vertical bar is short: there it moves up when the cluster
+        // below needs the room.
         Clock {
             id: clockWidget
-            anchors.centerIn: parent
             hostWindow: root.hostWindow
+            x: Math.round((parent.width - width) / 2)
+            y: {
+                const center = Math.round((parent.height - height) / 2);
+                return root._vertical ? Math.min(center, endCluster.y - contentArea.clusterClockGap - height) : center;
+            }
         }
 
-        // ── Left cluster ──────────────────────────────────────────
-        RowLayout {
-            id: leftCluster
-            anchors {
-                left: parent.left
-                leftMargin: root._sideMargin
-                verticalCenter: parent.verticalCenter
-            }
-            spacing: root._spacing
+        // ── Start cluster: on the left, or on top ─────────────────
+        GridLayout {
+            id: startCluster
+            columns: root._vertical ? 1 : -1
+            rowSpacing: root._spacing
+            columnSpacing: root._spacing
+            x: root._vertical ? Math.round((parent.width - width) / 2) : root._sideMargin
+            y: root._vertical ? root._sideMargin : Math.round((parent.height - height) / 2)
             clip: true
 
-            // Capped so it can never render past the clock's left
-            // edge. RowLayout, even with an explicit width smaller
-            // than its children's summed preferred width, will shrink
-            // any Layout.fillWidth child down toward its
-            // Layout.minimumWidth to fit — that's what lets
-            // ActiveWindow (below) absorb the squeeze via elide instead
-            // of this cluster just overflowing past the clock.
-            readonly property real availableWidth: Math.max(0, clockWidget.x - contentArea.clusterClockGap - x)
-            width: Math.min(implicitWidth, availableWidth)
+            // Capped so it can never render past the clock. A layout,
+            // even with an explicit width smaller than its children's
+            // summed preferred width, will shrink any Layout.fillWidth
+            // child down toward its Layout.minimumWidth to fit — that's
+            // what lets ActiveWindow (below) absorb the squeeze via
+            // elide instead of this cluster just overflowing past the
+            // clock. In a vertical bar the workspaces leave out icons.
+            readonly property real available: Math.max(0, (root._vertical ? clockWidget.y : clockWidget.x) - contentArea.clusterClockGap - root._sideMargin)
+            width: root._vertical ? implicitWidth : Math.min(implicitWidth, available)
+            height: root._vertical ? Math.min(implicitHeight, available) : implicitHeight
 
             LauncherButton {
                 id: launcherButton
@@ -90,31 +97,31 @@ Item {
             Workspaces {
                 id: workspacesWidget
                 hostWindow: root.hostWindow
+                maxLength: startCluster.available - launcherButton.implicitHeight - activeWindowWidget.implicitHeight - root._spacing * 2
             }
             ActiveWindow {
                 id: activeWindowWidget
                 hostWindow: root.hostWindow
-                Layout.fillWidth: true
+                Layout.fillWidth: !root._vertical
                 Layout.minimumWidth: 0
             }
         }
 
-        // ── Right cluster ─────────────────────────────────────────
-        RowLayout {
-            id: rightCluster
-            anchors {
-                right: parent.right
-                rightMargin: root._sideMargin
-                verticalCenter: parent.verticalCenter
-            }
-            spacing: root._spacing
+        // ── End cluster: on the right, or at the bottom ───────────
+        GridLayout {
+            id: endCluster
+            columns: root._vertical ? 1 : -1
+            rowSpacing: root._spacing
+            columnSpacing: root._spacing
+            x: root._vertical ? Math.round((parent.width - width) / 2) : parent.width - width - root._sideMargin
+            y: root._vertical ? parent.height - height - root._sideMargin : Math.round((parent.height - height) / 2)
             clip: true
 
-            // Mirror of leftCluster's cap — never renders past the
+            // Mirror of startCluster's cap — never renders past the
             // clock's right edge. Uses the margin, not x/width: those
             // depend on this value and caused a binding loop.
-            readonly property real availableWidth: Math.max(0, contentArea.width - (clockWidget.x + clockWidget.width) - contentArea.clusterClockGap - anchors.rightMargin)
-            width: Math.min(implicitWidth, availableWidth)
+            readonly property real availableWidth: Math.max(0, contentArea.width - (clockWidget.x + clockWidget.width) - contentArea.clusterClockGap - root._sideMargin)
+            width: root._vertical ? implicitWidth : Math.min(implicitWidth, availableWidth)
 
             RecordingIndicator {
                 id: recordingIndicator

@@ -27,12 +27,18 @@ Item {
     implicitHeight: Math.max(minHeight, contentWrapper.implicitHeight)
 
     // Same motion split used by BaseDrawer/AnimLoader across the shell:
-    // position (y) is a spatial move, opacity is a pure fade/effect —
+    // position (x, y) is a spatial move, opacity is a pure fade/effect —
     // each gets the matching Material-3-derived curve from our Anim system.
     Behavior on opacity {
         enabled: container.selfAnimated
         Anim {
             type: Anim.FastEffects
+        }
+    }
+    Behavior on x {
+        enabled: container.selfAnimated
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
     Behavior on y {
@@ -42,24 +48,39 @@ Item {
         }
     }
 
+    // How much of a side is left empty around a floating panel: none at the
+    // bar, and what PanelShape needs for its curves on the others.
+    function _floatInset(edge) {
+        if (edge === Theme.barEdge)
+            return 0;
+        const vertical = edge === Qt.LeftEdge || edge === Qt.RightEdge;
+        return vertical === Theme.barVertical ? 13 : 16;
+    }
+    // Next to the bar, the same as on the other side of the content.
+    function _margin(edge) {
+        return Theme.floatingBar && edge === Theme.barEdge ? padding - 13 : padding;
+    }
+
     PanelShape {
         anchors.fill: parent
         visible: !Theme.floatingBar
-        edge: Qt.TopEdge
+        edge: Theme.barEdge
     }
     FloatingPanel {
         anchors.fill: parent
         visible: Theme.floatingBar
-        insetLeft: 16
-        insetRight: 16
-        insetBottom: 13
+        insetLeft: container._floatInset(Qt.LeftEdge)
+        insetRight: container._floatInset(Qt.RightEdge)
+        insetTop: container._floatInset(Qt.TopEdge)
+        insetBottom: container._floatInset(Qt.BottomEdge)
     }
 
     WrapperItem {
         id: contentWrapper
         anchors.fill: parent
-        margin: container.padding
-        // Same as below the content.
-        topMargin: Theme.floatingBar ? container.padding - 13 : container.padding
+        leftMargin: container._margin(Qt.LeftEdge)
+        rightMargin: container._margin(Qt.RightEdge)
+        topMargin: container._margin(Qt.TopEdge)
+        bottomMargin: container._margin(Qt.BottomEdge)
     }
 }

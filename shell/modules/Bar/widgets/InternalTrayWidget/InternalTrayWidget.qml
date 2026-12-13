@@ -16,7 +16,7 @@ BarWidget {
         parent: root
         onTapped: ShellState.toggleControlCenter(QsWindow.window?.screen?.name ?? "")
     }
-    spacing: 4
+    spacing: vertical ? 6 : 4
 
     // --- Network Icon ---
     Loader {
@@ -25,7 +25,7 @@ BarWidget {
         sourceComponent: Component {
             TrayIcon {
                 iconSize: root.iconSize
-                fontSize: root.fontSize
+                fontSize: root.textSize
                 iconName: {
                     if (NetworkService.isEthernetConnected)
                         return "network";
@@ -59,7 +59,7 @@ BarWidget {
         sourceComponent: Component {
             TrayIcon {
                 iconSize: root.iconSize
-                fontSize: root.fontSize
+                fontSize: root.textSize
                 iconName: Icons.getBluetoothIcon(BluetoothService.isEnabled, BluetoothService.connectedDevicesCount > 0)
                 infoText: BluetoothService.connectedDevicesCount > 0 ? BluetoothService.connectedDevicesCount.toString() : ""
                 tooltipText: {
@@ -82,7 +82,7 @@ BarWidget {
         sourceComponent: Component {
             TrayIcon {
                 iconSize: root.iconSize
-                fontSize: root.fontSize
+                fontSize: root.textSize
                 iconName: "sun"
                 tooltipText: `Brightness: ${Math.round(BrightnessService.percentage * 100)}%`
             }
@@ -92,7 +92,7 @@ BarWidget {
     // --- Volume Icon (Always active) ---
     TrayIcon {
         iconSize: root.iconSize
-        fontSize: root.fontSize
+        fontSize: root.textSize
         iconName: Icons.getVolumeIcon(AudioService.volume, AudioService.muted)
         tooltipText: {
             if (AudioService.muted) {

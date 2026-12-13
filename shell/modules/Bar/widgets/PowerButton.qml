@@ -5,10 +5,9 @@ import qs.services
 BarWidget {
     id: powererBtn
     useGradient: true
-    paddingX: 14
+    padding: vertical ? 10 : 14
 
     LucideIcon {
-        anchors.verticalCenter: parent.verticalCenter
         color: Theme.selected
         size: powererBtn.iconSize
         icon: "power"

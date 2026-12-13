@@ -7,36 +7,48 @@ import qs.services
 BarWidget {
     id: clockWidget
     bgColor: "transparent"
-    spacing: 8
+    spacing: vertical ? 2 : 8
 
     property bool opened: false
 
     // ── Main click zone: calendar + date/time → toggle Tabs ────────
     Item {
         id: mainArea
-        anchors.verticalCenter: parent.verticalCenter
         implicitWidth: mainRow.implicitWidth
         implicitHeight: mainRow.implicitHeight
 
-        RowLayout {
+        GridLayout {
             id: mainRow
             anchors.fill: parent
-            spacing: 8
+            columns: clockWidget.vertical ? 1 : -1
+            rowSpacing: 4
+            columnSpacing: 8
 
             LucideIcon {
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: Qt.AlignCenter
                 color: Theme.selected
                 size: clockWidget.iconSize
                 icon: "calendar"
             }
 
             Text {
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: Qt.AlignCenter
+                horizontalAlignment: Text.AlignHCenter
                 color: Theme.foreground
                 font.bold: true
                 font.family: Theme.fontName
-                font.pixelSize: clockWidget.fontSize
-                text: Qt.formatDateTime(TimeService.date, "ddd dd MMM • HH:mm")
+                font.pixelSize: clockWidget.vertical ? clockWidget.iconSize * 0.85 : clockWidget.fontSize
+                text: Qt.formatDateTime(TimeService.date, clockWidget.vertical ? "HH\nmm" : "ddd dd MMM • HH:mm")
+            }
+            Text {
+                visible: clockWidget.vertical
+                Layout.alignment: Qt.AlignCenter
+                horizontalAlignment: Text.AlignHCenter
+                color: Theme.foreground
+                opacity: 0.75
+                font.family: Theme.fontName
+                font.pixelSize: clockWidget.smallFontSize
+                text: Qt.formatDateTime(TimeService.date, "ddd\ndd")
             }
         }
 
@@ -57,9 +69,10 @@ BarWidget {
     }
 
     // ── Status icon cluster ─────────────────────────────────────────
-    RowLayout {
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+    GridLayout {
+        columns: clockWidget.vertical ? 1 : -1
+        rowSpacing: 4
+        columnSpacing: 8
 
         // Media playing indicator
         Item {

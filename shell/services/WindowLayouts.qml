@@ -39,31 +39,20 @@ Singleton {
     readonly property var names: Object.keys(presets)
     readonly property string fallback: "dwindle"
 
-    // The one in use, or the one on its way: it takes the daemon a moment,
-    // and several clicks in a row should each count.
-    readonly property string current: _wanted !== "" ? _wanted : _saved
+    readonly property string current: _setting.value
     readonly property var preset: presets[current]
 
-    readonly property string _saved: presets[ThemeState.hyprland.windowLayout] ? ThemeState.hyprland.windowLayout : fallback
-    property string _wanted: ""
-    on_SavedChanged: {
-        if (_saved === _wanted)
-            _wanted = "";
-    }
-    Timer {
-        id: wantedTimeout
-        interval: 5000
-        onTriggered: root._wanted = ""
-    }
-
     function set(name) {
-        if (!presets[name] || name === current)
-            return;
-        _wanted = name;
-        wantedTimeout.restart();
-        ThemeActions.setSetting("windowLayout", name, "hyprland");
+        if (presets[name])
+            _setting.set(name);
     }
     function next() {
         set(names[(names.indexOf(current) + 1) % names.length]);
+    }
+
+    readonly property PendingSetting _setting: PendingSetting {
+        key: "windowLayout"
+        scope: "hyprland"
+        saved: root.presets[ThemeState.hyprland.windowLayout] ? ThemeState.hyprland.windowLayout : root.fallback
     }
 }

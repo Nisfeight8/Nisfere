@@ -6,8 +6,8 @@ BaseDrawer {
     id: root
     z: 10
     cornerMode: true
-    edge: Qt.RightEdge
-    screenOffset: Theme.scaledBarHeight(root.screen)
+    edge: ScreenLayouts.current.controlCenter.edge
+    cornerSecondaryEdge: ScreenLayouts.current.controlCenter.corner
     openedRequest: ShellState.controlCenterOpened
 
     // Scaled so the drawer's minimum footprint stays resolution-

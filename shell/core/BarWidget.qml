@@ -17,11 +17,15 @@ Item {
     default property alias content: contentRow.data
 
     property color bgColor: Theme.backgroundAlt
-    property int paddingX: 12
-    property alias spacing: contentRow.spacing
+    // Before and after the content, along the bar.
+    property int padding: vertical ? 8 : 12
+    property real spacing: vertical ? 4 : 8
     property bool useGradient: false
 
-    
+    // In a bar on the left or the right the content goes from top to bottom,
+    // and text has to fit in the width of the bar.
+    readonly property bool vertical: Theme.barVertical
+    readonly property real textSize: vertical ? smallFontSize : fontSize
 
     // The widget's STABLE preferred content width — defaults to
     // contentRow.implicitWidth (fine for ordinary widgets whose
@@ -53,12 +57,19 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         clip: true
         color: root.useGradient ? "transparent" : root.bgColor
-        implicitHeight: root.widgetHeight
-        implicitWidth: root.naturalContentWidth + (root.paddingX * 2)
+        implicitHeight: root.vertical ? contentRow.implicitHeight + (root.padding * 2) : root.widgetHeight
+        implicitWidth: root.vertical ? root.widgetHeight : root.naturalContentWidth + (root.padding * 2)
         width: root._isConstrained ? root.width : implicitWidth
         radius: Theme.radius
 
         Behavior on implicitWidth {
+            enabled: !root.vertical
+            Anim {
+                type: Anim.Resize
+            }
+        }
+        Behavior on implicitHeight {
+            enabled: root.vertical
             Anim {
                 type: Anim.Resize
             }
@@ -68,11 +79,15 @@ Item {
             visible: root.useGradient
         }
 
-        Row {
+        Grid {
             id: contentRow
             anchors.centerIn: parent
-            spacing: 8
-            width: bgRect.width - (root.paddingX * 2)
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
+            spacing: root.spacing
+            horizontalItemAlignment: root.vertical ? Grid.AlignHCenter : Grid.AlignLeft
+            verticalItemAlignment: Grid.AlignVCenter
+            width: root.vertical ? implicitWidth : bgRect.width - (root.padding * 2)
         }
     }
 }

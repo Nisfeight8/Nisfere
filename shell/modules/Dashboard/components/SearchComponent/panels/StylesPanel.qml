@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.core
 import qs.services
 
-// The "@style" page: the shell's styles and the floating bar. It stays open
+// The "@style" page: the shell's styles, where things are and the floating bar. It stays open
 // after picking, so the change can be seen and another one tried.
 Item {
     id: root
@@ -88,6 +88,32 @@ Item {
                     showHint: false
                     uiScale: root.uiScale
                     onTapped: root._pick(modelData)
+                }
+            }
+        }
+
+        Text {
+            text: "Screen Layout"
+            color: Theme.foreground
+            font.bold: true
+            font.family: Theme.fontName
+            font.pixelSize: Theme.fontTitle * root.uiScale
+        }
+        Row {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 130 * root.uiScale
+            spacing: cards.spacing
+
+            Repeater {
+                model: ScreenLayouts.names
+
+                ScreenLayoutPreview {
+                    required property string modelData
+                    width: (cards.width - cards.spacing * (Styles.names.length - 1)) / Styles.names.length
+                    height: cards.height
+                    name: modelData
+                    showHint: false
+                    uiScale: root.uiScale
                 }
             }
         }

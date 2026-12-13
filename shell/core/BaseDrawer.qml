@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.core
 import qs.services
 import "drawer"
@@ -32,14 +33,18 @@ Item {
     property bool cornerMode: false
     property bool sidePanelMode: false
     property int cornerSecondaryEdge: Qt.TopEdge
-    property real edgeMargin: Theme.edgeGap
+    // What is taken on each side of the screen, see Theme.edgeInset().
+    readonly property var _insetScreen: screen ?? QsWindow.window?.screen
+    readonly property real _insetTop: Theme.edgeInset(Qt.TopEdge, _insetScreen)
+    readonly property real _insetBottom: Theme.edgeInset(Qt.BottomEdge, _insetScreen)
+    readonly property real _insetLeft: Theme.edgeInset(Qt.LeftEdge, _insetScreen)
+    readonly property real _insetRight: Theme.edgeInset(Qt.RightEdge, _insetScreen)
 
     property real minPanelWidth: 0
     property real minPanelHeight: 0
     property real maxPanelWidth: -1
     property real maxPanelHeight: -1
 
-    property real screenOffset: 0
     property bool asynchronousLoad: true
     property bool preload: false
 
@@ -109,7 +114,7 @@ Item {
         cornerMode: root.cornerMode
         sidePanelMode: root.sidePanelMode
         cornerSecondaryEdge: root.cornerSecondaryEdge
-        edgeMargin: root.edgeMargin
+        edgeInset: Theme.edgeInset(root.edge, root._insetScreen)
 
         minPanelWidth: root.minPanelWidth
         minPanelHeight: root.minPanelHeight
@@ -120,7 +125,6 @@ Item {
         contentHeight: contentHost.contentImplicitHeight
 
         offset: root.offset
-        screenOffset: root.screenOffset
     }
 
     anchors.fill: parent
@@ -137,7 +141,7 @@ Item {
         height: {
             if (root.isHorizontal && !root.cornerMode) {
                 if (root.sidePanelMode) {
-                    return parent.height - root.screenOffset - root.edgeMargin;
+                    return parent.height - root._insetTop - root._insetBottom;
                 }
                 return parent.height;
             }
@@ -152,34 +156,35 @@ Item {
 
         x: {
             if (root.edge === Qt.LeftEdge)
-                return root.edgeMargin - geometry.slideDistanceH;
+                return root._insetLeft - geometry.slideDistanceH;
             if (root.edge === Qt.RightEdge)
-                return parent.width - width - root.edgeMargin + geometry.slideDistanceH;
+                return parent.width - width - root._insetRight + geometry.slideDistanceH;
 
             if (root.cornerMode) {
                 if (root.cornerSecondaryEdge === Qt.LeftEdge)
-                    return root.edgeMargin;
+                    return root._insetLeft;
                 if (root.cornerSecondaryEdge === Qt.RightEdge)
-                    return parent.width - width - root.edgeMargin;
+                    return parent.width - width - root._insetRight;
             }
 
-            return (parent.width - width) / 2;
+            // In the middle of what the bar leaves free, like the windows.
+            return root._insetLeft + (parent.width - root._insetLeft - root._insetRight - width) / 2;
         }
 
         y: {
             if (root.edge === Qt.TopEdge)
-                return root.screenOffset - geometry.slideDistanceV;
+                return root._insetTop - geometry.slideDistanceV;
             if (root.edge === Qt.BottomEdge)
-                return parent.height - height - root.edgeMargin + geometry.slideDistanceV;
+                return parent.height - height - root._insetBottom + geometry.slideDistanceV;
 
             if (root.cornerMode) {
                 if (root.cornerSecondaryEdge === Qt.TopEdge)
-                    return root.screenOffset;
+                    return root._insetTop;
                 if (root.cornerSecondaryEdge === Qt.BottomEdge)
-                    return parent.height - height - root.edgeMargin;
+                    return parent.height - height - root._insetBottom;
             }
             if (root.sidePanelMode) {
-                return root.screenOffset;
+                return root._insetTop;
             }
             return (parent.height - height) / 2;
         }

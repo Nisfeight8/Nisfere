@@ -11,7 +11,7 @@ BaseDrawer {
     id: terminalRoot
     z: 10
     preload: true
-    edge: Qt.BottomEdge
+    edge: ScreenLayouts.current.terminal
     openedRequest: ShellState.terminalOpened
     minPanelHeight: 550 * Theme.scaleFor(screen)
     minPanelWidth: screen ? screen.width / 1.1 * Theme.scaleFor(screen) : 0

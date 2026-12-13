@@ -162,6 +162,8 @@ Item {
             openCount: root._openCount
             hiddenCount: root._hiddenCount
             interactive: root.shown
+            fromTop: ScreenLayouts.current.popups.corner === Qt.TopEdge
+            fromLeft: ScreenLayouts.current.popups.edge === Qt.LeftEdge
             onHoveredChanged: root._hold = hovered
             Component.onDestruction: root._hold = false
         }
@@ -179,8 +181,8 @@ Item {
         id: drawerModeComp
         BaseDrawer {
             cornerMode: true
-            edge: Qt.RightEdge
-            cornerSecondaryEdge: Qt.BottomEdge
+            edge: ScreenLayouts.current.popups.edge
+            cornerSecondaryEdge: ScreenLayouts.current.popups.corner
             toggleOnHover: false
             openedRequest: root.shown
             contentComponent: stackComp
@@ -197,12 +199,10 @@ Item {
 
             Rectangle {
                 id: card
-                anchors {
-                    bottom: parent.bottom
-                    right: parent.right
-                    bottomMargin: Theme.edgeGap + (20 * root.uiScale)
-                    rightMargin: Theme.edgeGap + (20 * root.uiScale)
-                }
+                readonly property real _margin: Theme.edgeGap + (20 * root.uiScale)
+                readonly property bool _atTop: ScreenLayouts.current.popups.corner === Qt.TopEdge
+                x: ScreenLayouts.current.popups.edge === Qt.LeftEdge ? _margin : parent.width - width - _margin
+                y: _atTop ? _margin : parent.height - height - _margin
                 width: 450 * root.uiScale
                 height: stackLoader.item?.implicitHeight ?? 0
                 radius: Theme.radius
@@ -214,7 +214,7 @@ Item {
                 visible: opacity > 0
                 opacity: root.shown ? 1.0 : 0.0
                 transform: Translate {
-                    y: root.shown ? 0 : 30 * root.uiScale
+                    y: root.shown ? 0 : (card._atTop ? -30 : 30) * root.uiScale
                     Behavior on y {
                         Anim {
                             type: Anim.FastToggle

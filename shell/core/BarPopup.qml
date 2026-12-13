@@ -41,18 +41,29 @@ Item {
 
     z: 200
 
-    readonly property real targetX:
-        targetItem.mapToItem(root.parent, 0, 0).x
-        + (targetItem.width / 2) - (implicitWidth / 2)
+    // Centered on the widget. mapToItem() isn't reactive, so it is asked
+    // again every time the popup opens.
+    readonly property point _target: {
+        showPopup;
+        return targetItem.mapToItem(root.parent, (targetItem.width - implicitWidth) / 2, (targetItem.height - implicitHeight) / 2);
+    }
 
-    readonly property real targetY:
+    readonly property bool _vertical: Theme.barVertical
+    readonly property real _barHeight:
         (hostWindow && hostWindow.screen) ? Theme.scaledBarHeight(hostWindow.screen) : 0
 
-    x: Math.max(10, targetX)
-    y: targetY
+    x: {
+        if (!_vertical)
+            return Math.max(10, _target.x);
+        return Theme.barEdge === Qt.RightEdge && parent ? parent.width - _barHeight - width : _barHeight;
+    }
+    y: {
+        if (_vertical)
+            return Math.max(10, Math.min(_target.y, (parent?.height ?? 0) - implicitHeight - 10));
+        return Theme.barEdge === Qt.BottomEdge && parent ? parent.height - _barHeight - height : _barHeight;
+    }
     implicitWidth: container.implicitWidth
     implicitHeight: container.implicitHeight
-    width: implicitWidth
     // Was a fixed height (implicitHeight) with content sliding WITHIN
     // it via y — that revealed content bottom-to-top (the overlap
     // between the fixed clip window and the moving content started at
@@ -62,8 +73,11 @@ Item {
     // size (see container below), the clip window itself grows from 0
     // to full — reveals top-to-bottom, the correct direction for
     // something unfurling out from under the bar.
+    // Next to a vertical bar the same goes for the width.
     // With a floating bar there is nothing to unfurl from: it fades in.
-    height: Theme.floatingBar ? implicitHeight : implicitHeight * (1.0 - motion.offset)
+    readonly property real _unfurled: Theme.floatingBar ? 1 : 1.0 - motion.offset
+    width: _vertical ? implicitWidth * _unfurled : implicitWidth
+    height: _vertical ? implicitHeight : implicitHeight * _unfurled
     opacity: Theme.floatingBar ? 1.0 - motion.offset : 1
     clip: true
     // No window to make invisible anymore — same offset-driven
@@ -121,7 +135,9 @@ Item {
         // visually squashed mid-animation.
         width: implicitWidth
         height: implicitHeight
-        y: 0
+        // Pinned to the side of the bar.
+        x: Theme.barEdge === Qt.RightEdge ? root.width - width : 0
+        y: Theme.barEdge === Qt.BottomEdge ? root.height - height : 0
 
         DelayedUnloadLoader {
             id: contentLoader

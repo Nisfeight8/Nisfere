@@ -21,8 +21,8 @@ QtObject {
         return Math.max(minUiScale, Math.min(maxUiScale, raw));
     }
 
-    // The strip at the top that belongs to the bar. Drawers and popups
-    // start right below it.
+    // The strip along one side that belongs to the bar. Drawers and popups
+    // start right next to it.
     function scaledBarHeight(screen) {
         return floatingBar ? islandHeight(screen) + edgeGap * 2 : barHeight * scaleFor(screen);
     }
@@ -38,6 +38,15 @@ QtObject {
     readonly property int edgeGap: floatingBar ? Math.max(4, screenBorderSize) : screenBorderSize
     function islandHeight(screen) {
         return (barHeight - 8) * scaleFor(screen);
+    }
+
+    // ── Where things are ────────────────────────────────────────────────
+    readonly property int barEdge: ScreenLayouts.current.bar
+    readonly property bool barVertical: barEdge === Qt.LeftEdge || barEdge === Qt.RightEdge
+    // How far from a side of the screen the panels start: after the bar
+    // where it is, after the frame everywhere else.
+    function edgeInset(edge, screen) {
+        return edge === barEdge ? scaledBarHeight(screen) : edgeGap;
     }
 
     // ── Layout values → from StyleSettings.qml ──────────────────────────

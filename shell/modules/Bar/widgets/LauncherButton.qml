@@ -8,7 +8,6 @@ BarWidget {
     useGradient: true
 
     Text {
-        anchors.verticalCenter: parent.verticalCenter
         color: Theme.selected
         font.family: Theme.fontName
         font.pixelSize: launcherBtn.iconSize

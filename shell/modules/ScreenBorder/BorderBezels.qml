@@ -18,169 +18,154 @@ Item {
     property real bezelSize: framed ? Theme.screenBorderSize : 3
     property color borderLineColor: Theme.borderColor
     property int cornerRadius: Theme.radius
-    property real topBarHeight: Theme.scaledBarHeight(QsWindow.window?.screen)
+    property real barSize: Theme.scaledBarHeight(QsWindow.window?.screen)
 
     // Panels that may sit on top of the lines and corners, which then make
     // room for them (see EdgeLine). Not needed while they are opaque.
     property var panels: []
     readonly property var _covers: StyleSettings.widgetOpacity < 1 ? panels.filter(p => p) : []
 
-    readonly property alias topHovered: topBorderHover.hovered
-    readonly property alias bottomHovered: bottomBorderHover.hovered
-    readonly property alias leftHovered: leftBorderHover.hovered
-    readonly property alias rightHovered: rightBorderHover.hovered
+    function isHovered(edge) {
+        switch (edge) {
+        case Qt.TopEdge:
+            return topBorder.hovered;
+        case Qt.BottomEdge:
+            return bottomBorder.hovered;
+        case Qt.LeftEdge:
+            return leftBorder.hovered;
+        default:
+            return rightBorder.hovered;
+        }
+    }
+    signal hoverChanged(int edge)
 
     // Exposed so ScreenBorder.qml's mask can reference these items
     // directly (Region { item: borderBezels.topBorderItem }, etc.)
-    readonly property alias topBorderItem: topBorderLine
-    readonly property alias bottomBorderItem: bottomBorderLine
-    readonly property alias leftBorderItem: leftBorderLine
-    readonly property alias rightBorderItem: rightBorderLine
+    readonly property alias topBorderItem: topBorder
+    readonly property alias bottomBorderItem: bottomBorder
+    readonly property alias leftBorderItem: leftBorder
+    readonly property alias rightBorderItem: rightBorder
+
+    // Where the desktop starts on each side.
+    function _inset(edge) {
+        return edge === Theme.barEdge ? barSize : bezelSize;
+    }
+    readonly property real _insetTop: _inset(Qt.TopEdge)
+    readonly property real _insetBottom: _inset(Qt.BottomEdge)
+    readonly property real _insetLeft: _inset(Qt.LeftEdge)
+    readonly property real _insetRight: _inset(Qt.RightEdge)
 
     anchors.fill: parent
 
-    // --- Top Border ---
-    Rectangle {
-        id: topBorderLine
-
-        anchors.left: parent.left
-        anchors.leftMargin: root.bezelSize + Theme.radius
-        anchors.right: parent.right
-        anchors.rightMargin: root.bezelSize + Theme.radius
-        anchors.top: parent.top
-        anchors.topMargin: root.topBarHeight
-        color: "transparent" // only here for the hover, EdgeLine draws it
-        height: Theme.widgetBorderWidth
-
-        EdgeLine {
-            visible: root.framed
-            anchors.fill: parent
-            color: root.borderLineColor
-            covers: root._covers
-            origin: Qt.point(parent.x, parent.y)
-        }
-
-        HoverHandler {
-            id: topBorderHover
-        }
+    HorizontalBorder {
+        id: topBorder
+        edge: Qt.TopEdge
     }
-
-    // --- Bottom Bezel ---
-    Rectangle {
-        id: bottomBorderLine
-
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        color: root.framed ? Theme.background : "transparent"
-        height: root.bezelSize
-
-        HoverHandler {
-            id: bottomBorderHover
-        }
-
-        EdgeLine {
-            visible: root.framed
-            covers: root._covers
-            origin: Qt.point(parent.x + x, parent.y + y)
-            anchors.bottom: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: Theme.radius
-            anchors.rightMargin: Theme.radius
-            color: root.borderLineColor
-            height: Theme.widgetBorderWidth
-        }
+    HorizontalBorder {
+        id: bottomBorder
+        edge: Qt.BottomEdge
     }
-
-    // --- Left Bezel ---
-    Rectangle {
-        id: leftBorderLine
-
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.bezelSize
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.topMargin: root.topBarHeight
-        color: root.framed ? Theme.background : "transparent"
-        width: root.bezelSize
-
-        HoverHandler {
-            id: leftBorderHover
-        }
-
-        EdgeLine {
-            visible: root.framed
-            vertical: true
-            covers: root._covers
-            origin: Qt.point(parent.x + x, parent.y + y)
-            anchors.bottom: parent.bottom
-            anchors.left: parent.right
-            anchors.top: parent.top
-            anchors.bottomMargin: Theme.radius
-            anchors.topMargin: Theme.radius
-            color: root.borderLineColor
-            width: Theme.widgetBorderWidth
-        }
+    VerticalBorder {
+        id: leftBorder
+        edge: Qt.LeftEdge
     }
-
-    // --- Right Bezel ---
-    Rectangle {
-        id: rightBorderLine
-
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.bezelSize
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.topMargin: root.topBarHeight
-        color: root.framed ? Theme.background : "transparent"
-        width: root.bezelSize
-
-        HoverHandler {
-            id: rightBorderHover
-        }
-
-        EdgeLine {
-            visible: root.framed
-            vertical: true
-            covers: root._covers
-            origin: Qt.point(parent.x + x, parent.y + y)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.radius
-            anchors.topMargin: Theme.radius
-            anchors.right: parent.left
-            anchors.top: parent.top
-            color: root.borderLineColor
-            width: Theme.widgetBorderWidth
-        }
+    VerticalBorder {
+        id: rightBorder
+        edge: Qt.RightEdge
     }
 
     ScreenCorner {
-        anchors.left: parent.left
-        anchors.leftMargin: root.bezelSize
-        anchors.top: parent.top
-        anchors.topMargin: root.topBarHeight
+        x: root._insetLeft
+        y: root._insetTop
     }
     ScreenCorner {
-        anchors.right: parent.right
-        anchors.rightMargin: root.bezelSize
-        anchors.top: parent.top
-        anchors.topMargin: root.topBarHeight
+        x: root.width - root._insetRight - width
+        y: root._insetTop
         rotation: 90
     }
     ScreenCorner {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.bezelSize
-        anchors.right: parent.right
-        anchors.rightMargin: root.bezelSize
+        x: root.width - root._insetRight - width
+        y: root.height - root._insetBottom - height
         rotation: 180
     }
     ScreenCorner {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.bezelSize
-        anchors.left: parent.left
-        anchors.leftMargin: root.bezelSize
+        x: root._insetLeft
+        y: root.height - root._insetBottom - height
         rotation: 270
+    }
+
+    // The frame on one side, with the line where the desktop starts. Next to
+    // the bar there is only the line: the rest is the bar's own. The sides
+    // on the left and the right end where the other two begin, and those
+    // two stop at a bar that is on the left or the right.
+    component HorizontalBorder: Rectangle {
+        id: horizontal
+        required property int edge
+        readonly property bool _isBar: edge === Theme.barEdge
+        readonly property bool _atTop: edge === Qt.TopEdge
+        readonly property alias hovered: horizontalHover.hovered
+        onHoveredChanged: root.hoverChanged(edge)
+
+        // Between the corners.
+        readonly property real _lineLeft: root._insetLeft + Theme.radius
+        readonly property real _lineRight: root.width - root._insetRight - Theme.radius
+
+        readonly property real _right: _isBar ? _lineRight : root.width - (Theme.barEdge === Qt.RightEdge ? root.barSize : 0)
+        x: _isBar ? _lineLeft : Theme.barEdge === Qt.LeftEdge ? root.barSize : 0
+        width: _right - x
+        height: _isBar ? Theme.widgetBorderWidth : root.bezelSize
+        y: {
+            const inset = _isBar ? root.barSize : 0;
+            return _atTop ? inset : root.height - inset - height;
+        }
+        color: root.framed && !_isBar ? Theme.background : "transparent"
+
+        HoverHandler {
+            id: horizontalHover
+        }
+        EdgeLine {
+            visible: root.framed
+            x: horizontal._lineLeft - horizontal.x
+            y: horizontal._isBar ? 0 : horizontal._atTop ? horizontal.height : -height
+            width: horizontal._lineRight - horizontal._lineLeft
+            height: Theme.widgetBorderWidth
+            color: root.borderLineColor
+            covers: root._covers
+            origin: Qt.point(horizontal.x + x, horizontal.y + y)
+        }
+    }
+
+    component VerticalBorder: Rectangle {
+        id: vertical
+        required property int edge
+        readonly property bool _isBar: edge === Theme.barEdge
+        readonly property bool _atLeft: edge === Qt.LeftEdge
+        readonly property alias hovered: verticalHover.hovered
+        onHoveredChanged: root.hoverChanged(edge)
+
+        x: {
+            const inset = _isBar ? root.barSize : 0;
+            return _atLeft ? inset : root.width - inset - width;
+        }
+        y: root._insetTop + (_isBar ? Theme.radius : 0)
+        width: _isBar ? Theme.widgetBorderWidth : root.bezelSize
+        height: root.height - y - root._insetBottom - (_isBar ? Theme.radius : 0)
+        color: root.framed && !_isBar ? Theme.background : "transparent"
+
+        HoverHandler {
+            id: verticalHover
+        }
+        EdgeLine {
+            visible: root.framed
+            vertical: true
+            x: vertical._isBar ? 0 : vertical._atLeft ? vertical.width : -width
+            y: vertical._isBar ? 0 : Theme.radius
+            width: Theme.widgetBorderWidth
+            height: vertical.height - y * 2
+            color: root.borderLineColor
+            covers: root._covers
+            origin: Qt.point(vertical.x + x, vertical.y + y)
+        }
     }
 
     component ScreenCorner: Shape {

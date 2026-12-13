@@ -6,7 +6,7 @@ BarWidget {
     id: root
     visible: ScreenRecordService.isRecording
     bgColor: hover.hovered ? Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12) : "transparent"
-    spacing: 6
+    spacing: vertical ? 4 : 6
 
     Behavior on bgColor {
         AnimColor {
@@ -15,7 +15,6 @@ BarWidget {
     }
 
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
         width: Math.max(6, root.iconSize * 0.4)
         height: width
         radius: width / 2
@@ -36,11 +35,10 @@ BarWidget {
     }
 
     Text {
-        anchors.verticalCenter: parent.verticalCenter
         text: ScreenRecordService.formatDuration()
         color: Theme.color1
         font.family: Theme.fontName
-        font.pixelSize: root.fontSize
+        font.pixelSize: root.textSize
         font.bold: true
     }
 

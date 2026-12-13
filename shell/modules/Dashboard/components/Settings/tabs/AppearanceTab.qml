@@ -434,6 +434,25 @@ Item {
                     font.bold: true
                 }
 
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 14 * root.uiScale
+                    rowSpacing: 14 * root.uiScale
+                    uniformCellWidths: true
+
+                    Repeater {
+                        model: ScreenLayouts.names
+
+                        ScreenLayoutPreview {
+                            required property string modelData
+                            Layout.fillWidth: true
+                            name: modelData
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
                     ColumnLayout {

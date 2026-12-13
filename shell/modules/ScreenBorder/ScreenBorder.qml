@@ -29,7 +29,7 @@ Variants {
         readonly property var screen: modelData
 
         property real bezelSize: Theme.screenBorderSize
-        readonly property real topBarHeight: Theme.scaledBarHeight(screen)
+        readonly property real barSize: Theme.scaledBarHeight(screen)
 
         // ---------------------------------------------------------
         // 1. VISUAL WINDOW
@@ -103,6 +103,19 @@ Variants {
             readonly property bool hasMonitorAbove: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs((m.y + m.height) - _monitorData.y) < 2 && _xOverlaps(m)) : false
             readonly property bool hasMonitorBelow: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.y - (_monitorData.y + _monitorData.height)) < 2 && _xOverlaps(m)) : false
 
+            function hasMonitorAt(edge) {
+                switch (edge) {
+                case Qt.TopEdge:
+                    return hasMonitorAbove;
+                case Qt.BottomEdge:
+                    return hasMonitorBelow;
+                case Qt.LeftEdge:
+                    return hasMonitorToLeft;
+                default:
+                    return hasMonitorToRight;
+                }
+            }
+
             WlrLayershell.keyboardFocus: needsExclusiveFocus ? WlrKeyboardFocus.Exclusive : (needsOnDemandFocus ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
             WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
             WlrLayershell.layer: (isAnyUIOpen || osd.shown || notificationPopup.shown) ? WlrLayer.Overlay : WlrLayer.Top
@@ -157,21 +170,21 @@ Variants {
                 z: 10
                 screen: visualWindow.screen
                 visible: !visualWindow.hasFullscreen
-                triggerHovered: borderBezels.topHovered
+                triggerHovered: borderBezels.isHovered(edge)
             }
             ControlCenter {
                 id: controlCenterDrawer
                 z: 10
                 screen: visualWindow.screen
                 visible: !visualWindow.hasFullscreen
-                triggerHovered: borderBezels.rightHovered
+                triggerHovered: borderBezels.isHovered(edge)
             }
             SystemDrawer {
                 id: systemDrawer
                 z: 10
                 screen: visualWindow.screen
                 visible: !visualWindow.hasFullscreen
-                triggerHovered: borderBezels.leftHovered
+                triggerHovered: borderBezels.isHovered(edge)
             }
             TerminalDrawer {
                 id: terminalDrawer
@@ -184,7 +197,7 @@ Variants {
                 z: 10
                 screen: visualWindow.screen
                 visible: !visualWindow.hasFullscreen
-                triggerHovered: borderBezels.bottomHovered || dock.contextMenuOpen
+                triggerHovered: borderBezels.isHovered(edge) || dock.contextMenuOpen
             }
             Loader {
                 id: wallpaperOverlayLoader
@@ -207,47 +220,30 @@ Variants {
             BorderBezels {
                 id: borderBezels
                 visible: !visualWindow.hasFullscreen
-                topBarHeight: rootScope.topBarHeight
+                barSize: rootScope.barSize
                 panels: [dashboardDrawer.panelItem, controlCenterDrawer.panelItem, systemDrawer.panelItem, terminalDrawer.panelItem, dock.panelItem, osd.panelItem, notificationPopup.panelItem, ...ShellState.visiblePopupItems.filter(p => p.hostWindow === visualWindow)]
             }
 
             Connections {
                 target: borderBezels
-                function onTopHoveredChanged() {
-                    if (!visualWindow.screen)
+                // The panel on this side opens, if it is one that opens
+                // by hover. Between two monitors the side is only a way
+                // through. The terminal is keyboard-triggered (see
+                // IpcHandlers.qml) and shares its side with the dock,
+                // which stays closed while the terminal covers it.
+                function onHoverChanged(edge) {
+                    const screen = visualWindow.screen;
+                    if (!screen || !borderBezels.isHovered(edge) || visualWindow.hasMonitorAt(edge))
                         return;
-                    if (borderBezels.topHovered && !dashboardDrawer.toggleOnHover)
-                        return; // dashboard uses toggleOnHover:false, ignore hover-open here
-                    if (borderBezels.topHovered && !visualWindow.hasMonitorAbove)
-                        ShellState.openDashboardTabs(visualWindow.screen.name);
-                }
-                // Terminal is keyboard-triggered only now (see
-                // IpcHandlers.qml's "terminal" IPC target +
-                // keybinds.lua's SUPER+grave) — freed the bottom edge
-                // for the Dock's own hover trigger below.
-                //
-                // Gated on !terminalDrawer.opened so hovering the
-                // bottom edge while the terminal is already open
-                // (covering that same screen area) doesn't ALSO pop
-                // the Dock up underneath/over it — the two share the
-                // same edge but are mutually exclusive triggers.
-                function onBottomHoveredChanged() {
-                    if (!visualWindow.screen)
-                        return;
-                    if (borderBezels.bottomHovered && dock.toggleOnHover && !terminalDrawer.opened && !visualWindow.hasMonitorBelow)
-                        ShellState.openDock(visualWindow.screen.name);
-                }
-                function onLeftHoveredChanged() {
-                    if (!visualWindow.screen)
-                        return;
-                    if (borderBezels.leftHovered && systemDrawer.toggleOnHover && !visualWindow.hasMonitorToLeft)
-                        ShellState.openSystemDrawer(visualWindow.screen.name);
-                }
-                function onRightHoveredChanged() {
-                    if (!visualWindow.screen)
-                        return;
-                    if (borderBezels.rightHovered && controlCenterDrawer.toggleOnHover && !visualWindow.hasMonitorToRight)
-                        ShellState.openControlCenter(visualWindow.screen.name);
+                    const opens = drawer => drawer.toggleOnHover && drawer.edge === edge;
+                    if (opens(dock) && !terminalDrawer.opened)
+                        ShellState.openDock(screen.name);
+                    if (opens(systemDrawer))
+                        ShellState.openSystemDrawer(screen.name);
+                    if (opens(dashboardDrawer))
+                        ShellState.openDashboardTabs(screen.name);
+                    if (opens(controlCenterDrawer))
+                        ShellState.openControlCenter(screen.name);
                 }
             }
 
@@ -260,9 +256,12 @@ Variants {
             }
             mask: Region {
                 Region {
-                    width: visualWindow.width
-                    // Without the gap below the islands.
-                    height: rootScope.topBarHeight - (Theme.floatingBar ? Theme.edgeGap : 0)
+                    // Without the gap between the islands and the desktop.
+                    readonly property real _thickness: rootScope.barSize - (Theme.floatingBar ? Theme.edgeGap : 0)
+                    x: Theme.barEdge === Qt.RightEdge ? visualWindow.width - width : 0
+                    y: Theme.barEdge === Qt.BottomEdge ? visualWindow.height - height : 0
+                    width: Theme.barVertical ? _thickness : visualWindow.width
+                    height: Theme.barVertical ? visualWindow.height : _thickness
                 }
                 Region {
                     item: visualWindow._ifShown(dashboardDrawer.panelItem)
@@ -330,7 +329,7 @@ Variants {
         // ---------------------------------------------------------
         ExclusionZones {
             screen: rootScope.screen
-            barHeight: rootScope.topBarHeight
+            barHeight: rootScope.barSize
             bezelSize: rootScope.bezelSize
         }
     }

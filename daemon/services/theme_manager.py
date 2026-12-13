@@ -49,6 +49,7 @@ _DEFAULT_SETTINGS: dict = {
         "outlineColor": "auto",
         "windowsFollowStyle": True,
         "barStyle": "full",
+        "screenLayout": "classic",
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,

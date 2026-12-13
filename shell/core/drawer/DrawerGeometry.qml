@@ -20,7 +20,8 @@ QtObject {
     property bool cornerMode: false
     property bool sidePanelMode: false
     property int cornerSecondaryEdge: Qt.TopEdge
-    property real edgeMargin: Theme.edgeGap
+    // How far from its side of the screen the panel starts.
+    property real edgeInset: 0
 
     property real minPanelWidth: 0
     property real minPanelHeight: 0
@@ -31,7 +32,6 @@ QtObject {
     property real contentHeight: 0
 
     property real offset: 1.0  // 0 = fully open, 1 = fully closed (off-screen)
-    property real screenOffset: 0
 
     // ── Derived: which edge(s) this drawer sits against ───────────
     readonly property bool isHorizontal: edge === Qt.LeftEdge || edge === Qt.RightEdge
@@ -100,6 +100,6 @@ QtObject {
     // A floating panel fades in over a short distance: there is no bar to
     // come out of, and it would cross over the islands.
     readonly property real _floatDistance: 40
-    readonly property real slideDistanceH: (Theme.floatingBar ? _floatDistance : panelWidth + screenOffset) * offset
-    readonly property real slideDistanceV: (Theme.floatingBar ? _floatDistance : panelHeight + screenOffset) * offset
+    readonly property real slideDistanceH: (Theme.floatingBar ? _floatDistance : panelWidth + edgeInset) * offset
+    readonly property real slideDistanceV: (Theme.floatingBar ? _floatDistance : panelHeight + edgeInset) * offset
 }

@@ -6,9 +6,7 @@ import qs.services
 FooterDrawer {
     id: root
     z: 10
-    edge: Qt.TopEdge
-    edgeMargin: 0
-    screenOffset: Theme.scaledBarHeight(root.screen)
+    edge: ScreenLayouts.current.dashboard
     minPanelWidth: 250
     toggleOnHover: false
     openedRequest: ShellState.dashboardOpened

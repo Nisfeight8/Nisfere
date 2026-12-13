@@ -30,7 +30,8 @@ BaseDrawer {
         width: panelItem.width
         height: root.footerHeight
 
-        y: panelItem.y + panelItem.height + root.footerGap
+        // On the side the panel grows towards.
+        y: root.edge === Qt.BottomEdge ? panelItem.y - height - root.footerGap : panelItem.y + panelItem.height + root.footerGap
 
         visible: root.offset < 1
         // Slides in slightly behind the main panel (a touch of

@@ -7,7 +7,7 @@ import qs.services
 BarWidget {
     id: root
     useGradient: true
-    paddingX: 0
+    padding: 0
     readonly property int workspacesPerMonitor: ShellState.workspacesPerMonitor
     readonly property string screenName: QsWindow.window?.screen?.name ?? ""
     readonly property var monitorData: HyprlandData.monitors.values.find(m => m.name === screenName)
@@ -15,9 +15,25 @@ BarWidget {
     readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 1
     readonly property int baseWorkspaceId: Math.floor((currentWorkspaceId - 1) / workspacesPerMonitor) * workspacesPerMonitor + 1
 
+    // The room there is in a vertical bar, where not every icon may fit.
+    property real maxLength: 0
+    readonly property int _maxIcons: {
+        if (!vertical)
+            return -1;
+        const all = workspaceModel.values;
+        // From the sizes in WorkspaceButton, not from the buttons: those
+        // depend on the result.
+        const line = size => size * 1.35;
+        const length = limit => all.reduce((sum, ws) => {
+            const rows = Math.ceil(Math.min(limit, ws.toplevels.values.length) / 2);
+            return sum + 8 + row.spacing + line(widgetHeight * (ws.focused ? 0.75 : 0.5)) + rows * line(widgetHeight * 0.38);
+        }, 0);
+        return [8, 6, 4, 2].find(limit => length(limit) <= maxLength) ?? 0;
+    }
+
     Item {
-        implicitWidth: row.implicitWidth
-        implicitHeight: root.height
+        implicitWidth: root.vertical ? root.widgetHeight : row.implicitWidth
+        implicitHeight: root.vertical ? row.implicitHeight : root.height
 
         // ── Focused workspace, slides from one to the next ────────
         // Each edge has a fast and a slow version; spanning both makes
@@ -42,16 +58,20 @@ BarWidget {
                     target = focusedButton;
             }
 
-            readonly property real _left: target?.x ?? 0
-            readonly property real _right: target ? target.x + target.width : 0
-            property real leadLeft: _left
-            property real trailLeft: _left
-            property real leadRight: _right
-            property real trailRight: _right
+            // Along the bar.
+            readonly property real _start: (root.vertical ? target?.y : target?.x) ?? 0
+            readonly property real _end: _start + ((root.vertical ? target?.height : target?.width) ?? 0)
+            property real leadStart: _start
+            property real trailStart: _start
+            property real leadEnd: _end
+            property real trailEnd: _end
+            readonly property real _from: Math.min(leadStart, trailStart)
+            readonly property real _length: Math.max(leadEnd, trailEnd) - _from
 
-            x: Math.min(leadLeft, trailLeft)
-            width: Math.max(leadRight, trailRight) - x
-            height: parent.height
+            x: root.vertical ? 0 : _from
+            y: root.vertical ? _from : 0
+            width: root.vertical ? parent.width : _length
+            height: root.vertical ? _length : parent.height
             radius: Theme.radius
             color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.filledControls ? 0.28 : 0.15)
             border.width: Theme.filledControls ? Theme.widgetBorderWidth : 1
@@ -64,25 +84,25 @@ BarWidget {
                     type: Anim.FastEffects
                 }
             }
-            Behavior on leadLeft {
+            Behavior on leadStart {
                 enabled: highlight.visible
                 Anim {
                     type: Anim.StandardSmall
                 }
             }
-            Behavior on leadRight {
+            Behavior on leadEnd {
                 enabled: highlight.visible
                 Anim {
                     type: Anim.StandardSmall
                 }
             }
-            Behavior on trailLeft {
+            Behavior on trailStart {
                 enabled: highlight.visible
                 Anim {
                     type: Anim.Standard
                 }
             }
-            Behavior on trailRight {
+            Behavior on trailEnd {
                 enabled: highlight.visible
                 Anim {
                     type: Anim.Standard
@@ -90,9 +110,11 @@ BarWidget {
             }
         }
 
-        Row {
+        Grid {
             id: row
-            spacing: 6
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
+            spacing: root.vertical ? 4 : 6
 
             // itemAt() isn't reactive, so count the changes.
             property int revision: 0
@@ -100,6 +122,7 @@ BarWidget {
             Repeater {
                 id: workspaces
                 model: ScriptModel {
+                    id: workspaceModel
                     values: Hyprland.workspaces.values.filter(ws => {
                         return ws.id >= root.baseWorkspaceId && ws.id < root.baseWorkspaceId + root.workspacesPerMonitor;
                     }).sort((a, b) => a.id - b.id)
@@ -108,7 +131,7 @@ BarWidget {
                 onItemRemoved: row.revision++
 
                 delegate: WorkspaceButton {
-                    implicitHeight: root.height
+                    maxIcons: root._maxIcons
                 }
             }
         }

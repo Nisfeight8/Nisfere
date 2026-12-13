@@ -59,7 +59,6 @@ BarWidget {
 
     Text {
         id: iconText
-        anchors.verticalCenter: parent.verticalCenter
         color: Theme.selected
         font.family: Theme.fontName
         font.pixelSize: root.iconSize
@@ -67,7 +66,8 @@ BarWidget {
     }
     Text {
         id: titleText
-        anchors.verticalCenter: parent.verticalCenter
+        // Only the icon fits in a vertical bar; the popup has the title.
+        visible: !root.vertical
         color: Theme.foreground
         font.family: Theme.fontName
         font.pixelSize: root.fontSize

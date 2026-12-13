@@ -11,10 +11,12 @@ BarWidget {
 
     useGradient: true
 
-    RowLayout {
-        spacing: 6
-        Layout.alignment: Qt.AlignVCenter
+    GridLayout {
+        columns: audioWidget.vertical ? 1 : -1
+        rowSpacing: 2
+        columnSpacing: 6
         LucideIcon {
+            Layout.alignment: Qt.AlignCenter
             id: volumeIcon
             color: AudioService.muted ? Theme.color1 : Theme.selected
             size: audioWidget.iconSize
@@ -31,17 +33,20 @@ BarWidget {
             }
         }
         Text {
+            Layout.alignment: Qt.AlignCenter
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: audioWidget.fontSize
+            font.pixelSize: audioWidget.textSize
             text: Math.round(AudioService.volume * 100) + "%"
         }
     }
-    RowLayout {
-        spacing: 6
-        Layout.alignment: Qt.AlignVCenter
+    GridLayout {
+        columns: audioWidget.vertical ? 1 : -1
+        rowSpacing: 2
+        columnSpacing: 6
 
         LucideIcon {
+            Layout.alignment: Qt.AlignCenter
             color: AudioService.sourceMuted ? Theme.color1 : Theme.selected
             size: audioWidget.iconSize
             icon: Icons.getMicIcon(AudioService.sourceMuted)
@@ -54,9 +59,10 @@ BarWidget {
         }
 
         Text {
+            Layout.alignment: Qt.AlignCenter
             color: Theme.foreground
             font.family: Theme.fontName
-            font.pixelSize: audioWidget.fontSize
+            font.pixelSize: audioWidget.textSize
             text: Math.round(AudioService.sourceVolume * 100) + "%"
         }
     }

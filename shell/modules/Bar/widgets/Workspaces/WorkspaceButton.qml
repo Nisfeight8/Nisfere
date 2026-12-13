@@ -19,11 +19,17 @@ Item {
     readonly property real _refHeight: Theme.barWidgetHeight(QsWindow.window?.screen)
     readonly property real glyphSizeFocused: Math.max(16, _refHeight * 0.75)
     readonly property real glyphSizeUnfocused: Math.max(12, _refHeight * 0.5)
-    readonly property real appIconSizeFocused: Math.max(12, _refHeight * 0.5)
-    readonly property real appIconSizeUnfocused: Math.max(10, _refHeight * 0.44)
+    // Two of them have to fit next to each other in a vertical bar.
+    readonly property real appIconSizeFocused: vertical ? _refHeight * 0.38 : Math.max(12, _refHeight * 0.5)
+    readonly property real appIconSizeUnfocused: vertical ? _refHeight * 0.35 : Math.max(10, _refHeight * 0.44)
 
-    implicitWidth: content.implicitWidth + 16
-    implicitHeight: widgetHeight
+    // In a vertical bar the icons go below the glyph, two in a row.
+    readonly property bool vertical: Theme.barVertical
+    property int maxIcons: -1 // -1 = no limit
+    readonly property var _shownWindows: maxIcons < 0 ? myWindows : myWindows.slice(0, maxIcons)
+
+    implicitWidth: vertical ? _refHeight : content.implicitWidth + 16
+    implicitHeight: vertical ? content.implicitHeight + 8 : _refHeight
 
     Rectangle {
         anchors.fill: parent
@@ -32,13 +38,16 @@ Item {
         color: hover.hovered && !wsItem.isFocused ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : "transparent"
     }
 
-    RowLayout {
+    GridLayout {
         id: content
         anchors.centerIn: parent
-        spacing: 6
+        columns: wsItem.vertical ? 1 : -1
+        rowSpacing: 0
+        columnSpacing: 6
 
         // ── Workspace indicator glyph ─────────────────────────────
         Text {
+            Layout.alignment: Qt.AlignCenter
             color: wsItem.isFocused ? Theme.selected : Theme.foreground
             font.family: Theme.fontName
             font.pixelSize: wsItem.isFocused ? wsItem.glyphSizeFocused : wsItem.glyphSizeUnfocused
@@ -57,12 +66,16 @@ Item {
         }
 
         // ── App icons — real icons, always visible ────────────────
-        Row {
-            visible: wsItem.windowsCount > 0
-            spacing: 5
+        Grid {
+            Layout.alignment: Qt.AlignCenter
+            visible: wsItem._shownWindows.length > 0
+            rows: wsItem.vertical ? -1 : 1
+            columns: wsItem.vertical ? Math.min(2, wsItem._shownWindows.length) : -1
+            rowSpacing: 0
+            columnSpacing: wsItem.vertical ? 3 : 5
 
             Repeater {
-                model: wsItem.myWindows
+                model: wsItem._shownWindows
 
                 delegate: Text {
                     id: iconWrap

@@ -13,31 +13,33 @@ Scope {
     property real bezelSize: Theme.screenBorderSize
 
     ExclusionZone {
-        screen: root.screen
+        edge: Qt.TopEdge
         anchors.top: true
-        // Windows keep their own distance from the islands.
-        implicitHeight: root.barHeight - (Theme.floatingBar ? Theme.edgeGap : 0)
     }
     ExclusionZone {
-        screen: root.screen
+        edge: Qt.BottomEdge
         anchors.bottom: true
-        visible: !Theme.floatingBar
-        implicitHeight: root.bezelSize
     }
     ExclusionZone {
-        screen: root.screen
+        edge: Qt.LeftEdge
         anchors.left: true
-        visible: !Theme.floatingBar
-        implicitWidth: root.bezelSize
     }
     ExclusionZone {
-        screen: root.screen
+        edge: Qt.RightEdge
         anchors.right: true
-        visible: !Theme.floatingBar
-        implicitWidth: root.bezelSize
     }
 
     component ExclusionZone: PanelWindow {
+        required property int edge
+        readonly property bool _isBar: edge === Theme.barEdge
+        readonly property bool _vertical: edge === Qt.LeftEdge || edge === Qt.RightEdge
+        // Windows keep their own distance from the islands.
+        readonly property real _size: !_isBar ? root.bezelSize : root.barHeight - (Theme.floatingBar ? Theme.edgeGap : 0)
+
+        screen: root.screen
+        visible: _isBar || !Theme.floatingBar
+        implicitWidth: _vertical ? _size : 100
+        implicitHeight: _vertical ? 100 : _size
         color: "transparent"
         mask: Region {}   // fully click-through — pure reservation, no visuals
     }
