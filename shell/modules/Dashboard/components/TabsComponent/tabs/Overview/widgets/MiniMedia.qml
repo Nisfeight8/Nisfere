@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 
 import qs.core
 import qs.services
@@ -27,12 +28,12 @@ GlassCard {
         anchors.margins: Math.max(10, miniMedia.refSize * 0.1)
         spacing: Math.max(10, miniMedia.refSize * 0.1)
 
-        Rectangle {
+        // `clip` on a plain Rectangle ignores its corners.
+        ClippingRectangle {
             id: album
             readonly property real artSize: Math.max(60, miniMedia.refSize * 0.8)
             Layout.preferredWidth: artSize
             Layout.preferredHeight: artSize
-            clip: true
             color: Theme.background
             radius: Math.max(0, Theme.radius - 4)
             Image {

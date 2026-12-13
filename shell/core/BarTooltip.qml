@@ -28,7 +28,8 @@ PopupWindow {
     // every time the tooltip shows.
     readonly property point _target: {
         showPopup;
-        return targetItem.mapToItem(null, (targetItem.width - implicitWidth) / 2, (targetItem.height - implicitHeight) / 2);
+        const p = targetItem.mapToItem(null, (targetItem.width - implicitWidth) / 2, (targetItem.height - implicitHeight) / 2);
+        return Qt.point(Math.round(p.x), Math.round(p.y)); // see PopupContainer
     }
     readonly property var _window: targetItem.QsWindow.window
     readonly property real _barHeight: Theme.scaledBarHeight(_window?.screen)

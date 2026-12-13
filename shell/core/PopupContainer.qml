@@ -23,8 +23,10 @@ Item {
     // default (true) and keeps animating via these Behaviors as before.
     property bool selfAnimated: true
 
-    implicitWidth: Math.max(minWidth, contentWrapper.implicitWidth)
-    implicitHeight: Math.max(minHeight, contentWrapper.implicitHeight)
+    // Whole pixels: PanelShape is drawn as an image, which would lose its
+    // thin outline on one side.
+    implicitWidth: Math.ceil(Math.max(minWidth, contentWrapper.implicitWidth))
+    implicitHeight: Math.ceil(Math.max(minHeight, contentWrapper.implicitHeight))
 
     // Same motion split used by BaseDrawer/AnimLoader across the shell:
     // position (x, y) is a spatial move, opacity is a pure fade/effect —

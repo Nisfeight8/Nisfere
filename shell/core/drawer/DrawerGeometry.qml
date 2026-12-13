@@ -59,13 +59,14 @@ QtObject {
     // externally-referenced panelWidth/panelHeight below are instead
     // plain writable properties bound to these targets, WITH a
     // Behavior attached — same computed value, just animatable.
+    // In whole pixels, or the shapes lose their thin outline on one side.
     readonly property real _targetPanelWidth: {
         const w = Math.max(minPanelWidth, contentWidth + _mLeft + _mRight);
-        return maxPanelWidth > 0 ? Math.min(w, maxPanelWidth) : w;
+        return Math.ceil(maxPanelWidth > 0 ? Math.min(w, maxPanelWidth) : w);
     }
     readonly property real _targetPanelHeight: {
         const h = Math.max(minPanelHeight, contentHeight + _mTop + _mBottom);
-        return maxPanelHeight > 0 ? Math.min(h, maxPanelHeight) : h;
+        return Math.ceil(maxPanelHeight > 0 ? Math.min(h, maxPanelHeight) : h);
     }
 
     // Was an instant snap. The AnimLoader's own fade only hides the

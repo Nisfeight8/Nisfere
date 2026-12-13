@@ -173,7 +173,7 @@ Item {
             }
 
             // In the middle of what the bar leaves free, like the windows.
-            return root._insetLeft + (parent.width - root._insetLeft - root._insetRight - width) / 2;
+            return Math.round(root._insetLeft + (parent.width - root._insetLeft - root._insetRight - width) / 2);
         }
 
         y: {

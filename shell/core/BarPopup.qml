@@ -45,7 +45,8 @@ Item {
     // again every time the popup opens.
     readonly property point _target: {
         showPopup;
-        return targetItem.mapToItem(root.parent, (targetItem.width - implicitWidth) / 2, (targetItem.height - implicitHeight) / 2);
+        const p = targetItem.mapToItem(root.parent, (targetItem.width - implicitWidth) / 2, (targetItem.height - implicitHeight) / 2);
+        return Qt.point(Math.round(p.x), Math.round(p.y)); // see PopupContainer
     }
 
     readonly property bool _vertical: Theme.barVertical

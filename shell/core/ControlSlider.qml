@@ -20,6 +20,10 @@ Slider {
     readonly property bool _thick: Theme.style.thickSliders
     readonly property color _mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.dividerColor
 
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
+
     background: Rectangle {
         color: control._thick ? "transparent" : control.trackColor
         height: (control._thick ? 40 : 24) * control.uiScale

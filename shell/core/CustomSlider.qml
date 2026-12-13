@@ -15,6 +15,10 @@ Slider {
 
     readonly property bool _thick: Theme.style.thickSliders
 
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
+
     background: Rectangle {
         color: control._thick ? "transparent" : control.trackColor
         height: implicitHeight
