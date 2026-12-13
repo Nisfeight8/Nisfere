@@ -8,6 +8,7 @@ import qs.services
 Item {
     id: root
     property real uiScale: 1.0
+    readonly property bool contentReady: pageLoader.settled
 
     anchors.fill: parent
 
@@ -65,6 +66,7 @@ Item {
         }
 
         AnimLoader {
+            id: pageLoader
             Layout.fillWidth: true
             Layout.fillHeight: true
             sourceComp: ShellState.dashboardTabsCurrentProductivityTab === 0 ? tasksComp : focusComp

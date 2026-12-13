@@ -41,7 +41,6 @@ GlassCard {
             id: brightnessLoader
             active: BrightnessService.isAvailable
             visible: BrightnessService.isAvailable
-            asynchronous: true
             sourceComponent: brightnessComp
             Layout.fillWidth: true
             Layout.preferredHeight: BrightnessService.isAvailable ? brightnessLoader.implicitHeight : 0

@@ -96,9 +96,11 @@ Item {
             _reveal = true;
     }
 
-    // Slow or failed content must not make the drawer look dead.
+    // Failed content must not make the drawer look dead. Long enough for a
+    // busy system: opening without the content shows an empty panel that
+    // then grows.
     Timer {
-        interval: 250
+        interval: 1000
         running: root.opened && !root._reveal
         onTriggered: root._reveal = true
     }

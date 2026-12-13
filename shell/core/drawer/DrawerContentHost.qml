@@ -23,12 +23,56 @@ Item {
     property real marginLeft: 0
     property real marginRight: 0
 
-    readonly property real contentImplicitWidth: contentLoader.item?.implicitWidth ?? 0
-    readonly property real contentImplicitHeight: contentLoader.item?.implicitHeight ?? 0
+    // The size the panel takes. While content loads it has no size, or only
+    // that of its first parts, and a panel that followed it would shrink and
+    // grow back. So this stays on the last one until the new one is final.
+    property real contentImplicitWidth: 0
+    property real contentImplicitHeight: 0
+    readonly property real _liveWidth: contentLoader.item?.implicitWidth ?? 0
+    readonly property real _liveHeight: contentLoader.item?.implicitHeight ?? 0
 
     // Content that loads parts of itself asynchronously can expose its own
     // `contentReady`; otherwise being loaded is enough.
-    readonly property bool contentReady: contentLoader.item !== null && (contentLoader.item.contentReady ?? true)
+    readonly property bool _loaded: contentLoader.item !== null && (contentLoader.item.contentReady ?? true)
+
+    // Loaded, and with its final size.
+    property bool contentReady: false
+
+    on_LoadedChanged: {
+        if (!_loaded)
+            contentReady = false;
+    }
+    on_LiveWidthChanged: _followSize()
+    on_LiveHeightChanged: _followSize()
+
+    // Content that grows later on, like a list, is followed right away.
+    function _followSize() {
+        if (contentReady && _loaded)
+            _takeSize();
+    }
+    function _takeSize() {
+        contentImplicitWidth = _liveWidth;
+        contentImplicitHeight = _liveHeight;
+    }
+
+    // Layouts settle over the first frames after loading: wait until the
+    // size is the same for two in a row.
+    FrameAnimation {
+        property real lastWidth: -1
+        property real lastHeight: -1
+
+        running: root._loaded && !root.contentReady
+        onRunningChanged: lastWidth = lastHeight = -1
+        onTriggered: {
+            if (root._liveWidth === lastWidth && root._liveHeight === lastHeight) {
+                root._takeSize();
+                root.contentReady = true;
+                return;
+            }
+            lastWidth = root._liveWidth;
+            lastHeight = root._liveHeight;
+        }
+    }
 
     signal contentSizeChanged
 
