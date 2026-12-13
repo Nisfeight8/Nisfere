@@ -28,6 +28,46 @@ Item {
                 Layout.preferredHeight: 4 * root.uiScale
             }
 
+            // ── Layout ───────────────────────────────────────────
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                spacing: 12 * root.uiScale
+
+                Text {
+                    text: "Window Layout"
+                    color: Theme.foreground
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * root.uiScale
+                    font.bold: true
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 14 * root.uiScale
+                    rowSpacing: 14 * root.uiScale
+                    uniformCellWidths: true
+
+                    Repeater {
+                        model: WindowLayouts.names
+
+                        LayoutPreview {
+                            required property string modelData
+                            Layout.fillWidth: true
+                            name: modelData
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+            }
+
+            InfoDivider {
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+            }
+
             // ── Gaps ─────────────────────────────────────────────
             ColumnLayout {
                 Layout.fillWidth: true

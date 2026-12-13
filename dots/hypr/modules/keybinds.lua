@@ -3,6 +3,15 @@
 local mainMod = "SUPER"
 local terminal = "alacritty"
 local fileManager = "thunar"
+local vars = require("modules.variables")
+
+-- What SUPER + J does in each window layout (Settings > Hyprland).
+local layoutAction = ({
+    dwindle   = "togglesplit",      -- side by side or stacked
+    master    = "orientationcycle", -- the big window on the next side
+    scrolling = "colresize +conf",  -- the next column width
+    monocle   = "cyclenext",        -- the next window
+})[vars.windowLayout] or "togglesplit"
 
 -- ═══════════════════════════════════════════════════════════════════
 -- CORE WINDOW / SESSION
@@ -13,7 +22,7 @@ hl.bind(mainMod .. " + Q",      hl.dsp.window.close())                          
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))                       -- open file manager
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))  -- toggle fullscreen
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" })) -- toggle maximize (keeps bar and gaps)
-hl.bind(mainMod .. " + J",      hl.dsp.layout("togglesplit"))                       -- switch between side-by-side and stacked split
+hl.bind(mainMod .. " + J",      hl.dsp.layout(layoutAction))                        -- rearrange, in the way the layout has for it
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.window.pin())                             -- pin the active floating window on all workspaces
 hl.bind(mainMod .. " + V",      hl.dsp.window.float())                              -- toggle floating state
 hl.bind(mainMod .. " + C",      hl.dsp.window.center())                             -- center the active floating window on screen
@@ -70,8 +79,14 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(
 -- FOCUS MOVEMENT
 -- ═══════════════════════════════════════════════════════════════════
 
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+if vars.windowLayout == "monocle" then
+    -- The windows are behind each other, there is nothing on the sides.
+    hl.bind(mainMod .. " + left",  hl.dsp.layout("cycleprev"))
+    hl.bind(mainMod .. " + right", hl.dsp.layout("cyclenext"))
+else
+    hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
+    hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+end
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
@@ -117,7 +132,6 @@ hl.bind(mainMod .. " + CTRL + G",  hl.dsp.group.lock())                         
 -- WORKSPACES 1–10 + move window to workspace
 -- ═══════════════════════════════════════════════════════════════════
 
-local vars = require("modules.variables")
 local script_path = "bash $HOME/.config/hypr/scripts/smart_workspace.sh"
 local per_mon = vars.workspacesPerMonitor
 

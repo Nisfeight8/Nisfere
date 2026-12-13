@@ -8,6 +8,10 @@ return {
     inactive_border       = "rgba(252630aa)",
     shadow_color          = "rgba(00000066)",
     ------------------
+    ---- LAYOUT ------
+    ------------------
+    windowLayout          = "dwindle",
+    ------------------
     ---- GAPS --------
     ------------------
     workspaceGaps         = 20,

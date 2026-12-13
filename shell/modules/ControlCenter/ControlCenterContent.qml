@@ -67,6 +67,14 @@ Item {
         }
     }
 
+    Component {
+        id: windowLayoutPageComp
+        WindowLayoutPage {
+            uiScale: pageStack.uiScale
+            onBackRequested: ShellState.controlCenterPageIndex = 0
+        }
+    }
+
     // ── Animated Loader ────────────────────────────────────
     AnimLoader {
         id: animLoader
@@ -82,6 +90,8 @@ Item {
                 return btPageComp;
             case 3:
                 return ethPageComp;
+            case 4:
+                return windowLayoutPageComp;
             default:
                 return mainPageComp;
             }

@@ -107,6 +107,7 @@ This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't in
 | `SUPER + L` | Lock screen |
 | `SUPER + Tab` | Workspace overview |
 | `ALT + Tab` | Next window |
+| `SUPER + J` | Rearrange the windows, depending on the layout |
 | `SUPER + F` / `SUPER + Shift + F` | Fullscreen / maximize |
 | `SUPER + Shift + 1…0` / `SUPER + Alt + 1…0` | Move window to workspace / without following |
 

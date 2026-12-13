@@ -65,6 +65,13 @@ GridLayout {
         }
     }
 
+    Component {
+        id: windowLayoutComp
+        WindowLayout {
+            uiScale: grid.uiScale
+        }
+    }
+
     function updateWidgets() {
         var items = [
             {
@@ -97,6 +104,10 @@ GridLayout {
             },
             {
                 comp: powerProfileComp,
+                active: true
+            },
+            {
+                comp: windowLayoutComp,
                 active: true
             }
         ];

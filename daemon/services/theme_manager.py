@@ -54,6 +54,7 @@ _DEFAULT_SETTINGS: dict = {
         "widgetOpacity": 1.0,
     },
     "hyprland": {
+        "windowLayout": "dwindle",
         "workspaceGaps": 20,
         "windowGapsIn": 6,
         "windowGapsOut": 20,

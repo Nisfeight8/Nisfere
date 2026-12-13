@@ -5,7 +5,7 @@ hl.config({
         hide_special_on_workspace_change = false,  -- keep the scratchpad open when switching workspaces (set true if you want it to auto-hide)
     },
     general = {
-        layout = "dwindle",
+        layout = vars.windowLayout or "dwindle", -- Settings > Hyprland
         
         -- Gaps & Borders
         gaps_in = vars.windowGapsIn,

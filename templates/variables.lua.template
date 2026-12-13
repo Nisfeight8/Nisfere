@@ -13,6 +13,10 @@ return {
     inactive_border       = "rgba({{ backgroundAlt | strip }}aa)",
     shadow_color          = "rgba(00000066)",
     ------------------
+    ---- LAYOUT ------
+    ------------------
+    windowLayout          = "{{ windowLayout | default("dwindle") }}",
+    ------------------
     ---- GAPS --------
     ------------------
     workspaceGaps         = {{ workspaceGaps }},

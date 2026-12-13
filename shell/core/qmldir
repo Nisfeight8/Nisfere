@@ -43,7 +43,9 @@ DelayedUnloadLoader 1.0 DelayedUnloadLoader.qml
 OpenCloseOffset 1.0 anim/OpenCloseOffset.qml
 SearchResultRow 1.0 SearchResultRow.qml
 FloatingPanel 1.0 FloatingPanel.qml
+PreviewCard 1.0 PreviewCard.qml
 StylePreview 1.0 StylePreview.qml
+LayoutPreview 1.0 LayoutPreview.qml
 FooterDrawer 1.0 FooterDrawer.qml
 
 singleton Theme 1.0 Theme.qml
