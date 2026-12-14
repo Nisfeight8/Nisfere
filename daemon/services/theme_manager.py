@@ -11,10 +11,12 @@ It doesn't do any of steps 1-4 itself anymore. See:
 """
 
 import hashlib
+import json
 import logging
 import math
 import os
 import re
+import shutil
 import threading
 from pathlib import Path
 
@@ -24,6 +26,7 @@ from .config import NisfereConfig
 from .color_source import ColorSource
 from .color_utils import filter_darken, filter_lighten
 from .desktop_integration import DesktopIntegration
+from .look_store import LookStore, capture, check_look
 from .state_manager import StateManager
 from .template_renderer import TemplateRenderer
 
@@ -166,6 +169,7 @@ class ThemeManager:
         self.desktop = DesktopIntegration()
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
+        self.looks = LookStore(self.config.looks_dir)
         self._background_jobs: dict[str, _LatestOnly] = {
             name: _LatestOnly() for name in ("papirus", "desktop")
         }
@@ -384,6 +388,149 @@ class ThemeManager:
         state = self.state.load()
         return state.to_dict() if state else None
 
+    # ── Looks (see LookStore) ────────────────────────────────────────────────
+
+    def get_looks(self) -> dict:
+        """The saved looks, and which one can be undone ("" for none)."""
+        undo = self._load_undo()
+        return {"looks": self.looks.list(), "undo": undo["name"] if undo else ""}
+
+    def save_look(self, name: str, replace: bool = False) -> str:
+        if replace:
+            self._keep_wallpaper(self.looks.make_id(name))
+        look = self.looks.save(name, self._current_state(), replace)
+        logger.info("Look saved: %s", look["name"])
+        return look["name"]
+
+    def apply_look(self, look_id: str) -> str:
+        look = self.looks.load(look_id)
+        state = self._current_state()
+        try:
+            before = {
+                "name": look["name"],
+                "wallpaper": state.wallpaper,
+                **capture(state),
+            }
+        except ValueError as e:
+            logger.warning("This theme can't be undone: %s", e)
+            before = None
+        self._apply_look(look)
+        if before:
+            self.state.write_atomic(self.config.look_undo_path, json.dumps(before))
+        else:
+            self.config.look_undo_path.unlink(missing_ok=True)
+        logger.info("Look applied: %s", look["name"])
+        return look["name"]
+
+    def undo_look(self) -> str:
+        """Back to how everything was before the last apply_look()."""
+        before = self._load_undo()
+        if not before:
+            raise ValueError("There is nothing to undo")
+        self._apply_look(before)
+        self.config.look_undo_path.unlink(missing_ok=True)
+        logger.info("Look undone: %s", before["name"])
+        return before["name"]
+
+    def delete_look(self, look_id: str) -> str:
+        """The desktop stays as it is, even if this look is in use."""
+        self._keep_wallpaper(look_id)
+        self.looks.delete(look_id)
+        logger.info("Look deleted: %s", look_id)
+        return look_id
+
+    def export_look(self, look_id: str, path: str) -> str:
+        target = self.looks.export_file(look_id, path)
+        logger.info("Look exported: %s", target)
+        return str(target)
+
+    def import_look(self, path: str) -> str:
+        """Only adds it to the list, nothing changes on the desktop."""
+        look = self.looks.import_file(path, self._adapt_look)
+        logger.info("Look imported: %s", look["name"])
+        return look["name"]
+
+    def _adapt_look(self, look: dict) -> None:
+        # The colors themselves are in the look. Without their color scheme
+        # only the light/dark switch is missing, so that one goes by the
+        # wallpaper instead.
+        if look["source_type"] == "static":
+            try:
+                self.colors.load_static(look["source_name"], look["mode"])
+            except (OSError, ValueError):
+                look.update(source_type="dynamic", source_name=None)
+
+        # The default isn't a family of its own, so it's never "installed":
+        # fontconfig picks the closest one everywhere.
+        default = _DEFAULT_SETTINGS["shared"]["fontName"]
+        font = look["settings"]["shared"].get("fontName", default)
+        if font != default and not self.desktop.has_font(font):
+            logger.info("The look wants the font '%s', keeping the current one", font)
+            del look["settings"]["shared"]["fontName"]
+
+    def _current_state(self):
+        state = self.state.load()
+        if not state:
+            raise ValueError("There is no saved state yet")
+        return state
+
+    def _apply_look(self, look: dict) -> None:
+        wallpaper = look["wallpaper"]
+        if wallpaper:
+            # Before anything changes, so a bad look changes nothing.
+            _check_image(wallpaper)
+            if wallpaper != self._current_state().wallpaper:
+                self.desktop.apply_wallpaper(wallpaper)
+        if not self._apply_colors(
+            look["colors"],
+            look["mode"],
+            wallpaper,
+            look["source_type"],
+            look["source_name"],
+            look["settings"],
+            look["chroma_settings"],
+        ):
+            raise ValueError("The theme could not be applied, see the daemon's log")
+
+    def _load_undo(self) -> dict | None:
+        try:
+            data = json.loads(self.config.look_undo_path.read_text())
+            return {
+                "name": str(data["name"]),
+                "wallpaper": str(data["wallpaper"]),
+                **check_look(data),
+            }
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            logger.warning("Ignoring the saved undo: %s", e)
+            return None
+
+    def _keep_wallpaper(self, look_id: str) -> None:
+        """
+        Call before a look is deleted or replaced. If its copy of the
+        wallpaper is in use, or undo needs it, moves them to another copy.
+        """
+        look_dir = self.config.looks_dir / look_id
+
+        def keep(path: str) -> str | None:
+            source = Path(path)
+            if source.parent != look_dir or not source.is_file():
+                return None
+            kept = self.config.nisfere_dir / "wallpapers" / source.name
+            kept.parent.mkdir(exist_ok=True)
+            shutil.copyfile(source, kept)
+            return str(kept)
+
+        state = self._current_state()
+        if kept := keep(state.wallpaper):
+            state.wallpaper = kept
+            self.state.save(state)
+        undo = self._load_undo()
+        if undo and (kept := keep(undo["wallpaper"])):
+            undo["wallpaper"] = kept
+            self.state.write_atomic(self.config.look_undo_path, json.dumps(undo))
+
     # ── Internal ─────────────────────────────────────────────────────────────
 
     def _update_terminal_color_scheme(self) -> None:
@@ -456,6 +603,8 @@ class ThemeManager:
         wallpaper_path: str,
         source_type: str,
         source_name: str | None,
+        settings: dict | None = None,
+        chroma_settings: dict | None = None,
     ) -> bool:
         try:
             shared_vars = self.colors.flatten(raw, mode)
@@ -471,7 +620,13 @@ class ThemeManager:
             # untouched. This is the actual fix for the "wallpaper
             # change resets my settings" bug.
             state = self.state.update_shared(
-                shared_vars, wallpaper_path, mode, source_type, source_name
+                shared_vars,
+                wallpaper_path,
+                mode,
+                source_type,
+                source_name,
+                settings,
+                chroma_settings,
             )
 
             # Contrast-matched: Classic (black) on light backgrounds,

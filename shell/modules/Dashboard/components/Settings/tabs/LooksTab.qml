@@ -1,0 +1,189 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.core
+import qs.services
+
+// The user's own themes, see Looks.
+Item {
+    id: root
+    property real uiScale: 1.0
+
+    readonly property var _sameName: Looks.findByName(nameField.text)
+
+    function _save() {
+        if (nameField.text.trim() !== "")
+            Looks.save(nameField.text, _sameName !== null);
+    }
+
+    Component.onCompleted: Looks.fetch()
+    // Not when it opens: an import that failed may just have reopened it.
+    Component.onDestruction: Looks.error = ""
+
+    Connections {
+        target: Looks
+        function onSaved() {
+            nameField.text = "";
+        }
+    }
+
+    CustomScrollView {
+        anchors.fill: parent
+        clip: true
+        uiScale: root.uiScale
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 14 * root.uiScale
+
+            // ── Save ─────────────────────────────────────────────
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 28 * root.uiScale
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                spacing: 10 * root.uiScale
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2 * root.uiScale
+
+                    Text {
+                        text: "Save What You Have Now"
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontBody * root.uiScale
+                        font.bold: true
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Keeps the wallpaper, colors, style, bar, gaps, borders, blur and shadows together"
+                        color: Theme.foreground
+                        opacity: 0.5
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                        wrapMode: Text.Wrap
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8 * root.uiScale
+
+                    SearchBar {
+                        id: nameField
+                        Layout.fillWidth: true
+                        icon: "bookmark"
+                        placeholderText: "Name of the theme"
+                        input.maximumLength: 40
+                        uiScale: root.uiScale
+                        onAccepted: root._save()
+                    }
+                    NavTile {
+                        Layout.preferredWidth: 110 * root.uiScale
+                        Layout.preferredHeight: nameField.height
+                        icon: root._sameName ? "save-pen" : "save"
+                        label: root._sameName ? "Replace" : "Save"
+                        ready: nameField.text.trim() !== "" && !Looks.busy
+                        loading: Looks.busyAction === "save_look"
+                        tooltipText: root._sameName ? "Replaces the theme with this name" : ""
+                        uiScale: root.uiScale
+                        onTapped: root._save()
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: Looks.error !== ""
+                    text: Looks.error
+                    color: Theme.color1
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontCaption * root.uiScale
+                    wrapMode: Text.Wrap
+                }
+            }
+
+            InfoDivider {
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+            }
+
+            // ── Saved themes ─────────────────────────────────────
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                Layout.preferredHeight: 32 * root.uiScale
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "Your Themes"
+                    color: Theme.foreground
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * root.uiScale
+                    font.bold: true
+                }
+                NavTile {
+                    Layout.preferredWidth: 110 * root.uiScale
+                    Layout.preferredHeight: 32 * root.uiScale
+                    visible: Looks.undoName !== ""
+                    icon: "undo-2"
+                    label: "Undo"
+                    ready: !Looks.busy
+                    tooltipText: "Back to how it was before " + Looks.undoName
+                    uiScale: root.uiScale
+                    onTapped: Looks.undo()
+                }
+                NavTile {
+                    Layout.preferredWidth: 110 * root.uiScale
+                    Layout.preferredHeight: 32 * root.uiScale
+                    icon: "file-down"
+                    label: "Import"
+                    ready: !Looks.busy
+                    loading: Looks.busyAction === "import_look"
+                    tooltipText: "Add a theme from a .nisfere file"
+                    uiScale: root.uiScale
+                    onTapped: Looks.chooseImport(root.Window.window)
+                }
+            }
+
+            EmptyState {
+                Layout.fillWidth: true
+                visible: Looks.list.length === 0
+                uiScale: root.uiScale
+                icon: "wand-sparkles"
+                title: "No themes yet"
+                hint: "Set things up the way you like and save them above, or import a .nisfere file"
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                Layout.bottomMargin: 16 * root.uiScale
+                visible: Looks.list.length > 0
+                columns: 2
+                uniformCellWidths: true
+                columnSpacing: 14 * root.uiScale
+                rowSpacing: 14 * root.uiScale
+
+                Repeater {
+                    model: Looks.list
+
+                    LookCard {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 190 * root.uiScale
+                        look: modelData
+                        uiScale: root.uiScale
+                        onExportRequested: Looks.chooseExport(modelData, root.Window.window)
+                    }
+                }
+                // Keeps a single theme at the size of one column.
+                Item {
+                    Layout.fillWidth: true
+                    visible: Looks.list.length === 1
+                }
+            }
+        }
+    }
+}

@@ -40,7 +40,7 @@ Item {
         },
     ]
 
-    readonly property string _sourceLabel: ThemeState.sourceType === "static" ? "Static Theme" : "Dynamic (Wallpaper)"
+    readonly property string _sourceLabel: ThemeState.sourceType === "static" ? "Color Scheme" : "Dynamic (Wallpaper)"
     readonly property string _sourceValue: ThemeState.sourceType === "static" ? (ThemeState.sourceName || "—") : (ThemeState.wallpaper ? ThemeState.wallpaper.split("/").pop() : "—")
 
     ColumnLayout {
@@ -63,7 +63,7 @@ Item {
             InfoRow {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
-                label: ThemeState.sourceType === "static" ? "Theme" : "Wallpaper"
+                label: ThemeState.sourceType === "static" ? "Name" : "Wallpaper"
                 value: root._sourceValue
             }
             InfoRow {

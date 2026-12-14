@@ -25,9 +25,17 @@ class NisfereConfig:
         return self.nisfere_dir / "themes"
 
     @property
+    def looks_dir(self) -> Path:
+        return self.nisfere_dir / "looks"
+
+    @property
     def template_map_path(self) -> Path:
         return self.nisfere_dir / "templates.json"
 
     @property
     def state_path(self) -> Path:
         return self.cache_dir / "state.json"
+
+    @property
+    def look_undo_path(self) -> Path:
+        return self.cache_dir / "look_undo.json"

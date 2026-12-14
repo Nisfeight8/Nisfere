@@ -73,6 +73,9 @@ Singleton {
     property int dashboardTabsCurrentTab: 0
     property int dashboardTabsCurrentProductivityTab: 0
 
+    // ── "settings" component state ─────────────────────────────────────
+    property string settingsTab: "appearance" // a key of Settings.tabModel
+
     // ── "search" component state ───────────────────────────────────────
     // Deliberately PERSISTENT across close/reopen — lives here instead
     // of inside the component itself so it survives DrawerContentHost's

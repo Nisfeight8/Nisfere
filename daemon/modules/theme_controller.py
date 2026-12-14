@@ -235,6 +235,33 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                     }
                 )
 
+            # Whole looks, "Themes" in the shell. All of them answer with the
+            # new list, errors are sent by the handlers below.
+            case (
+                "get_looks"
+                | "save_look"
+                | "apply_look"
+                | "undo_look"
+                | "delete_look"
+                | "export_look"
+                | "import_look"
+            ):
+                name = ""
+                if action != "get_looks":
+                    name = await _run_exclusive(
+                        lambda: getattr(theme_manager, action)(**payload)
+                    )
+                await sock.send(
+                    {
+                        "type": "looks",
+                        "payload": {
+                            "action": action,
+                            "name": name,
+                            **await _run_exclusive(theme_manager.get_looks),
+                        },
+                    }
+                )
+
             case _:
                 logger.warning("Unknown theme action: '%s'", action)
 

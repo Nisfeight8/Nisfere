@@ -68,7 +68,21 @@ Singleton {
         function onThemeSet(success, name) {
             if (!success)
                 return;
-            root.send("Theme", name + "  ·  " + Colors.mode, "preferences-desktop-theme");
+            root.send("Colors", name + "  ·  " + Colors.mode, "preferences-desktop-theme");
+        }
+    }
+
+    property Connections looksCon: Connections {
+        target: Looks
+
+        function onApplied(name) {
+            root.send("Theme", name, "preferences-desktop-theme");
+        }
+        function onImported(name) {
+            root.send("Theme added", name, "preferences-desktop-theme");
+        }
+        function onExported(path) {
+            root.send("Theme exported", path.replace(Quickshell.env("HOME"), "~"), "preferences-desktop-theme");
         }
     }
 

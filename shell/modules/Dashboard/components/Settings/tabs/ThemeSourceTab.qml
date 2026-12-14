@@ -59,7 +59,7 @@ Item {
                 Layout.rightMargin: 20 * root.uiScale
             }
 
-            // ── Static Themes ────────────────────────────────────
+            // ── Color schemes ────────────────────────────────────
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 20 * root.uiScale
@@ -67,7 +67,7 @@ Item {
                 spacing: 10 * root.uiScale
 
                 Text {
-                    text: "Static Themes"
+                    text: "Color Schemes"
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
@@ -76,7 +76,7 @@ Item {
 
                 SearchBar {
                     Layout.fillWidth: true
-                    placeholderText: "Search themes..."
+                    placeholderText: "Search color schemes..."
                     uiScale: root.uiScale
                     onTextChanged: root._themeSearch = text
                 }
@@ -88,7 +88,7 @@ Item {
                     visible: root.filteredThemes.length === 0
                     uiScale: root.uiScale
                     icon: noneAtAll ? "swatch-book" : "search-x"
-                    title: noneAtAll ? "No themes found" : "No matching themes"
+                    title: noneAtAll ? "No color schemes found" : "No matching color schemes"
                     hint: noneAtAll ? "" : "Try a different search"
                 }
 

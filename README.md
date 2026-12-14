@@ -19,6 +19,7 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 ## Features
 
 - **Dynamic theming** — colors extracted straight from your wallpaper (custom chroma extraction), or pick from a set of bundled static themes. Dark/light toggle, live-applies across the shell, Hyprland itself, and the embedded terminal.
+- **Your own themes** — save the wallpaper, colors, style, bar and window look together under a name, switch between them with one click, and undo it. Export one to a `.nisfere` file to share it, import the ones you get (Settings → Themes, stored in `~/.config/nisfere/looks`).
 - **Dropdown terminal** — multi-tab, built on an embedded [QMLTermWidget](https://github.com/Swordfish90/qmltermwidget) (own patched fork — see [Credits](#credits)), theme-aware, keyboard-triggered (`SUPER+grave` by default).
 - **Dock** — macOS-style: pinned + running apps together, click to focus (cycles through multiple windows of the same app), right-click to pin/unpin.
 - **Developer tools, built in**:

@@ -8,6 +8,7 @@ Rectangle {
     property alias text: input.text
     property alias input: input
     property string placeholderText: "Search..."
+    property string icon: "search"
     property bool showClearButton: true
     property real uiScale: 1.0
 
@@ -34,7 +35,7 @@ Rectangle {
         spacing: 8 * root.uiScale
 
         LucideIcon {
-            icon: "search"
+            icon: root.icon
             size: 15 * root.uiScale
             color: Theme.foreground
             opacity: 0.5

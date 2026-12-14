@@ -22,6 +22,11 @@ Item {
             key: "appearance"
         },
         {
+            icon: "wand-sparkles",
+            title: "Themes",
+            key: "looks"
+        },
+        {
             icon: "layout-grid",
             title: "Hyprland",
             key: "hyprland"
@@ -43,12 +48,13 @@ Item {
         },
         {
             icon: "paintbrush",
-            title: "Theme Source",
+            title: "Colors",
             key: "source"
         },
     ]
 
-    property int currentIndex: 0
+    // Remembered, so it comes back where it was.
+    readonly property int currentIndex: Math.max(0, root.tabModel.findIndex(tab => tab.key === ShellState.settingsTab))
     readonly property var currentTab: root.tabModel[root.currentIndex] ?? null
     readonly property string currentKey: root.currentTab ? root.currentTab.key : ""
 
@@ -88,7 +94,7 @@ Item {
                 menuModel: root.tabModel
                 currentIndex: root.currentIndex
                 uiScale: root.uiScale
-                onTabClicked: index => root.currentIndex = index
+                onTabClicked: index => ShellState.settingsTab = root.tabModel[index].key
             }
 
             // ── Content area — one Loader per tab, keyed on currentKey ──
@@ -132,6 +138,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         AppearanceTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "looks"
+                    visible: active
+                    sourceComponent: Component {
+                        LooksTab {
                             uiScale: root.uiScale
                         }
                     }

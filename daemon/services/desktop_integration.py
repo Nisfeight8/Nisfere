@@ -7,6 +7,7 @@ caller (ThemeManager), not here, so it stays in one place.
 """
 
 import logging
+import re
 import subprocess
 from pathlib import Path
 
@@ -23,6 +24,19 @@ class DesktopIntegration:
         subprocess.run(
             ["awww", "img", path, "--transition-type", "center"], check=False
         )
+
+    def has_font(self, family: str) -> bool:
+        try:
+            # As a property: in a plain pattern "-" and "," mean something.
+            escaped = re.sub(r"([\\\-:,])", r"\\\1", family)
+            result = subprocess.run(
+                ["fc-list", f":family={escaped}", "family"],
+                capture_output=True,
+                check=False,
+            )
+            return bool(result.stdout.strip())
+        except OSError:
+            return False
 
     def preview_wallpaper(self, path: str) -> None:
         subprocess.run(["awww", "img", path, "--transition-type", "none"], check=False)

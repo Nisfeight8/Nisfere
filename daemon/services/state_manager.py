@@ -90,7 +90,7 @@ _SHELL_ONLY_KEYS = {
 # actually reads {{ wallpaper }} or {{ mode }} (confirmed via grep), so
 # that duplication was removed entirely. They only exist at the
 # top-level ThemeState fields now.
-_PALETTE_KEYS = {
+PALETTE_KEYS = {
     "color0",
     "color1",
     "color2",
@@ -119,11 +119,11 @@ _PALETTE_KEYS = {
 
 def is_palette_key(key: str) -> bool:
     """True if `key` is a computed/derived palette value rather than a
-    durable user preference — see _PALETTE_KEYS above for the full
+    durable user preference — see PALETTE_KEYS above for the full
     reasoning. Use this (not a hardcoded list elsewhere) anywhere that
     needs to distinguish the two, so there's exactly one place that
     knows the difference."""
-    return key in _PALETTE_KEYS
+    return key in PALETTE_KEYS
 
 
 def validate_chroma_setting(key: str, value) -> None:
@@ -296,15 +296,15 @@ class StateManager:
         """
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
         data = json.dumps(state.to_dict(), indent=2)
-        self._write_atomic(self.state_path, data)
+        self.write_atomic(self.state_path, data)
         logger.debug("State saved -> %s", self.state_path)
         try:
-            self._write_atomic(self.backup_path, data)
+            self.write_atomic(self.backup_path, data)
         except OSError as e:
             logger.warning("Could not update the state backup: %s", e)
 
     @staticmethod
-    def _write_atomic(path: Path, data: str) -> None:
+    def write_atomic(path: Path, data: str) -> None:
         # A unique temp name, so two writers can never share one file.
         fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
         try:
@@ -349,7 +349,7 @@ class StateManager:
         """
         The subset of style.shared that's safe for a settings UI to
         list as editable durable preferences — excludes computed
-        palette values (see _PALETTE_KEYS/is_palette_key above), which
+        palette values (see PALETTE_KEYS/is_palette_key above), which
         get silently overwritten wholesale on the next wallpaper/theme
         change and would confuse a UI that treated them like ordinary
         persistent settings.
@@ -434,6 +434,8 @@ class StateManager:
         mode: str,
         source_type: str,
         source_name: str | None,
+        settings: dict | None = None,
+        chroma_settings: dict | None = None,
     ) -> ThemeState:
         """
         Merges new_values OVER the existing 'shared' scope ONLY —
@@ -442,6 +444,10 @@ class StateManager:
         changing wallpaper/theme used to reset general settings back
         to hardcoded defaults: a color/theme change now only ever
         touches the shared bucket, by construction.
+
+        The exception is applying a whole look: `settings` ({scope: {key:
+        value}}) and `chroma_settings` are merged in with the same save, so
+        the shell never sees the new colors with the old style.
         """
         existing = self.load()
         style = {
@@ -450,6 +456,8 @@ class StateManager:
             "hyprland": dict(existing.style.get("hyprland", {})) if existing else {},
         }
         style["shared"].update(new_values)
+        for scope, values in (settings or {}).items():
+            style[scope].update(values)
 
         state = ThemeState(
             wallpaper=wallpaper,
@@ -464,6 +472,7 @@ class StateManager:
             ),
             terminal_color_scheme=(existing.terminal_color_scheme if existing else ""),
         )
+        state.chroma_settings.update(chroma_settings or {})
         self.save(state)
         return state
 
