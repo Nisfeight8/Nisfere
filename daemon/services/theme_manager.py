@@ -180,7 +180,7 @@ class ThemeManager:
         for d in (
             self.config.nisfere_dir,
             self.config.templates_dir,
-            self.config.themes_dir,
+            self.config.color_schemes_dir,
             self.config.cache_dir,
         ):
             d.mkdir(parents=True, exist_ok=True)
@@ -350,9 +350,9 @@ class ThemeManager:
         mode — just a representative swatch for a picker UI. The mode
         toggle still determines which variant actually gets applied.
         """
-        d = self.config.themes_dir
+        d = self.config.color_schemes_dir
         if not d.exists():
-            logger.warning("Themes directory not found: %s", d)
+            logger.warning("Color schemes directory not found: %s", d)
             return []
 
         seen: set[str] = set()

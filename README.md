@@ -18,8 +18,8 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 
 ## Features
 
-- **Dynamic theming** — colors extracted straight from your wallpaper (custom chroma extraction), or pick from a set of bundled static themes. Dark/light toggle, live-applies across the shell, Hyprland itself, and the embedded terminal.
-- **Your own themes** — save the wallpaper, colors, style, bar and window look together under a name, switch between them with one click, and undo it. Export one to a `.nisfere` file to share it, import the ones you get, or install a ready-made one from [nisfere-themes](https://github.com/Nisfeight8/nisfere-themes) (Settings → Themes, stored in `~/.config/nisfere/looks`).
+- **Dynamic theming** — colors extracted straight from your wallpaper (custom chroma extraction), or pick from more than 60 bundled color schemes. Dark/light toggle, live-applies across the shell, Hyprland itself, and the embedded terminal.
+- **Your own themes** — save the wallpaper, colors, style, bar and window look together under a name, switch between them with one click, and undo it. Export one to a `.nisfere` file to share it, import the ones you get, or install a ready-made one from [nisfere-themes](https://github.com/Nisfeight8/nisfere-themes) (Settings → Themes, or type `@theme` in the launcher to switch; stored in `~/.config/nisfere/looks`).
 - **Dropdown terminal** — multi-tab, built on an embedded [QMLTermWidget](https://github.com/Swordfish90/qmltermwidget) (own patched fork — see [Credits](#credits)), theme-aware, keyboard-triggered (`SUPER+grave` by default).
 - **Dock** — macOS-style: pinned + running apps together, click to focus (cycles through multiple windows of the same app), right-click to pin/unpin.
 - **Developer tools, built in**:
@@ -80,7 +80,7 @@ git pull
 ./install.sh --update
 ```
 
-This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't install new packages or touch your dotfiles (`~/.config/hypr` and friends); run `./install.sh` without flags for those — it backs up the existing files first.
+This re-syncs the daemon, shell, templates, color schemes (yours stay) and icon theme. It doesn't install new packages or touch your dotfiles (`~/.config/hypr` and friends); run `./install.sh` without flags for those — it backs up the existing files first.
 
 **If something goes wrong:**
 - A failed install step prints the end of its log and the path to the full one
@@ -96,7 +96,7 @@ This re-syncs the daemon, shell, templates, themes and icon theme. It doesn't in
 | `SUPER + grave` (`` ` ``) | Toggle dropdown terminal |
 | `SUPER + D` | Dashboard |
 | `SUPER + N` | Control Center |
-| `SUPER + T` | Theme / color switcher |
+| `SUPER + T` | Color schemes |
 | `SUPER + Y` / `SUPER + Shift + Y` | Shell style picker / next style |
 | `SUPER + Shift + B` | Floating bar on / off |
 | `SUPER + W` | Wallpaper picker |
@@ -123,8 +123,8 @@ Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) 
 ## Configuration
 
 - Wallpapers: drop images into `~/Pictures/Wallpapers/`
-- Themes: `themes/` — JSON files, `<name>-dark.json`/`<name>-light.json`
-- Everything installed lives under `~/.config/nisfere` (daemon + shell + templates + themes), symlinked from `~/.config/quickshell`
+- Color schemes: `color-schemes/` — JSON files, `<name>-dark.json`/`<name>-light.json`
+- Everything installed lives under `~/.config/nisfere` (daemon + shell + templates + color schemes), symlinked from `~/.config/quickshell`
 
 ## Customization
 
@@ -132,9 +132,9 @@ Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) 
 
 `templates/` holds the Jinja2 templates that get rendered on every theme change (Hyprland config, GTK, the terminal's colorscheme, etc.), and `templates.json` maps each one to where it gets written. Drop your own `.template` file into `templates/`, add an entry to `templates.json` pointing at the file(s) it should render to, and the daemon renders it automatically alongside everything else — no code changes needed. Any `{{ variable }}` from the active theme's `colors`/`special` values (see below) is available inside it.
 
-### Your own color themes
+### Your own color schemes
 
-Drop a JSON file into `themes/`, named `<your-theme-name>-dark.json` or `<your-theme-name>-light.json` (both, if you want it selectable in either mode) — it shows up in the theme picker automatically, no registration needed elsewhere. Shape:
+Drop a JSON file into `~/.config/nisfere/color-schemes/`, named `<name>-dark.json` and `<name>-light.json` (both, so that the light mode switch works) — it shows up in the color scheme picker automatically, no registration needed elsewhere. Shape:
 
 ```json
 {
@@ -180,4 +180,5 @@ A few things planned but not built yet:
 ## Credits
 
 - [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org) — this shell wouldn't exist without either
+- [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes) — the source of many of the bundled color schemes, with small changes for contrast. Each one belongs to its own author
 - [Swordfish90/qmltermwidget](https://github.com/Swordfish90/qmltermwidget) — the embedded terminal is built on this; nisfere uses its own small patched fork (fixes a live-colorscheme-reload bug upstream doesn't have fixed yet) — see `packaging/qmltermwidget-nisfere/`

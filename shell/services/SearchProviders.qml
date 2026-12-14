@@ -475,10 +475,19 @@ Singleton {
         {
             id: "colors",
             keyword: "@color",
-            label: "Color Themes",
+            label: "Color Schemes",
             icon: "pipette",
             pushOnActivate: false,
             component: null // set from CentralLauncher.qml, same reason as "apps"
+        },
+        {
+            // The user's saved themes, "looks" in the code (see Looks).
+            id: "looks",
+            keyword: "@theme",
+            label: "Themes",
+            icon: "wand-sparkles",
+            pushOnActivate: false,
+            component: null // LooksPanel, see SearchComponent
         },
         {
             id: "style",

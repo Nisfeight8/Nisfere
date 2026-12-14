@@ -1,0 +1,29 @@
+{
+  "alpha": 100,
+  "special": {
+    "background": "#eff1f5",
+    "foreground": "#4c4f69",
+    "cursor": "#9e4f89",
+    "accent": "#9e4f89",
+    "backgroundAlt": "#e2e4ea",
+    "foregroundAlt": "#696c82"
+  },
+  "colors": {
+    "color0": "#e2e4ea",
+    "color1": "#d20f39",
+    "color2": "#3d9a29",
+    "color3": "#bb7718",
+    "color4": "#1e66f5",
+    "color5": "#c563ab",
+    "color6": "#179299",
+    "color7": "#4c4f69",
+    "color8": "#8b8d9a",
+    "color9": "#e7103f",
+    "color10": "#3e9b29",
+    "color11": "#b67a27",
+    "color12": "#3878f6",
+    "color13": "#b671a3",
+    "color14": "#17949b",
+    "color15": "#35374a"
+  }
+}

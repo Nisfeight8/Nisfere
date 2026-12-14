@@ -65,7 +65,7 @@ Singleton {
                 outline: false,
                 opacity: 1,
                 outlineStrength: 0,
-                cardOpacity: 1,
+                cardOpacity: 0.6,
                 cardTint: 0.09,
                 cardGradient: false,
                 filledControls: true,

@@ -6,7 +6,7 @@ import qs.services
 LookPreview {
     id: root
 
-    selected: Looks.busyAction === "apply_look" ? Looks.busyId === look.id : Looks.isCurrent(look)
+    selected: Looks.isSelected(look)
 
     signal exportRequested
 

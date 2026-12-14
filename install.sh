@@ -3,13 +3,13 @@
 # install.sh — Nisfere shell installer
 #
 # Installs: Hyprland config, qtengine, GTK settings (all from
-# dots/), the daemon + Quickshell shell + templates/themes
+# dots/), the daemon + Quickshell shell + templates/color-schemes
 # (~/.config/nisfere), all required packages (via yay), fonts,
 # systemd --user socket-activated service for the daemon, XDG user
 # dirs, and a first-run default theme apply.
 #
 # Run from the root of the nisfere repo (the folder containing
-# daemon/, dots/, shell/, templates/, themes/, templates.json).
+# daemon/, dots/, shell/, templates/, color-schemes/, templates.json).
 #
 # Usage:
 #   ./install.sh            normal (fresh) run — packages, dotfiles,
@@ -19,7 +19,7 @@
 #                           just to sanity-check paths/package list.
 #   ./install.sh --update   for machines that already have nisfere
 #                           installed — re-syncs daemon/shell/
-#                           templates/themes from this checkout,
+#                           templates/color-schemes from this checkout,
 #                           refreshes the Papirus icon copy and
 #                           restarts the daemon + Quickshell to pick
 #                           up the change, but skips EVERYTHING that's
@@ -247,7 +247,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
     warn "DRY RUN — no packages will be installed, no files written, nothing enabled. Just printing what would happen."
 fi
 if [[ $UPDATE_MODE -eq 1 ]]; then
-    log "UPDATE MODE — skipping packages/dotfiles/prompts, only re-syncing daemon/shell/templates/themes/icons and restarting the daemon + Quickshell."
+    log "UPDATE MODE — skipping packages/dotfiles/prompts, only re-syncing daemon/shell/templates/color-schemes/icons and restarting the daemon + Quickshell."
     if [[ ! -d "$NISFERE_DIR" ]]; then
         err "--update given, but $NISFERE_DIR doesn't exist yet — run a normal (non --update) install first."
         exit 1
@@ -447,13 +447,40 @@ install_zsh
 
 fi # end one-time setup (UPDATE_MODE -eq 0)
 
-step "Syncing daemon + shell + templates/themes -> $NISFERE_DIR"
+# The folder is replaced, but the color schemes the user has added stay.
+# It was called "themes" in older versions.
+sync_color_schemes() {
+    local dst="$NISFERE_DIR/color-schemes"
+    local old_name="$NISFERE_DIR/themes"
+    local own file
+    own="$(mktemp -d)"
+
+    for file in "$old_name"/*.json "$dst"/*.json; do
+        [[ -f "$file" && ! -e "$REPO_DIR/color-schemes/${file##*/}" ]] || continue
+        cp "$file" "$own/"
+        log "Keeping your color scheme ${file##*/}"
+    done
+
+    copy_backed_up "$REPO_DIR/color-schemes" "$dst"
+    for file in "$own"/*.json; do
+        [[ -f "$file" ]] || continue
+        run cp "$file" "$dst/"
+    done
+    rm -rf "$own"
+
+    if [[ -e "$old_name" || -L "$old_name" ]]; then
+        run mv "$old_name" "$old_name.bak-$(date +%s)"
+        prune_backups "$old_name"
+    fi
+}
+
+step "Syncing daemon + shell + templates/color-schemes -> $NISFERE_DIR"
 run mkdir -p "$NISFERE_DIR"
 copy_backed_up "$REPO_DIR/daemon" "$NISFERE_DIR/daemon"
 run rm -f "$NISFERE_DIR/daemon/output.log" "$NISFERE_DIR/daemon/output2.log"
 copy_backed_up "$REPO_DIR/shell" "$NISFERE_DIR/shell"
 copy_backed_up "$REPO_DIR/templates" "$NISFERE_DIR/templates"
-copy_backed_up "$REPO_DIR/themes" "$NISFERE_DIR/themes"
+sync_color_schemes
 copy_backed_up "$REPO_DIR/templates.json" "$NISFERE_DIR/templates.json"
 
 QUICKSHELL_DEFAULT_DIR="$HOME/.config/quickshell"

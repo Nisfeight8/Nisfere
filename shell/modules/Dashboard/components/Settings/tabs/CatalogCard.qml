@@ -11,7 +11,7 @@ LookPreview {
     readonly property bool _installing: Looks.busyAction === "install_look" && Looks.busyId === look.id
 
     hint: "by " + look.author
-    selected: _installed !== null && (Looks.busyAction === "apply_look" ? Looks.busyId === _installed.id : Looks.isCurrent(_installed))
+    selected: _installed !== null && Looks.isSelected(_installed)
 
     onTapped: {
         if (!_installed)

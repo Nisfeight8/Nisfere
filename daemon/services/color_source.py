@@ -52,14 +52,14 @@ class ColorSource:
 
     def load_static(self, theme_name: str, mode: str = "dark") -> dict:
         """
-        Loads a color JSON from ~/.config/nisfere/themes/.
+        Loads a color JSON from ~/.config/nisfere/color-schemes/.
         Resolution order:
           1. {theme_name}-{mode}.json  (e.g. tokyo-night-dark.json)
           2. {theme_name}.json         (mode-agnostic fallback)
         """
         candidates = [
-            self.config.themes_dir / f"{theme_name}-{mode}.json",
-            self.config.themes_dir / f"{theme_name}.json",
+            self.config.color_schemes_dir / f"{theme_name}-{mode}.json",
+            self.config.color_schemes_dir / f"{theme_name}.json",
         ]
         for path in candidates:
             if path.exists():
@@ -82,7 +82,7 @@ class ColorSource:
         {name: "#rrggbb"} dict directly (no nested "special"/"colors"
         keys the way the old external wallust CLI's JSON did) — this
         still handles that OLD nested shape too, for static theme
-        JSONs under themes/ that were authored in that format.
+        JSONs under color-schemes/ that were authored in that format.
         """
         vars_dict: dict = {}
 

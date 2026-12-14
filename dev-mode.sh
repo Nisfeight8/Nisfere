@@ -6,7 +6,7 @@
 # it yourself and see live output).
 #
 # Run install.sh once first — this only toggles daemon/shell/
-# templates/themes/templates.json, it doesn't touch packages, the
+# templates/color-schemes/templates.json, it doesn't touch packages, the
 # systemd unit files themselves, or dots/{qtengine,gtk-*,systemd}
 # (those rarely change once set up).
 #
@@ -22,7 +22,7 @@ NISFERE_DIR="$HOME/.config/nisfere"
 
 # What gets toggled — same set install.sh installs from the repo root
 # (not the dots/ ones, those stay as-is either way).
-ITEMS=(daemon shell templates themes templates.json)
+ITEMS=(daemon shell templates color-schemes templates.json)
 
 log()  { echo -e "\033[1;34m[nisfere-dev]\033[0m $*"; }
 warn() { echo -e "\033[1;33m[nisfere-dev]\033[0m $*"; }

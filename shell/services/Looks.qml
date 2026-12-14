@@ -140,6 +140,10 @@ Singleton {
             return false;
         return _matches(look.colors, ThemeState.shared) && _matches(look.settings.shared, ThemeState.shared) && _matches(look.settings.shell, ThemeState.shell) && _matches(look.settings.hyprland, ThemeState.hyprland);
     }
+    // The same for the UI: one that is being applied counts already.
+    function isSelected(look) {
+        return busyAction === "apply_look" ? busyId === look.id : isCurrent(look);
+    }
     function _matches(wanted, current) {
         return Object.keys(wanted).every(key => wanted[key] === current[key]);
     }

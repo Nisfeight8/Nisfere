@@ -28,8 +28,8 @@ class NisfereConfig:
         return self.nisfere_dir / "templates"
 
     @property
-    def themes_dir(self) -> Path:
-        return self.nisfere_dir / "themes"
+    def color_schemes_dir(self) -> Path:
+        return self.nisfere_dir / "color-schemes"
 
     @property
     def looks_dir(self) -> Path:

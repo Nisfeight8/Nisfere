@@ -46,6 +46,7 @@ FloatingPanel 1.0 FloatingPanel.qml
 PreviewCard 1.0 PreviewCard.qml
 StylePreview 1.0 StylePreview.qml
 LayoutPreview 1.0 LayoutPreview.qml
+LookPreview 1.0 LookPreview.qml
 ScreenLayoutPreview 1.0 ScreenLayoutPreview.qml
 FooterDrawer 1.0 FooterDrawer.qml
 

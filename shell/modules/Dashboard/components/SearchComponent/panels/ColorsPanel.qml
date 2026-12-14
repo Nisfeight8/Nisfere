@@ -90,14 +90,14 @@ Item {
             Column {
                 spacing: 2 * root.uiScale
                 Text {
-                    text: "Color Themes"
+                    text: "Color Schemes"
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontTitle * root.uiScale
                     font.bold: true
                 }
                 Text {
-                    text: root.loading ? "Loading..." : root.results.length + " themes available"
+                    text: root.loading ? "Loading..." : root.results.length + " color schemes available"
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontCaption * root.uiScale
@@ -145,8 +145,8 @@ Item {
             results: root.results
             loading: root.loading
             uiScale: root.uiScale
-            loadingText: "Loading themes..."
-            emptyText: "No matching themes"
+            loadingText: "Loading color schemes..."
+            emptyText: "No matching color schemes"
             emptyHint: "Try a different search"
             maxListHeight: 400 * root.uiScale
             onResultActivated: (r, index) => {
