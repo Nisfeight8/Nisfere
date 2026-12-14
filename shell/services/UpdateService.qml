@@ -23,6 +23,12 @@ Singleton {
         root.updateLog = [...root.updateLog, line].slice(-root._maxLogLines);
     }
 
+    // The daemon remembers the last check, so it can be from another day.
+    function _formatCheckTime(date) {
+        const isToday = date.toDateString() === new Date().toDateString();
+        return Qt.formatDateTime(date, isToday ? "HH:mm" : "d MMM HH:mm");
+    }
+
     signal updatesLoaded(int count)
     signal updateLogLine(string line, string status)
 
@@ -35,7 +41,7 @@ Singleton {
                 root.updates = payload.updates ?? [];
                 root.count = payload.count ?? 0;
                 root.updateRunning = payload.updateRunning ?? false;
-                root.lastCheck = payload.checkedAt ? Qt.formatTime(new Date(payload.checkedAt * 1000), "HH:mm") : "";
+                root.lastCheck = payload.checkedAt ? root._formatCheckTime(new Date(payload.checkedAt * 1000)) : "";
                 // A cached answer is not the result of a check.
                 if (!payload.cached) {
                     root.loading = false;

@@ -92,6 +92,9 @@ async def main() -> None:
 
     logger.info("Nisfere Daemon started")
 
+    # Not in the wait() below, which ends the daemon when any task ends.
+    login_check = asyncio.create_task(update_manager.check_after_login(sock))
+
     async with server:
         done, pending = await asyncio.wait(
             [
@@ -101,6 +104,7 @@ async def main() -> None:
             ],
             return_when=asyncio.FIRST_COMPLETED,
         )
+        login_check.cancel()
         for task in pending:
             task.cancel()
         # If it wasn't a normal shutdown, exit with an error: systemd only
