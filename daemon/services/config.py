@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -14,6 +15,12 @@ class NisfereConfig:
     )
     cache_dir: Path = field(
         default_factory=lambda: Path("~/.cache/nisfere").expanduser()
+    )
+    # Where the ready-made themes are, see LookCatalog. The variable is for
+    # trying out a local copy: NISFERE_CATALOG=file:///path/to/nisfere-themes
+    catalog_url: str = field(
+        default_factory=lambda: os.environ.get("NISFERE_CATALOG")
+        or "https://raw.githubusercontent.com/Nisfeight8/nisfere-themes/main"
     )
 
     @property

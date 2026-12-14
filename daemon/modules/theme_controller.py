@@ -1,7 +1,9 @@
 import asyncio
 import logging
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 
 from services.theme_manager import ThemeManager
 
@@ -21,6 +23,16 @@ async def _run_exclusive(fn, *args):
 
 _VALID_MODES = {"dark", "light"}
 _VALID_SCOPES = {"shared", "shell", "hyprland"}
+
+
+async def _install_look(catalog_id: str) -> str:
+    with tempfile.TemporaryDirectory(prefix="nisfere-") as directory:
+        # Not in the worker above: a slow download would hold up every
+        # other change.
+        path = await asyncio.to_thread(
+            theme_manager.catalog.download, catalog_id, Path(directory)
+        )
+        return await _run_exclusive(theme_manager.import_look, str(path), catalog_id)
 
 
 # ── Payload dataclasses ──────────────────────────────────────────────────────
@@ -245,9 +257,12 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 | "delete_look"
                 | "export_look"
                 | "import_look"
+                | "install_look"
             ):
                 name = ""
-                if action != "get_looks":
+                if action == "install_look":
+                    name = await _install_look(**payload)
+                elif action != "get_looks":
                     name = await _run_exclusive(
                         lambda: getattr(theme_manager, action)(**payload)
                     )
@@ -260,6 +275,12 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                             **await _run_exclusive(theme_manager.get_looks),
                         },
                     }
+                )
+
+            case "get_look_catalog":
+                entries = await asyncio.to_thread(theme_manager.catalog.get)
+                await sock.send(
+                    {"type": "look_catalog", "payload": {"looks": entries}}
                 )
 
             case _:

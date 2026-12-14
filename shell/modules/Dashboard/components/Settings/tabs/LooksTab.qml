@@ -8,6 +8,16 @@ Item {
     id: root
     property real uiScale: 1.0
 
+    // The ready-made themes instead of the user's own.
+    property bool _browsing: false
+    readonly property var _shown: _browsing ? LookCatalog.list : Looks.list
+
+    function _browse(on) {
+        _browsing = on;
+        if (on)
+            LookCatalog.fetch();
+    }
+
     readonly property var _sameName: Looks.findByName(nameField.text)
 
     function _save() {
@@ -116,7 +126,7 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "Your Themes"
+                    text: root._browsing ? "Ready-Made Themes" : "Your Themes"
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
@@ -136,6 +146,7 @@ Item {
                 NavTile {
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
+                    visible: !root._browsing
                     icon: "file-down"
                     label: "Import"
                     ready: !Looks.busy
@@ -144,15 +155,34 @@ Item {
                     uiScale: root.uiScale
                     onTapped: Looks.chooseImport(root.Window.window)
                 }
+                NavTile {
+                    Layout.preferredWidth: 110 * root.uiScale
+                    Layout.preferredHeight: 32 * root.uiScale
+                    icon: root._browsing ? "arrow-left" : "download"
+                    label: root._browsing ? "Back" : "Get More"
+                    tooltipText: root._browsing ? "Your themes" : "Ready-made themes to install"
+                    uiScale: root.uiScale
+                    onTapped: root._browse(!root._browsing)
+                }
             }
 
             EmptyState {
                 Layout.fillWidth: true
-                visible: Looks.list.length === 0
+                visible: !root._browsing && Looks.list.length === 0
                 uiScale: root.uiScale
                 icon: "wand-sparkles"
                 title: "No themes yet"
-                hint: "Set things up the way you like and save them above, or import a .nisfere file"
+                hint: "Set things up the way you like and save them above, or get a ready-made one"
+            }
+
+            EmptyState {
+                Layout.fillWidth: true
+                visible: root._browsing && LookCatalog.list.length === 0
+                uiScale: root.uiScale
+                loading: LookCatalog.loading
+                icon: LookCatalog.error !== "" ? "cloud-off" : "wand-sparkles"
+                title: LookCatalog.loading ? "Looking for themes..." : LookCatalog.error !== "" ? "No themes to show" : "No themes yet"
+                hint: LookCatalog.error
             }
 
             GridLayout {
@@ -160,14 +190,14 @@ Item {
                 Layout.leftMargin: 20 * root.uiScale
                 Layout.rightMargin: 20 * root.uiScale
                 Layout.bottomMargin: 16 * root.uiScale
-                visible: Looks.list.length > 0
+                visible: root._shown.length > 0
                 columns: 2
                 uniformCellWidths: true
                 columnSpacing: 14 * root.uiScale
                 rowSpacing: 14 * root.uiScale
 
                 Repeater {
-                    model: Looks.list
+                    model: root._browsing ? [] : Looks.list
 
                     LookCard {
                         required property var modelData
@@ -178,10 +208,21 @@ Item {
                         onExportRequested: Looks.chooseExport(modelData, root.Window.window)
                     }
                 }
+                Repeater {
+                    model: root._browsing ? LookCatalog.list : []
+
+                    CatalogCard {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 190 * root.uiScale
+                        look: modelData
+                        uiScale: root.uiScale
+                    }
+                }
                 // Keeps a single theme at the size of one column.
                 Item {
                     Layout.fillWidth: true
-                    visible: Looks.list.length === 1
+                    visible: root._shown.length === 1
                 }
             }
         }

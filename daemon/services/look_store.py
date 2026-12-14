@@ -253,6 +253,8 @@ class LookStore:
             "id": look_id,
             "name": str(data.get("name") or look_id)[:_MAX_NAME_LENGTH],
             "wallpaper": str(self._wallpaper(path, data)),
+            # Which theme of the catalog it is, "" for the user's own.
+            "catalog_id": str(data.get("catalog_id") or ""),
             **look,
         }
 
@@ -352,7 +354,7 @@ class LookStore:
         # Only what check_look() knows: where the wallpaper came from has
         # the user's name in it.
         data = {"format": _FORMAT, "name": look["name"], "wallpaper": copy}
-        data.update((key, look[key]) for key in look if key not in ("id", *data))
+        data.update((key, look[key]) for key in look if key not in ("id", "catalog_id", *data))
 
         part = None
         try:
@@ -374,7 +376,7 @@ class LookStore:
             raise ValueError(f"Cannot write the file: {e.strerror or e}") from e
         return target
 
-    def import_file(self, path: str, adapt) -> dict:
+    def import_file(self, path: str, adapt, catalog_id: str = "") -> dict:
         """
         Adds the look in a .nisfere file, under another name if there is one
         with the same. `adapt` gets the checked look, to change what this
@@ -397,7 +399,12 @@ class LookStore:
                     self._complete(
                         new,
                         target,
-                        {"name": name, "created": int(time.time()), **look},
+                        {
+                            "name": name,
+                            "created": int(time.time()),
+                            "catalog_id": catalog_id,
+                            **look,
+                        },
                         suffix,
                     )
         except FileNotFoundError:

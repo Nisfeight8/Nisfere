@@ -46,6 +46,12 @@ Singleton {
             look_id: id
         });
     }
+    // From LookCatalog.list.
+    function install(catalogId) {
+        _send("install_look", catalogId, {
+            catalog_id: catalogId
+        });
+    }
     function undo() {
         _send("undo_look", "", {});
     }
@@ -144,6 +150,8 @@ Singleton {
         error = "";
         busyAction = action;
         busyId = id;
+        // A download can take its time.
+        _timeout.interval = action === "install_look" ? 180000 : 10000;
         _timeout.restart();
         SocketService.sendCommand("theme", action, payload);
     }
@@ -155,7 +163,6 @@ Singleton {
     }
 
     property Timer _timeout: Timer {
-        interval: 10000
         onTriggered: root._finish("The daemon did not answer")
     }
 
@@ -173,7 +180,7 @@ Singleton {
                     root.saved(payload.name);
                 else if (payload.action === "apply_look")
                     root.applied(payload.name);
-                else if (payload.action === "import_look")
+                else if (payload.action === "import_look" || payload.action === "install_look")
                     root.imported(payload.name);
                 else if (payload.action === "export_look")
                     root.exported(payload.name);

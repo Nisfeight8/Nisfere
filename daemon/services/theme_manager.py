@@ -26,6 +26,7 @@ from .config import NisfereConfig
 from .color_source import ColorSource
 from .color_utils import filter_darken, filter_lighten
 from .desktop_integration import DesktopIntegration
+from .look_catalog import LookCatalog
 from .look_store import LookStore, capture, check_look
 from .state_manager import StateManager
 from .template_renderer import TemplateRenderer
@@ -170,6 +171,7 @@ class ThemeManager:
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
         self.looks = LookStore(self.config.looks_dir)
+        self.catalog = LookCatalog(self.config.catalog_url, self.config.cache_dir)
         self._background_jobs: dict[str, _LatestOnly] = {
             name: _LatestOnly() for name in ("papirus", "desktop")
         }
@@ -444,9 +446,9 @@ class ThemeManager:
         logger.info("Look exported: %s", target)
         return str(target)
 
-    def import_look(self, path: str) -> str:
+    def import_look(self, path: str, catalog_id: str = "") -> str:
         """Only adds it to the list, nothing changes on the desktop."""
-        look = self.looks.import_file(path, self._adapt_look)
+        look = self.looks.import_file(path, self._adapt_look, catalog_id)
         logger.info("Look imported: %s", look["name"])
         return look["name"]
 
