@@ -158,12 +158,37 @@ Item {
                 NavTile {
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
+                    visible: root._browsing
+                    icon: "refresh-cw"
+                    label: "Refresh"
+                    ready: !Looks.busy
+                    loading: LookCatalog.loading
+                    tooltipText: "Look for new themes now"
+                    uiScale: root.uiScale
+                    onTapped: LookCatalog.fetch(true)
+                }
+                NavTile {
+                    Layout.preferredWidth: 110 * root.uiScale
+                    Layout.preferredHeight: 32 * root.uiScale
                     icon: root._browsing ? "arrow-left" : "download"
                     label: root._browsing ? "Back" : "Get More"
                     tooltipText: root._browsing ? "Your themes" : "Ready-made themes to install"
                     uiScale: root.uiScale
                     onTapped: root._browse(!root._browsing)
                 }
+            }
+
+            // With nothing to show, the empty state below says it.
+            Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                visible: root._browsing && LookCatalog.error !== "" && LookCatalog.list.length > 0
+                text: LookCatalog.error
+                color: Theme.color1
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
+                wrapMode: Text.Wrap
             }
 
             EmptyState {

@@ -14,13 +14,16 @@ Singleton {
     // Why the list could not be downloaded, empty if it could.
     property string error: ""
 
-    function fetch() {
+    // The daemon keeps the list for a while, `refresh` downloads it again.
+    function fetch(refresh = false) {
         if (loading)
             return;
         loading = true;
         error = "";
         _timeout.restart();
-        SocketService.sendCommand("theme", "get_look_catalog", {});
+        SocketService.sendCommand("theme", "get_look_catalog", {
+            refresh: refresh
+        });
     }
     function _finish(message) {
         _timeout.stop();

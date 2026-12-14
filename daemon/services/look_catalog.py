@@ -73,9 +73,12 @@ class LookCatalog:
         self._entries: list[dict] = []
         self._fetched_at = 0.0
 
-    def get(self) -> list[dict]:
-        """The themes, each with the path of its preview ("" if it failed)."""
-        if not self._entries or time.monotonic() - self._fetched_at > _KEEP_SECONDS:
+    def get(self, refresh: bool = False) -> list[dict]:
+        """
+        The themes, each with the path of its preview ("" if it failed). The
+        list is kept for a while, `refresh` downloads it again.
+        """
+        if refresh or not self._entries or time.monotonic() - self._fetched_at > _KEEP_SECONDS:
             self._entries = self._fetch()
             self._fetched_at = time.monotonic()
         return self._entries

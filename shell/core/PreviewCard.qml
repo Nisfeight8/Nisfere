@@ -15,8 +15,19 @@ Item {
     property bool highlighted: false
     property bool showHint: true
     required property real uiScale
+    // Buttons on top of the card, if it has any: clicks on and right around
+    // them are not for the card.
+    property Item controls: null
 
     signal tapped
+
+    function _onControls(position) {
+        if (!controls)
+            return false;
+        const at = root.mapToItem(controls, position);
+        const around = 6 * uiScale;
+        return at.x >= -around && at.y >= -around && at.x <= controls.width + around && at.y <= controls.height + around;
+    }
 
     implicitWidth: 200 * uiScale
     implicitHeight: 150 * uiScale
@@ -96,6 +107,11 @@ Item {
     }
     TapHandler {
         id: tap
-        onTapped: root.tapped()
+        // By position: a button can be disabled or gone by the time its click
+        // gets here, so its hover state says nothing.
+        onTapped: eventPoint => {
+            if (!root._onControls(eventPoint.position))
+                root.tapped();
+        }
     }
 }

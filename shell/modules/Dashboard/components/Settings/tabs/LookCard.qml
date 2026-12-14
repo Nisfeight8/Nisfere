@@ -10,9 +10,9 @@ LookPreview {
 
     signal exportRequested
 
-    // The buttons are inside the card, so their clicks arrive here too.
+    controls: buttons
     onTapped: {
-        if (!deleteButton.isHovered && !exportButton.isHovered && !selected)
+        if (!selected)
             Looks.apply(look.id);
     }
 
@@ -23,6 +23,7 @@ LookPreview {
     }
 
     Row {
+        id: buttons
         anchors {
             top: parent.top
             right: parent.right
@@ -32,7 +33,6 @@ LookPreview {
         visible: cardHover.hovered || deleteButton.armed
 
         IconButton {
-            id: exportButton
             enabled: !Looks.busy
             icon: "share"
             size: 26 * root.uiScale

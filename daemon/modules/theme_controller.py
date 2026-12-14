@@ -278,7 +278,7 @@ async def handle_command(action: str, payload: dict, sock) -> None:
                 )
 
             case "get_look_catalog":
-                entries = await asyncio.to_thread(theme_manager.catalog.get)
+                entries = await asyncio.to_thread(theme_manager.catalog.get, **payload)
                 await sock.send(
                     {"type": "look_catalog", "payload": {"looks": entries}}
                 )
