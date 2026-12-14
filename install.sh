@@ -709,14 +709,18 @@ elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     log "Detected an active Hyprland session — reloading config."
     run hyprctl reload
 
+    # Same allocator settings as dots/hypr/modules/autostart.lua, which
+    # explains them. Without them quickshell uses about twice the memory.
+    QUICKSHELL_ENV="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+
     if [[ $UPDATE_MODE -eq 1 ]] && pgrep -x quickshell >/dev/null 2>&1; then
         log "Restarting Quickshell to pick up the updated shell..."
         run pkill -x quickshell
         sleep 0.3
-        run bash -c "mkdir -p '$HOME/.cache/nisfere' && quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
+        run bash -c "mkdir -p '$HOME/.cache/nisfere' && $QUICKSHELL_ENV quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
     elif ! pgrep -x quickshell >/dev/null 2>&1; then
         log "Quickshell isn't running — starting it in the background."
-        run bash -c "mkdir -p '$HOME/.cache/nisfere' && quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
+        run bash -c "mkdir -p '$HOME/.cache/nisfere' && $QUICKSHELL_ENV quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
     else
         log "Quickshell is already running — leaving it as is."
     fi

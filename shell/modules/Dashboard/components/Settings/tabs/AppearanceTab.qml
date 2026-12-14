@@ -78,6 +78,9 @@ Item {
                             visible: AvatarService.hasAvatar
                             source: AvatarService.hasAvatar ? AvatarService.avatarPath : ""
                             fillMode: Image.PreserveAspectCrop
+                            // Decode near the shown size, not the photo's full size.
+                            sourceSize.width: width * 2
+                            sourceSize.height: height * 2
                             asynchronous: true
                         }
                         LucideIcon {
