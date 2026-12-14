@@ -24,11 +24,11 @@ from PIL import Image
 
 from .config import NisfereConfig
 from .color_source import ColorSource
-from .color_utils import filter_darken, filter_lighten
+from .color_utils import filter_darken, filter_lighten, palette_for_mode
 from .desktop_integration import DesktopIntegration
 from .look_catalog import LookCatalog
 from .look_store import LookStore, capture, check_look
-from .state_manager import StateManager
+from .state_manager import PALETTE_KEYS, StateManager
 from .template_renderer import TemplateRenderer
 
 logger = logging.getLogger(__name__)
@@ -276,12 +276,69 @@ class ThemeManager:
 
         if state.source_type == "static" and state.source_name:
             success = self.set_colors(state.source_name, new_mode)
-        elif state.wallpaper:
+        elif self._is_from_wallpaper(state):
             success = self.set_wallpaper(state.wallpaper, True, new_mode)
         else:
-            success = False
+            success = self._switch_own_palette(state, new_mode)
 
         return {"success": success, "mode": new_mode}
+
+    def _is_from_wallpaper(self, state) -> bool:
+        """
+        Whether the current colors are what the current wallpaper gives.
+        They aren't with a look that has its own palette, or if the
+        wallpaper was changed without the colors.
+        """
+        if not state.wallpaper:
+            return False
+        try:
+            extracted = self.colors.extract_dynamic(
+                state.wallpaper, state.mode, **state.chroma_settings
+            )
+        except (OSError, ValueError) as e:
+            logger.warning("Cannot read colors from the wallpaper: %s", e)
+            return False
+        current = state.style.get("shared", {})
+        return all(
+            current.get(key) == color
+            for key, color in extracted.items()
+            if key != "borderColor"  # made from the background, see _apply_colors
+        )
+
+    def _switch_own_palette(self, state, new_mode: str) -> bool:
+        """
+        The same colors in the other mode. The original palette is kept, so
+        switching back gives exactly that one and not a copy of a copy.
+        """
+        shared = state.style.get("shared", {})
+        # borderColor is made from the background, see _apply_colors.
+        keys = PALETTE_KEYS - {"borderColor"}
+        try:
+            colors = {key: shared[key] for key in keys}
+            new_colors = palette_for_mode(colors, new_mode)
+        except (KeyError, ValueError, TypeError) as e:
+            logger.error("Cannot switch these colors to %s: %r", new_mode, e)
+            return False
+        new_origin = {"mode": state.mode, "colors": colors}
+
+        try:
+            origin = state.mode_origin
+            if (
+                origin
+                and origin["mode"] == new_mode
+                and palette_for_mode(origin["colors"], state.mode) == colors
+            ):
+                new_colors, new_origin = origin["colors"], None
+        except (KeyError, ValueError, TypeError, AttributeError) as e:
+            logger.warning("Ignoring the saved original palette: %r", e)
+        return self._apply_colors(
+            new_colors,
+            new_mode,
+            state.wallpaper,
+            "dynamic",
+            None,
+            mode_origin=new_origin,
+        )
 
     def preview_wallpaper(self, wallpaper_path: str) -> None:
         self.desktop.preview_wallpaper(wallpaper_path)
@@ -607,6 +664,7 @@ class ThemeManager:
         source_name: str | None,
         settings: dict | None = None,
         chroma_settings: dict | None = None,
+        mode_origin: dict | None = None,
     ) -> bool:
         try:
             shared_vars = self.colors.flatten(raw, mode)
@@ -629,6 +687,7 @@ class ThemeManager:
                 source_name,
                 settings,
                 chroma_settings,
+                mode_origin,
             )
 
             # Contrast-matched: Classic (black) on light backgrounds,

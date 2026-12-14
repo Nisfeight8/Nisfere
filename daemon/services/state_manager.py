@@ -178,6 +178,9 @@ class ThemeState:
                  wallpaper/mode/source_type, not a style/template
                  variable, so it lives at this top level rather than
                  inside style.shared.
+    mode_origin: {"mode", "colors"} of the palette that the light/dark
+                 switch made the current one from, None if it didn't. Any
+                 other color change drops it, see ThemeManager.toggle_mode.
     """
 
     wallpaper: str
@@ -191,6 +194,7 @@ class ThemeState:
         default_factory=lambda: {"shared": {}, "shell": {}, "hyprland": {}}
     )
     terminal_color_scheme: str = ""
+    mode_origin: dict | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -201,6 +205,7 @@ class ThemeState:
             "chroma_settings": self.chroma_settings,
             "style": self.style,
             "terminal_color_scheme": self.terminal_color_scheme,
+            "mode_origin": self.mode_origin,
         }
 
     @classmethod
@@ -233,6 +238,7 @@ class ThemeState:
             chroma_settings=chroma_settings,
             style=style,
             terminal_color_scheme=data.get("terminal_color_scheme", ""),
+            mode_origin=data.get("mode_origin"),
         )
 
 
@@ -436,6 +442,7 @@ class StateManager:
         source_name: str | None,
         settings: dict | None = None,
         chroma_settings: dict | None = None,
+        mode_origin: dict | None = None,
     ) -> ThemeState:
         """
         Merges new_values OVER the existing 'shared' scope ONLY —
@@ -471,6 +478,7 @@ class StateManager:
                 else dict(_DEFAULT_CHROMA_SETTINGS)
             ),
             terminal_color_scheme=(existing.terminal_color_scheme if existing else ""),
+            mode_origin=mode_origin,
         )
         state.chroma_settings.update(chroma_settings or {})
         self.save(state)
