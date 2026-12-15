@@ -28,6 +28,7 @@ Item {
 
         Glow {
             radius: parent.radius
+            surface: true
         }
         HardShadow {
             radius: parent.radius

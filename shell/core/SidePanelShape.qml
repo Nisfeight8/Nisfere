@@ -32,9 +32,10 @@ Item {
             anchors.fill: undefined
             x: root.invRadius
             y: root.invRadius
-            width: parent.width - x + Theme.glow
+            width: parent.width - x + Theme.haloReach
             height: parent.height - root.invRadius * 2 - root.bottomOffset
             radius: root.normalRadius
+            surface: true
         }
 
         // ── FILL ──────────────────────────────────────────────────────

@@ -38,10 +38,11 @@ Item {
         Glow {
             anchors.fill: undefined
             x: root.invRadius
-            y: -Theme.glow
-            width: parent.width - x + Theme.glow
+            y: -Theme.haloReach
+            width: parent.width - x + Theme.haloReach
             height: parent.height - root.invRadius - root.bottomOffset - y
             radius: root.normalRadius
+            surface: true
         }
 
         // ── FILL ──────────────────────────────────────────────────────

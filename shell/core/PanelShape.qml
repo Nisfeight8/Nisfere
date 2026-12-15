@@ -56,10 +56,11 @@ Item {
         Glow {
             anchors.fill: undefined
             x: root.invRadius
-            y: -Theme.glow
+            y: -Theme.haloReach
             width: parent.width - root.invRadius * 2
             height: parent.height - root.bottomOffset - y
             radius: root.normalRadius
+            surface: true
         }
 
         ShapePath {

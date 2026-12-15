@@ -29,8 +29,10 @@ PreviewCard {
 
         Glow {
             radius: parent.radius
-            blur: root.preset.glow * root.uiScale
-            visible: root.preset.glow > 0
+            blur: (root.preset.glow || root.preset.softShadow) * root.uiScale
+            offset.y: root.preset.glow ? 0 : root.preset.softShadow * 0.3 * root.uiScale
+            color: root.preset.glow ? Theme.glowColor : Theme.softShadowColor
+            visible: root.preset.glow > 0 || root.preset.softShadow > 0
         }
         HardShadow {
             x: root.preset.hardShadow * 0.7 * root.uiScale

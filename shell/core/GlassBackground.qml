@@ -18,7 +18,9 @@ Item {
 
     Glow {
         radius: root.bgRadius
-        on: root.glowing && root.strength === 1
+        surface: true
+        // Cards have the shadow, but only active ones light up.
+        on: root.strength === 1 && (root.glowing || Theme.glow === 0)
     }
     HardShadow {
         visible: Theme.hardShadow > 0 && root.strength === 1
@@ -28,7 +30,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.bgRadius
-        color: root._gradient ? Theme.backgroundAlt : Theme.tint(Theme.backgroundAlt, root.tint, root.tintStrength)
+        color: root._gradient ? Theme.backgroundAlt : Theme.tint(Theme.style.raisedCards ? Theme.raisedColor : Theme.backgroundAlt, root.tint, root.tintStrength)
         opacity: root.strength
         // From the tint to the second color, top to bottom.
         gradient: Theme.style.twoTone ? twoTone : null

@@ -47,6 +47,7 @@ local motions = {
     neon     = { time = 0.85, window = "popin 85%", curve = "md3_decel", workspace = "slide",         workspace_curve = "md3_decel" },
     terminal = { time = 0.4,  window = "popin 98%", curve = "md3_decel", workspace = "fade",          workspace_curve = "md3_decel" },
     aurora   = { time = 1.15, window = "popin 88%", curve = "soft",      workspace = "slidefade 15%", workspace_curve = "soft" },
+    paper    = { time = 0.9,  window = "popin 94%", curve = "md3_decel", workspace = "slidefade 10%", workspace_curve = "md3_decel" },
 }
 local motion = motions[vars.windowMotion] or motions.glass
 

@@ -26,6 +26,7 @@ Rectangle {
 
     Glow {
         radius: root.radius
+        surface: true
     }
     HardShadow {
         radius: root.radius
