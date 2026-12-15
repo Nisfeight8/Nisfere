@@ -79,6 +79,7 @@ _DEFAULT_SETTINGS: dict = {
         "shadowRenderPower": 4,
         "shadowOffset": 0,
         "windowGlow": 0,
+        "windowBorderGradient": False,
         "cursorTheme": "Bibata-Modern-Ice",
         "cursorSize": 24,
     },

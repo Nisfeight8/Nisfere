@@ -102,6 +102,12 @@ Item {
         height: _pill ? row.height : 3 * root.uiScale
         radius: Theme.roundEnds(height)
         color: _pill ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.18) : Theme.selected
+        gradient: Theme.style.twoTone ? accentFill : null
+
+        AccentGradient {
+            id: accentFill
+            alpha: Theme.filledControls ? 0.18 : 1
+        }
 
         Glow {
             radius: parent.radius

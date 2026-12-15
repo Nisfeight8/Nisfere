@@ -84,6 +84,7 @@ _SETTINGS: dict = {
         "shadowRenderPower": (_WHOLE, 1, 4),
         "shadowOffset": (_WHOLE, 0, 50),
         "windowGlow": (_WHOLE, 0, 50),
+        "windowBorderGradient": bool,
     },
 }
 
@@ -176,11 +177,12 @@ def check_look(data) -> dict:
             for key, rule in rules.items()
             if key in saved
         }
-    # Looks from before hard shadows and glow had neither. Without this they
+    # Looks from before hard shadows, glow and border gradients had none of them. Without this they
     # would keep those of whatever was in use.
     if "shadowEnabled" in settings["hyprland"]:
         settings["hyprland"].setdefault("shadowOffset", 0)
         settings["hyprland"].setdefault("windowGlow", 0)
+        settings["hyprland"].setdefault("windowBorderGradient", False)
 
     return {
         "mode": mode,

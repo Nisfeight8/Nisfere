@@ -30,6 +30,20 @@ Item {
         radius: root.bgRadius
         color: root._gradient ? Theme.backgroundAlt : Theme.tint(Theme.backgroundAlt, root.tint, root.tintStrength)
         opacity: root.strength
+        // From the tint to the second color, top to bottom.
+        gradient: Theme.style.twoTone ? twoTone : null
+
+        Gradient {
+            id: twoTone
+            GradientStop {
+                position: 0
+                color: Theme.tint(Theme.backgroundAlt, root.tint, root.tintStrength)
+            }
+            GradientStop {
+                position: 1
+                color: Theme.tint(Theme.backgroundAlt, Theme.accent2, root.tintStrength)
+            }
+        }
     }
 
     Rectangle {

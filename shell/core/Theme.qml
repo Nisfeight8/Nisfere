@@ -120,6 +120,22 @@ QtObject {
     // Separators and other neutral lines, always in the theme's color.
     readonly property color dividerColor: Qt.rgba(Colors.borderColor.r, Colors.borderColor.g, Colors.borderColor.b, _lineOpacity)
 
+    // The second color of the styles in two colors: the accent turned a
+    // little around the color wheel, towards violet, like the colors of an
+    // aurora. The window borders get the same from
+    // daemon/services/color_utils.py:partner_color.
+    readonly property color accent2: partnerColor(selected, Colors.color5)
+    function partnerColor(base, fallback) {
+        // Grey has no place on the wheel.
+        if (base.hslSaturation < 0.15)
+            return fallback;
+        // The shortest way to violet, at most a tenth of the wheel. Violet
+        // itself goes to blue.
+        const violet = 0.72;
+        const way = ((violet - base.hslHue + 1.5) % 1) - 0.5;
+        const turn = Math.abs(way) < 0.03 ? -0.12 : Math.max(-0.1, Math.min(0.1, way));
+        return Qt.hsla((base.hslHue + turn + 1) % 1, base.hslSaturation, base.hslLightness, base.a);
+    }
     readonly property color glowColor: Qt.rgba(selected.r, selected.g, selected.b, mode === "light" ? 0.45 : 0.55)
     // Darker than the accent, which can be almost the color of the lines.
     readonly property color shadowColor: tint(selected, mode === "light" ? Colors.foreground : Colors.background, mode === "light" ? 0.15 : 0.45)

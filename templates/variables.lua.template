@@ -3,13 +3,16 @@
     "foreground": foreground, "color1": color1, "color2": color2, "color3": color3,
     "color4": color4, "color5": color5, "color6": color6,
 } -%}
+{%- set border = borderColors.get(windowBorderColor, accent) -%}
 return {
     ------------------
     ---- COLORS ------
     ------------------
     bg_color              = "rgb({{ background | strip }})",
     fg_color              = "rgb({{ foreground | strip }})",
-    active_border         = "rgba({{ borderColors.get(windowBorderColor, accent) | strip }}ee)",
+    active_border         = "rgba({{ border | strip }}ee)",
+    -- The other end of the border's gradient, or "" for one color.
+    active_border_2       = "{% if windowBorderGradient | default(false) %}rgba({{ border | partner(color5) | strip }}ee){% endif %}",
     inactive_border       = "rgba({{ backgroundAlt | strip }}aa)",
     shadow_color          = "rgba(00000066)",
     ------------------

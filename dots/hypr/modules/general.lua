@@ -15,7 +15,10 @@ hl.config({
         
         -- Colors
         col = {
-            active_border = vars.active_border,
+            -- A gradient when the style has one (see shell/services/Styles.qml).
+            active_border = (vars.active_border_2 or "") ~= ""
+                and { colors = { vars.active_border, vars.active_border_2 }, angle = 45 }
+                or vars.active_border,
             inactive_border = vars.inactive_border,
         },
 

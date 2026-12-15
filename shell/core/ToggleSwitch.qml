@@ -14,6 +14,11 @@ Rectangle {
     height: 24 * uiScale
     radius: Theme.roundEnds(height)
     color: checked ? Theme.selected : Theme.backgroundAlt
+    gradient: Theme.style.twoTone && root.checked ? accentFill : null
+
+    AccentGradient {
+        id: accentFill
+    }
     border.width: checked ? 0 : Theme.style.lineWidth
     border.color: isHovered ? Theme.selected : Theme.borderColor
 

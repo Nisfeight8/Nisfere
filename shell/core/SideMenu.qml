@@ -41,6 +41,11 @@ Item {
                 // The selected one too, in the styles with filled controls.
                 readonly property bool _filled: isSelected && Theme.filledControls
                 color: _filled ? Theme.selected : Theme.foreground
+                gradient: Theme.style.twoTone && _filled ? accentFill : null
+
+                AccentGradient {
+                    id: accentFill
+                }
                 opacity: _filled ? 0.18 : isHovered && !isSelected ? 0.05 : 0
                 radius: Theme.radius
                 Behavior on opacity {

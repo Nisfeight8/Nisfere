@@ -5,6 +5,8 @@ Shared by TemplateRenderer (Jinja2 filters) and DesktopIntegration
 or stuck inside a single "does everything" service.
 """
 
+import colorsys
+
 
 def filter_strip(hex_val: str) -> str:
     return hex_val.lstrip("#") if isinstance(hex_val, str) else hex_val
@@ -35,6 +37,34 @@ def filter_lua_bool(value) -> str:
     """Python's str(True)/str(False) → 'True'/'False' (capitalized),
     but Lua needs lowercase true/false — this filter fixes that."""
     return "true" if value else "false"
+
+
+def partner_color(base: str, fallback: str) -> str:
+    """
+    The second color of the styles in two colors: base turned a little around
+    the color wheel, towards violet, like the colors of an aurora. Grey has no
+    place on the wheel, so it gets fallback. The same as Theme.partnerColor in
+    the shell.
+    """
+    value = base.strip().lstrip("#")
+    hue, lightness, saturation = colorsys.rgb_to_hls(*(int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+    if saturation < 0.15:
+        return fallback
+    hue = (hue + _partner_turn(hue)) % 1
+    r, g, b = colorsys.hls_to_rgb(hue, lightness, saturation)
+    return "#" + "".join(f"{round(c * 255):02x}" for c in (r, g, b))
+
+
+def _partner_turn(hue: float) -> float:
+    # The shortest way to violet, at most a tenth of the wheel. Violet
+    # itself goes to blue.
+    way = (_VIOLET - hue + 0.5) % 1 - 0.5
+    if abs(way) < 0.03:
+        return -0.12
+    return max(-0.1, min(0.1, way))
+
+
+_VIOLET = 0.72
 
 
 def hue_to_papirus_color(hue: float, pale: bool) -> str:

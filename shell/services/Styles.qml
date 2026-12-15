@@ -34,6 +34,9 @@ Singleton {
                 cardOpacity: 0.65,
                 cardTint: 0.06,
                 cardGradient: true,
+                // Cards and filled controls go from the accent to a second
+                // color of the scheme (Theme.accent2).
+                twoTone: false,
                 // Active controls: filled with the accent, or with an
                 // accent outline. With neither, only their icon shows it.
                 filledControls: false,
@@ -73,7 +76,8 @@ Singleton {
                     shadowEnabled: true,
                     shadowRange: 15,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             material: {
@@ -90,6 +94,7 @@ Singleton {
                 cardOpacity: 0.6,
                 cardTint: 0.09,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: true,
                 activeOutline: false,
                 solidButtons: true,
@@ -112,7 +117,8 @@ Singleton {
                     shadowEnabled: true,
                     shadowRange: 25,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             minimal: {
@@ -129,6 +135,7 @@ Singleton {
                 cardOpacity: 0.35,
                 cardTint: 0,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: false,
                 activeOutline: false,
                 solidButtons: true,
@@ -151,7 +158,8 @@ Singleton {
                     shadowEnabled: false,
                     shadowRange: 15,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             outline: {
@@ -168,6 +176,7 @@ Singleton {
                 cardOpacity: 0,
                 cardTint: 0,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: false,
                 activeOutline: true,
                 solidButtons: true,
@@ -190,7 +199,8 @@ Singleton {
                     shadowEnabled: false,
                     shadowRange: 15,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             frosted: {
@@ -207,6 +217,7 @@ Singleton {
                 cardOpacity: 0.6,
                 cardTint: 0.06,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: true,
                 activeOutline: false,
                 solidButtons: true,
@@ -229,7 +240,8 @@ Singleton {
                     shadowEnabled: true,
                     shadowRange: 25,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             manga: {
@@ -246,6 +258,7 @@ Singleton {
                 cardOpacity: 1,
                 cardTint: 0,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: true,
                 activeOutline: false,
                 solidButtons: true,
@@ -268,7 +281,8 @@ Singleton {
                     shadowEnabled: true,
                     shadowRange: 15,
                     shadowOffset: 7,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
                 }
             },
             neon: {
@@ -285,6 +299,7 @@ Singleton {
                 cardOpacity: 1,
                 cardTint: 0.06,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: false,
                 activeOutline: true,
                 solidButtons: true,
@@ -307,7 +322,8 @@ Singleton {
                     shadowEnabled: false,
                     shadowRange: 15,
                     shadowOffset: 0,
-                    windowGlow: 18
+                    windowGlow: 18,
+                    windowBorderGradient: false
                 }
             },
             terminal: {
@@ -324,6 +340,7 @@ Singleton {
                 cardOpacity: 0.3,
                 cardTint: 0,
                 cardGradient: false,
+                twoTone: false,
                 filledControls: true,
                 activeOutline: false,
                 solidButtons: true,
@@ -346,7 +363,49 @@ Singleton {
                     shadowEnabled: false,
                     shadowRange: 15,
                     shadowOffset: 0,
-                    windowGlow: 0
+                    windowGlow: 0,
+                    windowBorderGradient: false
+                }
+            },
+            aurora: {
+                label: "Aurora",
+                hint: "Soft shapes in two colors of the scheme",
+                radius: 26,
+                outline: false,
+                opacity: 1,
+                outlineStrength: 0,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
+                cardOpacity: 0.8,
+                cardTint: 0.14,
+                cardGradient: false,
+                twoTone: true,
+                filledControls: true,
+                activeOutline: false,
+                solidButtons: true,
+                buttonTint: 0.12,
+                hoverTint: 0.3,
+                hoverOutline: false,
+                pillButtons: true,
+                squareControls: false,
+                thickSliders: false,
+                consoleInput: false,
+                motion: {
+                    duration: 1.15,
+                    bounce: "some",
+                    open: [0.16, 1, 0.3, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 3,
+                    windowGapsIn: 8,
+                    windowGapsOut: 16,
+                    shadowEnabled: true,
+                    shadowRange: 30,
+                    shadowOffset: 0,
+                    windowGlow: 0,
+                    windowBorderGradient: true
                 }
             }
         })

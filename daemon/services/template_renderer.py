@@ -18,6 +18,7 @@ from .color_utils import (
     filter_lua_bool,
     filter_rgb,
     filter_strip,
+    partner_color,
 )
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,7 @@ class TemplateRenderer:
         self.env.filters["darken"] = filter_darken
         self.env.filters["rgb"] = filter_rgb
         self.env.filters["lua_bool"] = filter_lua_bool
+        self.env.filters["partner"] = partner_color
 
         self.template_map = self._load_template_map()
 

@@ -5,6 +5,7 @@ return {
     bg_color              = "rgb(1a1b26)",
     fg_color              = "rgb(c0caf5)",
     active_border         = "rgba(7aa2f7ee)",
+    active_border_2       = "",
     inactive_border       = "rgba(252630aa)",
     shadow_color          = "rgba(00000066)",
     ------------------

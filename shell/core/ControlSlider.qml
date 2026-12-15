@@ -34,6 +34,11 @@ Slider {
 
         Rectangle {
             color: control.isMuted ? control._mutedColor : control.progressColor
+            gradient: Theme.style.twoTone && !control.isMuted && Qt.colorEqual(control.progressColor, Theme.selected) ? accentFill : null
+
+            AccentGradient {
+                id: accentFill
+            }
             height: parent.height
             radius: parent.radius
             width: control.visualPosition * parent.width

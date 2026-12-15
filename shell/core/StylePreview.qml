@@ -76,6 +76,11 @@ PreviewCard {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 30 * root.uiScale
                     radius: filled && !root.preset.squareControls ? height / 2 : root._radius * 0.7
+                    gradient: filled && root.preset.twoTone ? accentFill : null
+
+                    AccentGradient {
+                        id: accentFill
+                    }
                     color: filled ? Theme.selected : root.preset.cardOpacity === 0 ? "transparent" : root.preset.glow > 0 ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.07) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.07)
                     border.width: root._outline
                     border.color: active && root.preset.activeOutline ? Theme.selected : root._outlineColor
