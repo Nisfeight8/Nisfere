@@ -52,6 +52,16 @@ Item {
             }
         }
 
+        // Around the panel itself, without the curves that join it to the edge.
+        Glow {
+            anchors.fill: undefined
+            x: root.invRadius
+            y: -Theme.glow
+            width: parent.width - root.invRadius * 2
+            height: parent.height - root.bottomOffset - y
+            radius: root.normalRadius
+        }
+
         ShapePath {
             fillColor: root.bgColor
             startX: 0

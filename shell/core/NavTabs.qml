@@ -100,8 +100,12 @@ Item {
         width: Math.abs(lead - trail) * _step + root._tabWidth - _inset * 2
         y: row.y + row.height - height
         height: _pill ? row.height : 3 * root.uiScale
-        radius: height / 2
+        radius: Theme.roundEnds(height)
         color: _pill ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.18) : Theme.selected
+
+        Glow {
+            radius: parent.radius
+        }
 
         Behavior on lead {
             Anim {

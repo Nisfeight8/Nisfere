@@ -402,7 +402,7 @@ Item {
                         background: Rectangle {
                             color: Theme.backgroundAlt
                             radius: Theme.radius / 2
-                            border.width: fontField.activeFocus ? 1 : Theme.widgetBorderWidth
+                            border.width: fontField.activeFocus ? Theme.style.lineWidth : Theme.widgetBorderWidth
                             border.color: fontField.activeFocus ? Theme.selected : Theme.borderColor
 
                             Behavior on border.color {

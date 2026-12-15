@@ -68,10 +68,12 @@ Item {
 
         // Cards keep their size while the search narrows
         // them down.
-        Row {
+        Grid {
             id: cards
+            readonly property real cardWidth: (width - spacing * (columns - 1)) / columns
+            readonly property real cardHeight: 130 * root.uiScale
             Layout.fillWidth: true
-            Layout.preferredHeight: 130 * root.uiScale
+            columns: 4
             spacing: 12 * root.uiScale
 
             Repeater {
@@ -80,8 +82,8 @@ Item {
                 StylePreview {
                     required property string modelData
                     visible: root.names.includes(modelData)
-                    width: (cards.width - cards.spacing * (Styles.names.length - 1)) / Styles.names.length
-                    height: cards.height
+                    width: cards.cardWidth
+                    height: cards.cardHeight
                     preset: Styles.get(modelData)
                     selected: ThemeActions.currentStyle === modelData
                     highlighted: root.names[root._index] === modelData
@@ -109,8 +111,8 @@ Item {
 
                 ScreenLayoutPreview {
                     required property string modelData
-                    width: (cards.width - cards.spacing * (Styles.names.length - 1)) / Styles.names.length
-                    height: cards.height
+                    width: cards.cardWidth
+                    height: cards.cardHeight
                     name: modelData
                     showHint: false
                     uiScale: root.uiScale

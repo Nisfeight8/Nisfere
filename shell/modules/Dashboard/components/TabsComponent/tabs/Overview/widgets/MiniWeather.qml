@@ -18,12 +18,12 @@ GlassCard {
     implicitWidth: baseCardWidth * uiScale
 
     anchors.fill: parent
-    clip: true
 
     readonly property real refSize: Math.min(miniWeatherCard.width, miniWeatherCard.height)
 
     ColumnLayout {
         id: mainLayout
+        clip: true
         anchors.fill: parent
         // anchors.margins: 10 * miniWeatherCard.uiScale
         spacing: 2 * miniWeatherCard.uiScale

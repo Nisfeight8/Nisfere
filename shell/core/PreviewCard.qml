@@ -42,9 +42,23 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMedium
-        color: (hover.hovered || root.highlighted) && !root.selected ? Theme.tint(Theme.background, Theme.foreground, 0.05) : Theme.background
-        border.width: root.selected ? 2 : 1
+        // Thick outlines look the same under the pointer, so there the fill
+        // and the shadow have to show it.
+        readonly property bool _bold: Theme.style.lineWidth > 1
+        color: {
+            if (_bold && hover.hovered)
+                return Theme.tint(Theme.background, Theme.selected, 0.28);
+            if (root.selected || !(hover.hovered || root.highlighted))
+                return Theme.background;
+            return _bold ? Theme.tint(Theme.background, Theme.selected, 0.1) : Theme.tint(Theme.background, Theme.foreground, 0.05);
+        }
+        border.width: Theme.style.lineWidth + (root.selected ? 1 : 0)
         border.color: root.selected ? Theme.selected : root.highlighted ? Theme.tint(Theme.borderColor, Theme.foreground, 0.6) : Theme.borderColor
+
+        HardShadow {
+            visible: Theme.hardShadow > 0 && hover.hovered
+            radius: parent.radius
+        }
 
         Behavior on color {
             AnimColor {

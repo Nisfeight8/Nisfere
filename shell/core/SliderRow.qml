@@ -25,7 +25,7 @@ RowLayout {
         border.width: Theme.widgetBorderWidth
         color: (root.isMuteable && root.isMuted) ? Theme.backgroundAlt : "transparent"
         height: 36 * root.uiScale
-        radius: width / 2
+        radius: Theme.roundEnds(width)
         width: 36 * root.uiScale
 
         Behavior on color {

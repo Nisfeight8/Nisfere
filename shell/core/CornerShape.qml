@@ -34,6 +34,16 @@ Item {
             yScale: root.cornerAtTop ? 1 : -1
         }
 
+        // Around the panel itself, without the curves that join it to the edge.
+        Glow {
+            anchors.fill: undefined
+            x: root.invRadius
+            y: -Theme.glow
+            width: parent.width - x + Theme.glow
+            height: parent.height - root.invRadius - root.bottomOffset - y
+            radius: root.normalRadius
+        }
+
         // ── FILL ──────────────────────────────────────────────────────
         ShapePath {
             fillColor: root.bgColor

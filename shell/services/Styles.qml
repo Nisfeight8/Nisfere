@@ -19,6 +19,16 @@ Singleton {
                 opacity: 1,
                 // How much stronger than the theme's own border color.
                 outlineStrength: 0,
+                // How much of the accent it takes.
+                outlineAccent: 0,
+                // How thick it is, in pixels.
+                lineWidth: 1,
+                // A solid copy behind cards and floating panels, this many
+                // pixels down and to the right. 0 is no shadow.
+                hardShadow: 0,
+                // How far the light of panels and active controls reaches,
+                // in pixels. 0 is no light.
+                glow: 0,
                 // Cards: how solid they are, how much of the accent they
                 // take, and whether it is a gradient or the same all over.
                 cardOpacity: 0.65,
@@ -37,6 +47,9 @@ Singleton {
                 hoverOutline: true,
                 // Buttons are always round at the ends.
                 pillButtons: false,
+                // What is round in the other styles (switches, active
+                // controls) gets the corners of the cards.
+                squareControls: false,
                 // Thick sliders with an upright handle (SliderTrack).
                 thickSliders: false,
                 // Motion: how long everything takes next to the normal,
@@ -55,7 +68,9 @@ Singleton {
                     windowGapsIn: 6,
                     windowGapsOut: 10,
                     shadowEnabled: true,
-                    shadowRange: 15
+                    shadowRange: 15,
+                    shadowOffset: 0,
+                    windowGlow: 0
                 }
             },
             material: {
@@ -65,6 +80,10 @@ Singleton {
                 outline: false,
                 opacity: 1,
                 outlineStrength: 0,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
                 cardOpacity: 0.6,
                 cardTint: 0.09,
                 cardGradient: false,
@@ -75,6 +94,7 @@ Singleton {
                 hoverTint: 0.34,
                 hoverOutline: false,
                 pillButtons: true,
+                squareControls: false,
                 thickSliders: true,
                 motion: {
                     duration: 1.1,
@@ -86,7 +106,9 @@ Singleton {
                     windowGapsIn: 6,
                     windowGapsOut: 12,
                     shadowEnabled: true,
-                    shadowRange: 25
+                    shadowRange: 25,
+                    shadowOffset: 0,
+                    windowGlow: 0
                 }
             },
             minimal: {
@@ -96,6 +118,10 @@ Singleton {
                 outline: true,
                 opacity: 1,
                 outlineStrength: 0,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
                 cardOpacity: 0.35,
                 cardTint: 0,
                 cardGradient: false,
@@ -106,6 +132,7 @@ Singleton {
                 hoverTint: 0.18,
                 hoverOutline: false,
                 pillButtons: false,
+                squareControls: false,
                 thickSliders: false,
                 motion: {
                     duration: 0.6,
@@ -117,7 +144,9 @@ Singleton {
                     windowGapsIn: 4,
                     windowGapsOut: 6,
                     shadowEnabled: false,
-                    shadowRange: 15
+                    shadowRange: 15,
+                    shadowOffset: 0,
+                    windowGlow: 0
                 }
             },
             outline: {
@@ -127,6 +156,10 @@ Singleton {
                 outline: true,
                 opacity: 1,
                 outlineStrength: 0.22,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
                 cardOpacity: 0,
                 cardTint: 0,
                 cardGradient: false,
@@ -137,6 +170,7 @@ Singleton {
                 hoverTint: 0.1,
                 hoverOutline: true,
                 pillButtons: false,
+                squareControls: false,
                 thickSliders: false,
                 motion: {
                     duration: 0.8,
@@ -148,7 +182,9 @@ Singleton {
                     windowGapsIn: 6,
                     windowGapsOut: 12,
                     shadowEnabled: false,
-                    shadowRange: 15
+                    shadowRange: 15,
+                    shadowOffset: 0,
+                    windowGlow: 0
                 }
             },
             frosted: {
@@ -158,6 +194,10 @@ Singleton {
                 outline: true,
                 opacity: 0.55,
                 outlineStrength: 0.15,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
                 cardOpacity: 0.6,
                 cardTint: 0.06,
                 cardGradient: false,
@@ -168,6 +208,7 @@ Singleton {
                 hoverTint: 0.3,
                 hoverOutline: false,
                 pillButtons: false,
+                squareControls: false,
                 thickSliders: false,
                 motion: {
                     duration: 1.35,
@@ -179,7 +220,85 @@ Singleton {
                     windowGapsIn: 8,
                     windowGapsOut: 14,
                     shadowEnabled: true,
-                    shadowRange: 25
+                    shadowRange: 25,
+                    shadowOffset: 0,
+                    windowGlow: 0
+                }
+            },
+            manga: {
+                label: "Manga",
+                hint: "Thick ink lines and hard shadows",
+                radius: 4,
+                outline: true,
+                opacity: 1,
+                outlineStrength: 0.85,
+                outlineAccent: 0,
+                lineWidth: 3,
+                hardShadow: 5,
+                glow: 0,
+                cardOpacity: 1,
+                cardTint: 0,
+                cardGradient: false,
+                filledControls: true,
+                activeOutline: false,
+                solidButtons: true,
+                buttonTint: 0,
+                hoverTint: 0.3,
+                hoverOutline: false,
+                pillButtons: false,
+                squareControls: true,
+                thickSliders: false,
+                motion: {
+                    duration: 0.55,
+                    bounce: "none",
+                    open: [0.1, 0.9, 0.1, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 3,
+                    windowGapsIn: 7,
+                    windowGapsOut: 14,
+                    shadowEnabled: true,
+                    shadowRange: 15,
+                    shadowOffset: 7,
+                    windowGlow: 0
+                }
+            },
+            neon: {
+                label: "Neon",
+                hint: "Lines that glow in the accent color",
+                radius: 14,
+                outline: true,
+                opacity: 1,
+                outlineStrength: 0,
+                outlineAccent: 0.6,
+                lineWidth: 2,
+                hardShadow: 0,
+                glow: 14,
+                cardOpacity: 1,
+                cardTint: 0.06,
+                cardGradient: false,
+                filledControls: false,
+                activeOutline: true,
+                solidButtons: true,
+                buttonTint: 0.04,
+                hoverTint: 0.2,
+                hoverOutline: true,
+                pillButtons: false,
+                squareControls: false,
+                thickSliders: false,
+                motion: {
+                    duration: 0.85,
+                    bounce: "some",
+                    open: [0.16, 1, 0.3, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 2,
+                    windowGapsIn: 8,
+                    windowGapsOut: 18,
+                    shadowEnabled: false,
+                    shadowRange: 15,
+                    shadowOffset: 0,
+                    windowGlow: 18
                 }
             }
         })

@@ -25,5 +25,14 @@ Item {
         color: root.bgColor
         border.width: Theme.widgetBorderWidth
         border.color: root.borderColor
+
+        Glow {
+            radius: parent.radius
+        }
+        HardShadow {
+            radius: parent.radius
+            toLeft: root.insetRight < Theme.hardShadow
+            upwards: root.insetBottom < Theme.hardShadow
+        }
     }
 }

@@ -9,6 +9,8 @@ BarTooltip 1.0 BarTooltip.qml
 CustomSlider 1.0 CustomSlider.qml
 ControlSlider 1.0 ControlSlider.qml
 GlassBackground 1.0 GlassBackground.qml
+HardShadow 1.0 HardShadow.qml
+Glow 1.0 Glow.qml
 ControlButton 1.0 ControlButton.qml
 CircularGauge 1.0 CircularGauge.qml
 MediaSlider 1.0 MediaSlider.qml

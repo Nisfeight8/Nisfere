@@ -27,7 +27,7 @@ Slider {
     background: Rectangle {
         color: control._thick ? "transparent" : control.trackColor
         height: (control._thick ? 40 : 24) * control.uiScale
-        radius: height / 2
+        radius: Theme.roundEnds(height)
         width: control.availableWidth
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
@@ -58,7 +58,7 @@ Slider {
         implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
         visible: !control._thick // SliderTrack draws its own
         opacity: (control.hovered || control.pressed) ? 1.0 : 0.0
-        radius: width / 2
+        radius: Theme.roundEnds(width)
         scale: (control.hovered || control.pressed) ? 1.0 : 0.5
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2

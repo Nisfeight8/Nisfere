@@ -22,4 +22,11 @@ Rectangle {
     color: Theme.background
     border.width: Theme.widgetBorderWidth
     border.color: Theme.borderColor
+
+    Glow {
+        radius: root.radius
+    }
+    HardShadow {
+        radius: root.radius
+    }
 }

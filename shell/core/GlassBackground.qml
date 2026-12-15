@@ -9,9 +9,21 @@ Item {
     property color tint: Theme.selected
     property real tintStrength: Theme.style.cardTint
     property real strength: Theme.style.cardOpacity
+    property int lineWidth: Theme.widgetBorderWidth
+    // Gives light, in the styles that have it.
+    property bool glowing: false
     anchors.fill: parent
 
     readonly property bool _gradient: Theme.style.cardGradient
+
+    Glow {
+        radius: root.bgRadius
+        on: root.glowing && root.strength === 1
+    }
+    HardShadow {
+        visible: Theme.hardShadow > 0 && root.strength === 1
+        radius: root.bgRadius
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -43,10 +55,10 @@ Item {
     // Outline
     Rectangle {
         anchors.fill: parent
-        visible: Theme.widgetBorderWidth > 0
+        visible: root.lineWidth > 0
         radius: root.bgRadius
         color: "transparent"
         border.color: Theme.borderColor
-        border.width: Theme.widgetBorderWidth
+        border.width: root.lineWidth
     }
 }

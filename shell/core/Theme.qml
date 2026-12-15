@@ -55,7 +55,7 @@ QtObject {
     readonly property int radius: StyleSettings.radius
     readonly property int barHeight: StyleSettings.barHeight
     readonly property int screenBorderSize: StyleSettings.screenBorderSize
-    readonly property int widgetBorderWidth: enableWidgetBorders ? 1 : 0
+    readonly property int widgetBorderWidth: enableWidgetBorders ? style.lineWidth : 0
 
     // ── Style → from Styles.qml ─────────────────────────────────────────
     // Corners: `radius` for cards and panels, the others for what is
@@ -65,6 +65,13 @@ QtObject {
     readonly property int radiusSmall: Math.round(radius * 0.4)
     readonly property int radiusButton: style.pillButtons ? 999 : radius
     readonly property bool filledControls: style.filledControls
+    // For what is round at the ends, unless the style is a square one.
+    function roundEnds(size) {
+        return style.squareControls ? Math.min(radius, size / 2) : size / 2;
+    }
+    // Behind a see-through card the light and the shadow would show through.
+    readonly property int glow: StyleSettings.widgetOpacity < 1 ? 0 : style.glow
+    readonly property int hardShadow: StyleSettings.widgetOpacity < 1 ? 0 : style.hardShadow
 
     // Plain buttons: without an outline they need a fill to be seen.
     readonly property color buttonColor: enableWidgetBorders ? "transparent" : Qt.rgba(foreground.r, foreground.g, foreground.b, 0.08)
@@ -105,13 +112,17 @@ QtObject {
         const picked = StyleSettings.outlineColor;
         if (picked !== "auto" && outlineColors.includes(picked))
             return tint(Colors.borderColor, root[picked], 0.6);
-        return tint(Colors.borderColor, Colors.foreground, preset.outlineStrength);
+        return tint(tint(Colors.borderColor, Colors.foreground, preset.outlineStrength), Colors.selected, preset.outlineAccent);
     }
     readonly property real _lineOpacity: Math.max(StyleSettings.widgetOpacity, 0.75)
     readonly property color _outline: outlineFor(style)
     property color borderColor: Qt.rgba(_outline.r, _outline.g, _outline.b, _lineOpacity)
     // Separators and other neutral lines, always in the theme's color.
     readonly property color dividerColor: Qt.rgba(Colors.borderColor.r, Colors.borderColor.g, Colors.borderColor.b, _lineOpacity)
+
+    readonly property color glowColor: Qt.rgba(selected.r, selected.g, selected.b, mode === "light" ? 0.45 : 0.55)
+    // Darker than the accent, which can be almost the color of the lines.
+    readonly property color shadowColor: tint(selected, mode === "light" ? Colors.foreground : Colors.background, mode === "light" ? 0.15 : 0.45)
 
     // Anything that opens over other content: see-through, the two would
     // be hard to tell apart.
@@ -152,7 +163,7 @@ QtObject {
     function hoverText(accent) {
         return style.hoverOutline ? accent : foreground;
     }
-    readonly property int hoverBorderWidth: style.hoverOutline ? 1 : widgetBorderWidth
+    readonly property int hoverBorderWidth: style.hoverOutline ? style.lineWidth : widgetBorderWidth
 
     // ── Full palette → from Colors.qml ─────────────────────────────
     property color color0: Colors.color0

@@ -16,7 +16,7 @@ PreviewCard {
 
     // The drawing is about half the real size.
     readonly property real _radius: preset.radius * 0.5 * uiScale
-    readonly property int _outline: preset.outline ? 1 : 0
+    readonly property int _outline: preset.outline ? Math.ceil(preset.lineWidth / 2) : 0
     readonly property color _outlineColor: Theme.outlineFor(preset)
 
     Rectangle {
@@ -26,6 +26,18 @@ PreviewCard {
         color: Qt.rgba(_fill.r, _fill.g, _fill.b, root.preset.cardOpacity * root.preset.opacity)
         border.width: root._outline
         border.color: root._outlineColor
+
+        Glow {
+            radius: parent.radius
+            blur: root.preset.glow * root.uiScale
+            visible: root.preset.glow > 0
+        }
+        HardShadow {
+            x: root.preset.hardShadow * 0.7 * root.uiScale
+            y: x
+            visible: root.preset.hardShadow > 0
+            radius: parent.radius
+        }
 
         // Stands in for the desktop behind a see-through style.
         Rectangle {
@@ -63,11 +75,16 @@ PreviewCard {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 30 * root.uiScale
-                    radius: filled ? height / 2 : root._radius * 0.7
-                    color: filled ? Theme.selected : root.preset.cardOpacity === 0 ? "transparent" : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.07)
+                    radius: filled && !root.preset.squareControls ? height / 2 : root._radius * 0.7
+                    color: filled ? Theme.selected : root.preset.cardOpacity === 0 ? "transparent" : root.preset.glow > 0 ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.07) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.07)
                     border.width: root._outline
                     border.color: active && root.preset.activeOutline ? Theme.selected : root._outlineColor
 
+                    Glow {
+                        radius: parent.radius
+                        blur: root.preset.glow * root.uiScale
+                        visible: root.preset.glow > 0 && control.active
+                    }
                     Rectangle {
                         x: 8 * root.uiScale
                         anchors.verticalCenter: parent.verticalCenter

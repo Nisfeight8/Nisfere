@@ -12,6 +12,8 @@ GlassCard {
     property string title: "Title"
     property real uiScale: 1.0
 
+    glowing: isActive
+
     signal clicked
     signal moreClicked
 
@@ -25,7 +27,7 @@ GlassCard {
     readonly property bool _filled: isActive && Theme.filledControls
     readonly property color _textColor: _filled ? Theme.accentText : Theme.foreground
 
-    radius: Theme.filledControls ? (isActive ? height / 2 : Theme.radiusMedium) : Theme.radius
+    radius: Theme.filledControls ? (isActive ? Theme.roundEnds(height) : Theme.radiusMedium) : Theme.radius
     Behavior on radius {
         Anim {
             type: Anim.StandardSmall
@@ -36,8 +38,9 @@ GlassCard {
         anchors.fill: parent
         radius: root.radius
         color: root._filled ? (root.isHovered ? Theme.tint(Theme.selected, Theme.accentText, 0.08) : Theme.selected) : root.isActive ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.07) : root.isHovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.04) : "transparent"
-        border.width: root.isActive && Theme.style.activeOutline ? 1 : 0
-        border.color: Theme.selected
+        // Over a fill, a thick outline has to be drawn again.
+        border.width: !root.isActive ? 0 : Theme.style.activeOutline ? Theme.style.lineWidth : Theme.style.lineWidth > 1 ? Theme.widgetBorderWidth : 0
+        border.color: Theme.style.activeOutline ? Theme.selected : Theme.borderColor
         Behavior on color {
             AnimColor {
                 type: Anim.FastEffects
@@ -66,7 +69,7 @@ GlassCard {
             Rectangle {
                 width: 42 * root.uiScale
                 height: 42 * root.uiScale
-                radius: width / 2
+                radius: Theme.roundEnds(width)
                 color: root._filled ? Qt.rgba(Theme.accentText.r, Theme.accentText.g, Theme.accentText.b, 0.15) : root.isActive ? Theme.selected : Theme.filledControls ? Theme.buttonColor : Theme.backgroundAlt
                 border.width: root.isActive ? 0 : Theme.widgetBorderWidth
                 border.color: Theme.borderColor

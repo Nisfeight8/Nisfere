@@ -132,6 +132,7 @@ Item {
             color: root.borderLineColor
             covers: root._covers
             origin: Qt.point(horizontal.x + x, horizontal.y + y)
+            desktopAfter: horizontal._atTop
         }
     }
 
@@ -165,6 +166,7 @@ Item {
             color: root.borderLineColor
             covers: root._covers
             origin: Qt.point(vertical.x + x, vertical.y + y)
+            desktopAfter: vertical._atLeft
         }
     }
 
@@ -202,6 +204,43 @@ Item {
             PathLine {
                 x: 0
                 y: 0
+            }
+        }
+        // The same light as along the lines, around the curve.
+        ShapePath {
+            strokeColor: "transparent"
+            startX: r
+            startY: 0
+            fillGradient: RadialGradient {
+                centerX: r
+                centerY: r
+                focalX: r
+                focalY: r
+                centerRadius: r
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: Math.max(0, 1 - Theme.glow / Math.max(1, r))
+                    color: Qt.alpha(Theme.glowColor, 0)
+                }
+                GradientStop {
+                    position: 1
+                    color: Theme.glow > 0 ? Theme.glowColor : "transparent"
+                }
+            }
+
+            PathArc {
+                direction: PathArc.Counterclockwise
+                radiusX: r
+                radiusY: r
+                x: 0
+                y: r
+            }
+            PathLine {
+                x: r
+                y: r
             }
         }
         ShapePath {

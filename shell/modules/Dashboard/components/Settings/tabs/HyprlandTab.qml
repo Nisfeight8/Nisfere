@@ -486,8 +486,69 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4 * root.uiScale
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Window Glow"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            text: glowSlider.value > 0 ? Math.round(glowSlider.value) + "px" : "Off"
+                            color: Theme.selected
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                            font.bold: true
+                        }
+                    }
+                    CustomSlider {
+                        id: glowSlider
+                        Layout.fillWidth: true
+                        uiScale: root.uiScale
+                        from: 0
+                        to: 40
+                        stepSize: 1
+                        value: root.hypr.windowGlow ?? 0
+                        onMoved: root._debouncedSet("windowGlow", Math.round(value))
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4 * root.uiScale
                     enabled: root.hypr.shadowEnabled ?? true
                     opacity: enabled ? 1.0 : 0.4
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Hard Shadow"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            text: shadowOffsetSlider.value > 0 ? Math.round(shadowOffsetSlider.value) + "px" : "Off"
+                            color: Theme.selected
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                            font.bold: true
+                        }
+                    }
+                    CustomSlider {
+                        id: shadowOffsetSlider
+                        Layout.fillWidth: true
+                        uiScale: root.uiScale
+                        from: 0
+                        to: 20
+                        stepSize: 1
+                        value: root.hypr.shadowOffset ?? 0
+                        onMoved: root._debouncedSet("shadowOffset", Math.round(value))
+                    }
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -508,6 +569,8 @@ Item {
                     }
                     CustomSlider {
                         id: shadowRangeSlider
+                        enabled: !(root.hypr.shadowOffset > 0)
+                        opacity: enabled ? 1 : 0.4
                         Layout.fillWidth: true
                         uiScale: root.uiScale
                         from: 0
@@ -536,6 +599,8 @@ Item {
                     }
                     CustomSlider {
                         id: shadowPowerSlider
+                        enabled: !(root.hypr.shadowOffset > 0)
+                        opacity: enabled ? 1 : 0.4
                         Layout.fillWidth: true
                         uiScale: root.uiScale
                         from: 1

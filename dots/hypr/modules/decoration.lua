@@ -2,6 +2,11 @@
 
 local vars = require("modules.variables")
 
+-- With an offset the shadow is a solid copy of the window, moved down and to
+-- the right, instead of a blur around it.
+local offset = vars.shadowOffset or 0
+local hard = offset > 0
+
 hl.config({
     decoration = {
         rounding = vars.windowRounding,
@@ -25,12 +30,31 @@ hl.config({
         -- Shadow settings
         shadow = {
             enabled = vars.shadowEnabled,
-            range = vars.shadowRange,
+            range = hard and 0 or vars.shadowRange,
             render_power = vars.shadowRenderPower,
-            color = vars.shadow_color,
-        }
+            color = hard and "rgb(000000)" or vars.shadow_color,
+            sharp = hard,
+            offset = { offset, offset },
+        },
     }
 })
+
+-- Light around the active window, in the color of its border. Only set when
+-- used: older versions of Hyprland don't have it.
+local glow = vars.windowGlow or 0
+if glow > 0 then
+    hl.config({
+        decoration = {
+            glow = {
+                enabled = true,
+                range = glow,
+                render_power = 3,
+                color = vars.active_border,
+                color_inactive = "rgba(00000000)",
+            }
+        }
+    })
+end
 
 -- Blur behind the shell, only while its panels are see-through. The shell
 -- is one layer as big as the screen: ignore_alpha leaves out the parts

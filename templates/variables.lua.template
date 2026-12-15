@@ -54,6 +54,8 @@ return {
     shadowEnabled         = {{ shadowEnabled | lua_bool }},
     shadowRange           = {{ shadowRange }},
     shadowRenderPower     = {{ shadowRenderPower }},
+    shadowOffset          = {{ shadowOffset | default(0) }},
+    windowGlow            = {{ windowGlow | default(0) }},
     ------------------
     ---- MISC --------
     ------------------

@@ -45,7 +45,7 @@ Item {
             height: 40 * root.uiScale
             radius: Theme.radius
             color: Theme.backgroundAlt
-            border.width: input.activeFocus ? 1 : Theme.widgetBorderWidth
+            border.width: input.activeFocus ? Theme.style.lineWidth : Theme.widgetBorderWidth
             border.color: input.activeFocus ? Theme.selected : Theme.borderColor
             Behavior on border.color {
                 AnimColor {

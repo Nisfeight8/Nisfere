@@ -24,7 +24,7 @@ Slider {
         height: implicitHeight
         implicitHeight: (control._thick ? 20 : 8) * control.uiScale
         implicitWidth: 150 * control.uiScale
-        radius: height / 2
+        radius: Theme.roundEnds(height)
         width: control.availableWidth
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
@@ -53,7 +53,7 @@ Slider {
         color: control.pressed || control.hovered ? Theme.foreground : control.progressColor
         implicitHeight: 16 * control.uiScale
         implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
-        radius: width / 2
+        radius: Theme.roundEnds(width)
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2
 

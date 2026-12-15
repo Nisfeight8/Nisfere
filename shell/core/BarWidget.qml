@@ -77,6 +77,8 @@ Item {
 
         GlassBackground {
             visible: root.useGradient
+            // Thick lines don't fit right inside those of an island.
+            lineWidth: Theme.floatingBar && Theme.widgetBorderWidth > 1 ? 0 : Theme.widgetBorderWidth
         }
 
         Grid {

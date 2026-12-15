@@ -53,7 +53,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             width: 42 * content.uiScale
             height: 42 * content.uiScale
-            radius: width / 2
+            radius: Theme.roundEnds(width)
             color: Theme.backgroundAlt
             border.color: Theme.borderColor
             border.width: Theme.widgetBorderWidth
@@ -130,7 +130,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: !Theme.style.thickSliders
-                    radius: height / 2
+                    radius: Theme.roundEnds(height)
                     color: Theme.foreground
                     opacity: 0.12
                 }
@@ -143,7 +143,7 @@ Item {
                         top: parent.top
                         bottom: parent.bottom
                     }
-                    radius: height / 2
+                    radius: Theme.roundEnds(height)
                     color: content.osdMutedFlag ? Theme.foreground : Theme.selected
                     opacity: content.osdMutedFlag ? 0.35 : 1.0
                     width: Math.max(height, parent.width * (content.osdMutedFlag ? 0.0 : content.osdValueNum))

@@ -49,6 +49,8 @@ return {
     shadowEnabled         = true,
     shadowRange           = 15,
     shadowRenderPower     = 4,
+    shadowOffset          = 0,
+    windowGlow            = 0,
     ------------------
     ---- MISC --------
     ------------------

@@ -8,6 +8,7 @@ Item {
 
     property alias radius: glass.bgRadius
     property alias tint: glass.tint
+    property alias glowing: glass.glowing
     property alias tintStrength: glass.tintStrength
 
     GlassBackground {

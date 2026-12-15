@@ -62,6 +62,8 @@ _HYPRLAND_ONLY_KEYS = {
     "shadowEnabled",
     "shadowRange",
     "shadowRenderPower",
+    "shadowOffset",
+    "windowGlow",
     "cursorTheme",
     "cursorSize",
 }
