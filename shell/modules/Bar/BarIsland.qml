@@ -18,7 +18,8 @@ Rectangle {
     height: _vertical ? cluster.height + padding * 2 : _thickness
     x: _vertical ? Math.round((parent.width - width) / 2) : cluster.x - padding
     y: _vertical ? cluster.y - padding : Math.round((parent.height - height) / 2)
-    radius: Math.min(Theme.radius + (_thickness - Theme.barWidgetHeight(hostWindow.screen)) / 2, _thickness / 2)
+    // Square stays square: no corner to follow around.
+    radius: Theme.radius === 0 ? 0 : Math.min(Theme.radius + (_thickness - Theme.barWidgetHeight(hostWindow.screen)) / 2, _thickness / 2)
     color: Theme.background
     border.width: Theme.widgetBorderWidth
     border.color: Theme.borderColor

@@ -194,7 +194,7 @@ GlassCard {
                         anchors.centerIn: parent
                         width: monthGrid.cellSize
                         height: monthGrid.cellSize
-                        radius: monthGrid.cellSize / 2
+                        radius: Theme.roundEnds(monthGrid.cellSize)
                         color: model.today ? Theme.selected : (parent.isHovered ? Theme.foreground : "transparent")
 
                         // NOTE: this Behavior had no opacity binding to

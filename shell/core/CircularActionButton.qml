@@ -31,7 +31,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         width: root.diameter * root.uiScale
         height: root.diameter * root.uiScale
-        radius: width / 2
+        radius: Theme.roundEnds(width)
         scale: tap.pressed ? 0.94 : 1
 
         color: root.isActive ? root.activeColor : root.isHovered ? Theme.hoverFill(root.hoverColor, Theme.tint(Theme.background, root.hoverColor, 0.4)) : Theme.buttonFill(Theme.selected, Theme.background)

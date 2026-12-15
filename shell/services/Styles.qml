@@ -52,6 +52,9 @@ Singleton {
                 squareControls: false,
                 // Thick sliders with an upright handle (SliderTrack).
                 thickSliders: false,
+                // Search fields like a command line: a prompt and a block
+                // cursor.
+                consoleInput: false,
                 // Motion: how long everything takes next to the normal,
                 // how much it overshoots ("none", "some" or "lots"), and
                 // the curve panels open with. How windows move is in
@@ -96,6 +99,7 @@ Singleton {
                 pillButtons: true,
                 squareControls: false,
                 thickSliders: true,
+                consoleInput: false,
                 motion: {
                     duration: 1.1,
                     bounce: "lots",
@@ -134,6 +138,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                consoleInput: false,
                 motion: {
                     duration: 0.6,
                     bounce: "none",
@@ -172,6 +177,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                consoleInput: false,
                 motion: {
                     duration: 0.8,
                     bounce: "none",
@@ -210,6 +216,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                consoleInput: false,
                 motion: {
                     duration: 1.35,
                     bounce: "none",
@@ -248,6 +255,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: true,
                 thickSliders: false,
+                consoleInput: false,
                 motion: {
                     duration: 0.55,
                     bounce: "none",
@@ -286,6 +294,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                consoleInput: false,
                 motion: {
                     duration: 0.85,
                     bounce: "some",
@@ -299,6 +308,45 @@ Singleton {
                     shadowRange: 15,
                     shadowOffset: 0,
                     windowGlow: 18
+                }
+            },
+            terminal: {
+                label: "Terminal",
+                hint: "Square, flat and quick, like a console",
+                radius: 0,
+                outline: true,
+                opacity: 1,
+                outlineStrength: 0.12,
+                outlineAccent: 0,
+                lineWidth: 1,
+                hardShadow: 0,
+                glow: 0,
+                cardOpacity: 0.3,
+                cardTint: 0,
+                cardGradient: false,
+                filledControls: true,
+                activeOutline: false,
+                solidButtons: true,
+                buttonTint: 0,
+                hoverTint: 0.22,
+                hoverOutline: false,
+                pillButtons: false,
+                squareControls: true,
+                thickSliders: false,
+                consoleInput: true,
+                motion: {
+                    duration: 0.4,
+                    bounce: "none",
+                    open: [0.2, 1, 0.3, 1, 1, 1]
+                },
+                windows: {
+                    windowBorderSize: 1,
+                    windowGapsIn: 3,
+                    windowGapsOut: 6,
+                    shadowEnabled: false,
+                    shadowRange: 15,
+                    shadowOffset: 0,
+                    windowGlow: 0
                 }
             }
         })

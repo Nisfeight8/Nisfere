@@ -45,6 +45,7 @@ local motions = {
     frosted  = { time = 1.35, window = "popin 90%", curve = "soft",      workspace = "slidefade 20%", workspace_curve = "soft" },
     manga    = { time = 0.55, window = "popin 92%", curve = "md3_decel", workspace = "slide",         workspace_curve = "md3_decel" },
     neon     = { time = 0.85, window = "popin 85%", curve = "md3_decel", workspace = "slide",         workspace_curve = "md3_decel" },
+    terminal = { time = 0.4,  window = "popin 98%", curve = "md3_decel", workspace = "fade",          workspace_curve = "md3_decel" },
 }
 local motion = motions[vars.windowMotion] or motions.glass
 
