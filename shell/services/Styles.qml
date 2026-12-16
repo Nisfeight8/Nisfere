@@ -115,7 +115,7 @@ Singleton {
                 motion: {
                     duration: 1.1,
                     bounce: "lots",
-                    open: [0.05, 0.7, 0.1, 1, 1, 1]
+                    open: [0.25, 0.9, 0.3, 1, 1, 1]
                 },
                 windows: {
                     windowBorderSize: 0,
@@ -156,9 +156,9 @@ Singleton {
                 thickSliders: false,
                 consoleInput: false,
                 motion: {
-                    duration: 0.6,
+                    duration: 0.7,
                     bounce: "none",
-                    open: [0.2, 0.8, 0.2, 1, 1, 1]
+                    open: [0.25, 0.9, 0.3, 1, 1, 1]
                 },
                 windows: {
                     windowBorderSize: 1,
@@ -285,9 +285,9 @@ Singleton {
                 thickSliders: false,
                 consoleInput: false,
                 motion: {
-                    duration: 0.55,
+                    duration: 0.7,
                     bounce: "none",
-                    open: [0.1, 0.9, 0.1, 1, 1, 1]
+                    open: [0.25, 0.9, 0.3, 1, 1, 1]
                 },
                 windows: {
                     windowBorderSize: 3,
@@ -371,9 +371,9 @@ Singleton {
                 thickSliders: false,
                 consoleInput: true,
                 motion: {
-                    duration: 0.4,
+                    duration: 0.6,
                     bounce: "none",
-                    open: [0.2, 1, 0.3, 1, 1, 1]
+                    open: [0.25, 0.9, 0.3, 1, 1, 1]
                 },
                 windows: {
                     windowBorderSize: 1,

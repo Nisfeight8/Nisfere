@@ -7,6 +7,24 @@ local vars = require("modules.variables")
 local offset = vars.shadowOffset or 0
 local hard = offset > 0
 
+-- Light around the active window, in the color of its border. Hyprland's own
+-- glow only shines inwards, over the window, so this is the shadow instead:
+-- that one only goes outwards. Other windows keep the normal shadow, or none.
+local glow = not hard and (vars.windowGlow or 0) or 0
+local glowing = glow > 0
+local glow_color = (vars.active_border or ""):gsub("%x%x%)$", "99)")
+
+local shadow_range = vars.shadowRange
+local shadow_power = vars.shadowRenderPower
+local shadow_color = vars.shadow_color
+local shadow_inactive = nil
+if hard then
+    shadow_range, shadow_color = 0, "rgb(000000)"
+elseif glowing then
+    shadow_range, shadow_power, shadow_color = glow, 3, glow_color
+    shadow_inactive = vars.shadowEnabled and vars.shadow_color or "rgba(00000000)"
+end
+
 hl.config({
     decoration = {
         rounding = vars.windowRounding,
@@ -29,32 +47,16 @@ hl.config({
 
         -- Shadow settings
         shadow = {
-            enabled = vars.shadowEnabled,
-            range = hard and 0 or vars.shadowRange,
-            render_power = vars.shadowRenderPower,
-            color = hard and "rgb(000000)" or vars.shadow_color,
+            enabled = vars.shadowEnabled or glowing,
+            range = shadow_range,
+            render_power = shadow_power,
+            color = shadow_color,
+            color_inactive = shadow_inactive,
             sharp = hard,
             offset = { offset, offset },
         },
     }
 })
-
--- Light around the active window, in the color of its border. Only set when
--- used: older versions of Hyprland don't have it.
-local glow = vars.windowGlow or 0
-if glow > 0 then
-    hl.config({
-        decoration = {
-            glow = {
-                enabled = true,
-                range = glow,
-                render_power = 3,
-                color = vars.active_border,
-                color_inactive = "rgba(00000000)",
-            }
-        }
-    })
-end
 
 -- Blur behind the shell, only while its panels are see-through. The shell
 -- is one layer as big as the screen: ignore_alpha leaves out the parts
