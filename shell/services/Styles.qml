@@ -199,7 +199,7 @@ Singleton {
                 thickSliders: false,
                 consoleInput: false,
                 motion: {
-                    duration: 0.8,
+                    duration: 0.9,
                     bounce: "none",
                     open: [0.2, 0.9, 0.2, 1, 1, 1]
                 },
@@ -328,7 +328,7 @@ Singleton {
                 thickSliders: false,
                 consoleInput: false,
                 motion: {
-                    duration: 0.85,
+                    duration: 0.95,
                     bounce: "some",
                     open: [0.16, 1, 0.3, 1, 1, 1]
                 },
