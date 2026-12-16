@@ -104,9 +104,11 @@ PanelWindow {
     GlassBackground {
         anchors.fill: parent
         strength: 0.65 // the desktop stays visible in every style
+        // Pushes the desktop toward the theme's background, so that its text
+        // stands out on any wallpaper: darker in dark themes, lighter in light ones.
         Rectangle {
             anchors.fill: parent
-            color: "black"
+            color: Theme.mode === "light" ? "white" : "black"
             opacity: 0.4
         }
     }
@@ -130,14 +132,14 @@ PanelWindow {
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontDisplay * powerMenu.uiScale
                 font.bold: true
-                color: Theme.selected
+                color: Theme.foreground
                 Layout.alignment: Qt.AlignHCenter
             }
             Text {
                 text: SystemInfo.osName + " • " + SystemInfo.uptime
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontTitle * powerMenu.uiScale
-                color: Theme.selected
+                color: Theme.foreground
                 opacity: 0.7
                 Layout.alignment: Qt.AlignHCenter
             }
