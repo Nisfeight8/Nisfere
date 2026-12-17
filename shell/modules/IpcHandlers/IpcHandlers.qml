@@ -21,6 +21,21 @@ Item {
         }
     }
 
+    // Moving the desktop widgets around (see WallpaperOverlay).
+    IpcHandler {
+        target: "desktop"
+
+        function edit(): void {
+            ShellState.desktopEditing = true;
+        }
+        function done(): void {
+            ShellState.desktopEditing = false;
+        }
+        function toggle(): void {
+            ShellState.desktopEditing = !ShellState.desktopEditing;
+        }
+    }
+
     IpcHandler {
         target: "overview"
 

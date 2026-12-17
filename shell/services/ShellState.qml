@@ -65,6 +65,10 @@ Singleton {
     // empty, PLUS the ability to type and get results, which the
     // search-bar-less version could never offer. No use case lost.)
     property bool dashboardOpened: false
+
+    // The user is moving the desktop widgets around (see WallpaperOverlay):
+    // the first screen dims and takes the mouse and the keyboard.
+    property bool desktopEditing: false
     property string dashboardActiveComponent: "tabs"
     // How long a closing drawer needs to be fully gone.
     property int drawerDelayInterval: AnimTokens.durationSpatialExit + 50

@@ -1,0 +1,103 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// The widgets that can sit on the desktop, over the wallpaper. Each one has
+// its own shell settings, named after its key: desktopWeather (shown or not),
+// desktopWeatherSize ("small" or "large") and desktopWeatherX/Y (where it is).
+// Plain values, because those are what the daemon keeps.
+//
+// X and Y go from 0 to 1 across the room left on the screen, so 0 and 1 are
+// its edges: a widget there stays there in any size and on any screen.
+Singleton {
+    id: root
+
+    // Moving them around. See WallpaperOverlay.
+    signal positionsReset
+
+    readonly property var _defaultPositions: ({
+            clock: Qt.point(0.5, 0.08),
+            weather: Qt.point(0, 0),
+            system: Qt.point(1, 0),
+            media: Qt.point(0, 1),
+            calendar: Qt.point(1, 1)
+        })
+
+    readonly property var kinds: [
+        {
+            key: "clock",
+            title: "Clock",
+            icon: "clock",
+            hint: "Time and date over the wallpaper",
+            sizes: false
+        },
+        {
+            key: "weather",
+            title: "Weather",
+            icon: "cloud-sun",
+            hint: "Now, and the next days when large",
+            sizes: true
+        },
+        {
+            key: "system",
+            title: "System",
+            icon: "cpu",
+            hint: "Processor, memory and disk",
+            sizes: true
+        },
+        {
+            key: "media",
+            title: "Media",
+            icon: "music",
+            hint: "What is playing, with its controls",
+            sizes: true
+        },
+        {
+            key: "calendar",
+            title: "Calendar",
+            icon: "calendar",
+            hint: "Today, or the whole month when large",
+            sizes: true
+        }
+    ]
+
+    function _setting(key) {
+        return "desktop" + key.charAt(0).toUpperCase() + key.slice(1);
+    }
+
+    // Only the clock is there before the user picks anything: it always was.
+    function isOn(key) {
+        return ThemeState.shell[_setting(key)] ?? key === "clock";
+    }
+
+    function isLarge(key) {
+        return ThemeState.shell[_setting(key) + "Size"] === "large";
+    }
+
+    function setOn(key, on) {
+        ThemeActions.setSetting(_setting(key), on, "shell");
+    }
+
+    function setLarge(key, large) {
+        ThemeActions.setSetting(_setting(key) + "Size", large ? "large" : "small", "shell");
+    }
+
+    function position(key) {
+        const shell = ThemeState.shell;
+        const fallback = _defaultPositions[key];
+        return Qt.point(shell[_setting(key) + "X"] ?? fallback.x, shell[_setting(key) + "Y"] ?? fallback.y);
+    }
+
+    function setPosition(key, x, y) {
+        ThemeActions.setSetting(_setting(key) + "X", Math.round(x * 10000) / 10000, "shell");
+        ThemeActions.setSetting(_setting(key) + "Y", Math.round(y * 10000) / 10000, "shell");
+    }
+
+    function resetPositions() {
+        for (const kind of kinds) {
+            const place = _defaultPositions[kind.key];
+            setPosition(kind.key, place.x, place.y);
+        }
+        positionsReset();
+    }
+}

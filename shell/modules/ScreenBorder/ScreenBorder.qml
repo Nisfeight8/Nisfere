@@ -64,7 +64,9 @@ Variants {
                 onTriggered: visualWindow.terminalGrab = false
             }
 
-            readonly property bool needsExclusiveFocus: _isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus)
+            // The desktop widgets are arranged on the first screen only.
+            readonly property bool _editingHere: ShellState.desktopEditing && screen !== null && screen === Quickshell.screens[0]
+            readonly property bool needsExclusiveFocus: _editingHere || (_isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus))
             readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
 
             readonly property var _monitorData: screen ? HyprlandData.monitors.values.find(m => m.name === screen.name) : null
@@ -202,7 +204,7 @@ Variants {
             Loader {
                 id: wallpaperOverlayLoader
                 anchors.fill: parent
-                active: visualWindow.showingWallpaper
+                active: visualWindow.showingWallpaper || visualWindow._editingHere
                 // It is part of the same surface, so Hyprland can't blur it
                 // behind a see-through panel: out of the way instead.
                 readonly property bool _covered: visualWindow._isActiveScreen && (ShellState.dashboardOpened || ShellState.controlCenterOpened || ShellState.systemDrawerOpened || ShellState.terminalOpened || ShellState.overviewOpen)
@@ -253,6 +255,10 @@ Variants {
             // is still right where it opens.
             function _ifShown(panel) {
                 return panel && panel.visible && panel.opacity > 0 ? panel : null;
+            }
+            function _desktopWidget(index) {
+                const overlay = wallpaperOverlayLoader.item;
+                return overlay && wallpaperOverlayLoader.opacity > 0 ? overlay.inputItems[index] ?? null : null;
             }
             mask: Region {
                 Region {
@@ -308,6 +314,24 @@ Variants {
                 }
                 Region {
                     item: ShellState.activePopupItems.length > 5 ? ShellState.activePopupItems[5] : null
+                }
+                // The whole screen, while the desktop widgets are arranged.
+                Region {
+                    width: visualWindow._editingHere ? visualWindow.width : 0
+                    height: visualWindow._editingHere ? visualWindow.height : 0
+                }
+                // Desktop widgets, while they can be seen.
+                Region {
+                    item: visualWindow._desktopWidget(0)
+                }
+                Region {
+                    item: visualWindow._desktopWidget(1)
+                }
+                Region {
+                    item: visualWindow._desktopWidget(2)
+                }
+                Region {
+                    item: visualWindow._desktopWidget(3)
                 }
                 Region {
                     item: borderBezels.topBorderItem

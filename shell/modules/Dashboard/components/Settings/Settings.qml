@@ -32,6 +32,11 @@ Item {
             key: "hyprland"
         },
         {
+            icon: "monitor",
+            title: "Desktop",
+            key: "desktop"
+        },
+        {
             icon: "sliders-vertical",
             title: "Chroma",
             key: "chroma"
@@ -118,6 +123,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         PaletteTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "desktop"
+                    visible: active
+                    sourceComponent: Component {
+                        DesktopTab {
                             uiScale: root.uiScale
                         }
                     }
