@@ -46,6 +46,7 @@ Item {
 
         // Only created when LyricsService has a match for the track.
         Loader {
+            id: lyricsLoader
             anchors {
                 top: visualizerLoader.bottom
                 topMargin: root.gap
@@ -92,5 +93,11 @@ Item {
             font.pixelSize: 24
             font.bold: true
         }
+    }
+
+    // Called by DesktopSlot when the music effects are moved: the lyrics
+    // look at the wallpaper behind them again.
+    function _measureLater() {
+        lyricsLoader.item?._measureLater();
     }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -7,26 +8,20 @@ import qs.services
 // height/opacity when LyricsService has no match for the current
 // track — harmless to always have mounted.
 //
-// Readability over the wallpaper: no single theme color guarantees
-// contrast against an arbitrary photo (busy images have both light
-// and dark regions at once) — so on top of picking foreground/
-// foregroundAlt (the theme's actual text-on-background colors,
-// rather than the accent color, which is tuned to pop against the
-// app's own flat background swatch, not necessarily against a photo),
-// every line also gets `style: Text.Outline` — a thin outline drawn
-// behind the glyphs that keeps them legible no matter what's directly
-// underneath, same idea as video subtitles. Cheap (built into Text,
-// no extra render-effect layer needed).
+// Readability over the wallpaper: like the clock, the lines take the
+// theme's light or dark color, whichever stands out more on the wallpaper
+// behind them (see WallpaperTone). The active line keeps the accent color,
+// moved toward that ink only as far as it needs to stand out. A soft halo
+// in the other tone covers busy pictures.
 Item {
     id: root
 
-    property color activeColor: Theme.selected
-    property color inactiveColor: Theme.foregroundAlt
-    property color outlineColor: Qt.rgba(0, 0, 0, 0.65)
+    property color activeColor: tone.readable(Theme.selected, 3)
+    property color inactiveColor: tone.ink
     property int fontSizeActive: 24
     property int fontSizeInactive: 15
     property int lineSpacing: 8
-    property real inactiveOpacity: 0.65
+    property real inactiveOpacity: 0.75
 
     anchors {
         left: parent.left
@@ -34,7 +29,10 @@ Item {
     }
     implicitHeight: LyricsService.hasLyrics ? column.implicitHeight : 0
 
-    opacity: LyricsService.hasLyrics ? 1 : 0
+    // Shown once its colors are known; after a second anyway, should the
+    // wallpaper never be read.
+    property bool _waitedEnough: false
+    opacity: LyricsService.hasLyrics && (tone.measured || _waitedEnough) ? 1 : 0
     Behavior on opacity {
         NumberAnimation {
             duration: 250
@@ -57,6 +55,16 @@ Item {
         width: parent.width * 0.7
         spacing: root.lineSpacing
 
+        layer.enabled: true
+        layer.effect: DropShadow {
+            horizontalOffset: 0
+            verticalOffset: tone.lightBehind ? 0 : 2
+            radius: 14
+            samples: 29
+            spread: tone.haloSpread
+            color: tone.haloColor
+        }
+
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -65,8 +73,6 @@ Item {
             font.pixelSize: root.fontSizeInactive
             color: root.inactiveColor
             opacity: root.inactiveOpacity
-            style: Text.Outline
-            styleColor: root.outlineColor
             text: root._prevLine
         }
 
@@ -79,8 +85,6 @@ Item {
             font.pixelSize: root.fontSizeActive
             font.bold: true
             color: root.activeColor
-            style: Text.Outline
-            styleColor: root.outlineColor
             text: LyricsService.currentLineText
 
             // Small "pop" whenever the active line advances — cheap
@@ -126,9 +130,31 @@ Item {
             font.pixelSize: root.fontSizeInactive
             color: root.inactiveColor
             opacity: root.inactiveOpacity
-            style: Text.Outline
-            styleColor: root.outlineColor
             text: root._nextLine
         }
+    }
+
+    // ── What is behind the lines ──────────────────────────────────
+    // Where the three lines fall, the same size whatever they say, so it
+    // is not measured again for every line.
+    Item {
+        id: band
+        anchors.centerIn: parent
+        width: column.width
+        height: 110
+    }
+    WallpaperTone {
+        id: tone
+        target: band
+    }
+    Timer {
+        running: true
+        interval: 1000
+        onTriggered: root._waitedEnough = true
+    }
+
+    // Called when the music effects are moved (see WallpaperMusic).
+    function _measureLater() {
+        tone.measureLater();
     }
 }
