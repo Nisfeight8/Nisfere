@@ -92,16 +92,20 @@ This re-syncs the daemon, shell, templates, color schemes (yours stay) and icon 
 
 | Key | Action |
 |---|---|
-| `SUPER + R` / `SUPER + Space` | App launcher |
+| `SUPER` (tap) | App launcher |
 | `SUPER + grave` (`` ` ``) | Toggle dropdown terminal |
 | `SUPER + D` | Dashboard |
 | `SUPER + N` | Control Center |
-| `SUPER + T` | Color schemes |
+| `SUPER + T` | Themes |
+| `SUPER + M` | Color schemes |
+| `SUPER + Space` / `SUPER + I` | Settings |
+| `CTRL + Shift + Escape` | System monitor |
 | `SUPER + Y` / `SUPER + Shift + Y` | Shell style picker / next style |
 | `SUPER + Shift + B` | Floating bar on / off |
 | `SUPER + W` | Wallpaper picker |
+| `SUPER + Shift + W` | Move the desktop widgets |
 | `SUPER + Shift + V` | Clipboard history |
-| `SUPER + X` / `SUPER + M` | Power menu |
+| `SUPER + X` | Power menu |
 | `SUPER + P` / `Print` | Screenshot |
 | `SUPER + A` | File search |
 | `SUPER + Shift + D` / `G` / `H` | Docker / Git repos / SSH |

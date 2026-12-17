@@ -26,7 +26,6 @@ hl.bind(mainMod .. " + J",      hl.dsp.layout(layoutAction))                    
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.window.pin())                             -- pin the active floating window on all workspaces
 hl.bind(mainMod .. " + V",      hl.dsp.window.float())                              -- toggle floating state
 hl.bind(mainMod .. " + C",      hl.dsp.window.center())                             -- center the active floating window on screen
-hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd("qs ipc call powermenu toggle"))    -- power menu (same as SUPER + X)
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"))                         -- open browser
 
 -- Focus the next window in the workspace, raising it if it's floating.
@@ -46,16 +45,19 @@ end)
 -- Tap SUPER alone (press+release, no other key) to open the launcher.
 hl.bind(mainMod .. " + SUPER_L", hl.dsp.exec_cmd("qs ipc call launcher toggle"), { release = true })
 
-hl.bind(mainMod .. " + R",           hl.dsp.exec_cmd("qs ipc call launcher toggle"))                -- app launcher
-hl.bind(mainMod .. " + SPACE",       hl.dsp.exec_cmd("qs ipc call launcher toggle"))                -- app launcher (secondary key)
 hl.bind(mainMod .. " + X",           hl.dsp.exec_cmd("qs ipc call powermenu toggle"))               -- power menu
-hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd("qs ipc call search toggle colors"))           -- theme/color switcher
+hl.bind(mainMod .. " + T",           hl.dsp.exec_cmd("qs ipc call search toggle looks"))            -- themes
+hl.bind(mainMod .. " + M",           hl.dsp.exec_cmd("qs ipc call search toggle colors"))           -- color schemes
+hl.bind(mainMod .. " + SPACE",       hl.dsp.exec_cmd("qs ipc call tool toggle settings"))           -- settings
+hl.bind(mainMod .. " + I",           hl.dsp.exec_cmd("qs ipc call tool toggle settings"))           -- settings (secondary key)
+hl.bind("CTRL + SHIFT + Escape",     hl.dsp.exec_cmd("qs ipc call tool toggle sysmon"))             -- system monitor
 hl.bind(mainMod .. " + Y",           hl.dsp.exec_cmd("qs ipc call search toggle style"))            -- shell style picker
 hl.bind(mainMod .. " + SHIFT + Y",   hl.dsp.exec_cmd("qs ipc call style next"))                     -- next shell style
 hl.bind(mainMod .. " + SHIFT + B",   hl.dsp.exec_cmd("qs ipc call bar toggleFloating"))             -- floating bar on/off
 hl.bind(mainMod .. " + D",           hl.dsp.exec_cmd("qs ipc call dashboard toggle"))               -- dashboard
 hl.bind(mainMod .. " + N",           hl.dsp.exec_cmd("qs ipc call controlcenter toggle"))           -- control center
 hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd("qs ipc call search toggle wallpapers"))       -- wallpaper picker
+hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd("qs ipc call desktop toggle"))                 -- move the desktop widgets around
 hl.bind(mainMod .. " + L",           hl.dsp.exec_cmd("qs ipc call nisfere-lock trigger"))           -- lock screen
 hl.bind(mainMod .. " + SHIFT + L",   hl.dsp.exec_cmd("systemctl suspend"), { locked = true })       -- suspend directly
 hl.bind(mainMod .. " + SHIFT + V",   hl.dsp.exec_cmd("qs ipc call search toggle clipboard"))        -- clipboard manager

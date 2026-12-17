@@ -668,8 +668,12 @@ fi
 
 if [[ $UPDATE_MODE -eq 0 ]]; then
 
-step "Applying the default theme (tokyo-night, dark)"
+step "Applying the default theme (Tokyo Dusk)"
 SOCKET_PATH="/tmp/nisfere-shell.sock"
+# A whole theme from the catalog (wallpaper, colors, style and bar), and
+# if it can't be had (no network, say) the color scheme it is built on.
+DEFAULT_LOOK="tokyo-dusk"
+FALLBACK_COLORS="tokyo-night"
 
 log "Waiting for the daemon socket to come up..."
 if [[ $DRY_RUN -eq 0 ]]; then
@@ -682,25 +686,76 @@ if [[ $DRY_RUN -eq 0 ]]; then
     fi
 fi
 
-log "Applying default theme (tokyo-night, dark) via daemon socket..."
-DEFAULT_THEME_MSG='{"module": "theme", "action": "set_colors", "payload": {"theme_name": "tokyo-night", "mode": "dark"}}'
-
 if [[ $DRY_RUN -eq 1 ]]; then
-    echo -e "\033[2m[dry-run]\033[0m send to $SOCKET_PATH: $DEFAULT_THEME_MSG"
+    echo -e "\033[2m[dry-run]\033[0m install and apply the $DEFAULT_LOOK theme through $SOCKET_PATH (or the $FALLBACK_COLORS colors)"
 elif [[ -S "$SOCKET_PATH" ]]; then
-    python3 -c "
-import socket
-msg = '''$DEFAULT_THEME_MSG''' + chr(10)
+    log "Installing the $DEFAULT_LOOK theme from the catalog and applying it..."
+    python3 - "$SOCKET_PATH" "$DEFAULT_LOOK" "$FALLBACK_COLORS" <<'PY'
+import json, re, socket, sys, time
+
+path, catalog_id, fallback = sys.argv[1:4]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.connect(path)
+buffer = b""
+
+
+def send(action, payload):
+    s.sendall((json.dumps({"module": "theme", "action": action, "payload": payload}) + "\n").encode())
+
+
+def answer(action, seconds):
+    """The daemon's answer to `action`: the looks list, or None on an error
+    or when it takes too long. Other messages go to every client: skipped."""
+    global buffer
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        while b"\n" in buffer:
+            line, buffer = buffer.split(b"\n", 1)
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            payload = msg.get("payload") or {}
+            if not isinstance(payload, dict) or payload.get("action") != action:
+                continue
+            if msg.get("type") == "looks":
+                return payload
+            if msg.get("type") == "error":
+                print(f"The daemon said: {payload.get('error')}")
+                return None
+        s.settimeout(max(0.1, end - time.monotonic()))
+        try:
+            chunk = s.recv(65536)
+        except socket.timeout:
+            break
+        if not chunk:
+            break
+        buffer += chunk
+    return None
+
+
 try:
-    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    s.settimeout(5)
-    s.connect('$SOCKET_PATH')
-    s.sendall(msg.encode())
-    s.close()
-    print('Default theme request sent.')
-except Exception as e:
-    print(f'Could not reach daemon socket: {e}')
-"
+    # Installed already (an install run again): used as it is, not twice.
+    send("get_looks", {})
+    looks = answer("get_looks", 10) or {}
+    look_id = next((l["id"] for l in looks.get("looks", []) if l.get("catalog_id") == catalog_id), "")
+    if not look_id:
+        send("install_look", {"catalog_id": catalog_id})
+        installed = answer("install_look", 180)
+        if installed and installed.get("name"):
+            # The daemon names the folder after the theme (LookStore.make_id).
+            look_id = re.sub(r"[^\w]+", "-", installed["name"].lower()).strip("-_")
+    if look_id:
+        send("apply_look", {"look_id": look_id})
+        if answer("apply_look", 30) is not None:
+            print(f"Theme {look_id} applied.")
+            sys.exit(0)
+    print(f"Could not install the theme, using the {fallback} colors instead.")
+    send("set_colors", {"theme_name": fallback, "mode": "dark"})
+    time.sleep(1)
+except OSError as e:
+    print(f"Could not reach daemon socket: {e}")
+PY
 fi
 
 fi # end first-run defaults (UPDATE_MODE -eq 0)
