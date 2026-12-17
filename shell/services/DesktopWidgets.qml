@@ -20,7 +20,9 @@ Singleton {
             weather: Qt.point(0, 0),
             system: Qt.point(1, 0),
             media: Qt.point(0, 1),
-            calendar: Qt.point(1, 1)
+            calendar: Qt.point(1, 1),
+            // The visualizer about the middle of the screen, as it was.
+            music: Qt.point(0.5, 0.72)
         })
 
     readonly property var kinds: [
@@ -94,9 +96,9 @@ Singleton {
     }
 
     function resetPositions() {
-        for (const kind of kinds) {
-            const place = _defaultPositions[kind.key];
-            setPosition(kind.key, place.x, place.y);
+        for (const key in _defaultPositions) {
+            const place = _defaultPositions[key];
+            setPosition(key, place.x, place.y);
         }
         positionsReset();
     }
