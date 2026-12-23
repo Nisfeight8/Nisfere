@@ -69,6 +69,22 @@ Singleton {
     // The user is moving the desktop widgets around (see WallpaperOverlay):
     // the first screen dims and takes the mouse and the keyboard.
     property bool desktopEditing: false
+
+    // The menu of the desktop, opened by a right click on it (see
+    // DesktopClickLayer and DesktopMenu): on which screen and where, or
+    // null while closed.
+    property var desktopMenu: null
+
+    function openDesktopMenu(screenName, x, y) {
+        desktopMenu = {
+            screen: screenName,
+            x: x,
+            y: y
+        };
+    }
+    function closeDesktopMenu() {
+        desktopMenu = null;
+    }
     property string dashboardActiveComponent: "tabs"
     // How long a closing drawer needs to be fully gone.
     property int drawerDelayInterval: AnimTokens.durationSpatialExit + 50

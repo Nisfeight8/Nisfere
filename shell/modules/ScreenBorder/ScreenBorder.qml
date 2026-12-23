@@ -12,6 +12,7 @@ import qs.modules.Osd
 import qs.modules.NotificationPopup
 import qs.modules.WorkspaceOverview
 import qs.modules.WallpaperOverlay
+import qs.modules.DesktopMenu
 
 import qs.core
 import qs.services
@@ -133,6 +134,13 @@ Variants {
                 id: bar
                 visible: !visualWindow.hasFullscreen
                 hostWindow: visualWindow
+            }
+
+            // Opened by a right click on the bare desktop, over the rest.
+            DesktopMenu {
+                z: 60
+                screenName: visualWindow.screen?.name ?? ""
+                uiScale: Theme.scaleFor(visualWindow.screen)
             }
 
             OSD {
@@ -355,7 +363,14 @@ Variants {
         }
 
         // ---------------------------------------------------------
-        // 3. Reservation windows (bar height + bezel margins)
+        // 3. The bare desktop, for the right click that opens its menu
+        // ---------------------------------------------------------
+        DesktopClickLayer {
+            screen: rootScope.screen
+        }
+
+        // ---------------------------------------------------------
+        // 4. Reservation windows (bar height + bezel margins)
         // ---------------------------------------------------------
         ExclusionZones {
             screen: rootScope.screen
