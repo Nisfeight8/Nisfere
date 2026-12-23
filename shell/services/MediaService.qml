@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
@@ -8,15 +9,34 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    property Connections _playerWatcher: Connections {
-        function onValuesChanged() {
-            if (root.selectedIndex >= root.list.length) {
-                root.selectedIndex = Math.max(0, root.list.length - 1);
+    // Which player is shown: the one that last started playing, or the
+    // one picked in the dashboard. When the one shown stops while another
+    // plays, the other one. With none of these, the one playing, or else
+    // the first.
+    property MprisPlayer _chosen: null
+
+    function _isPlaying(player) {
+        return player && player.playbackState === MprisPlaybackState.Playing;
+    }
+    function _stateChanged(player) {
+        if (_isPlaying(player))
+            _chosen = player;
+        else if (player === active) {
+            const other = list.find(p => p !== player && _isPlaying(p));
+            if (other)
+                _chosen = other;
+        }
+    }
+
+    property Instantiator _playerWatcher: Instantiator {
+        model: Mpris.players
+        delegate: Connections {
+            required property MprisPlayer modelData
+            target: modelData
+            function onPlaybackStateChanged() {
+                root._stateChanged(modelData);
             }
         }
-
-        ignoreUnknownSignals: true
-        target: Mpris.players
     }
     property Timer _posTimer: Timer {
         interval: 1000
@@ -31,9 +51,8 @@ Singleton {
 
     readonly property real position: active?.position ?? 0
     readonly property real progress: (active && length > 0) ? (position / length) : 0
-    property int selectedIndex: 0
     property string title: active && active.trackTitle ? active.trackTitle : "No media playing"
-    readonly property MprisPlayer active: (list.length > 0 && selectedIndex < list.length) ? list[selectedIndex] : (list.length > 0 ? list[0] : null)
+    readonly property MprisPlayer active: list.includes(_chosen) ? _chosen : (list.find(p => _isPlaying(p)) ?? list[0] ?? null)
     // The cover of the song, as a file on disk once it is there. Players
     // like Spotify give a web address: every picture showing it (the
     // dashboard, the desktop, the lock screen, MediaColors) would fetch it
@@ -146,7 +165,7 @@ Singleton {
     }
     function selectPlayer(index) {
         if (index >= 0 && index < root.list.length) {
-            root.selectedIndex = index;
+            root._chosen = root.list[index];
         }
     }
     function stop() {
