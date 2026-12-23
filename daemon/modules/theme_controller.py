@@ -151,9 +151,9 @@ async def handle_command(action: str, payload: dict, sock) -> None:
 
             case "preview_wallpaper":
                 p = PreviewWallpaperPayload(**payload)
-                await asyncio.to_thread(
-                    theme_manager.preview_wallpaper, p.wallpaper_path
-                )
+                # In turn with set_wallpaper(): the picker sends one more
+                # preview as it closes, after the wallpaper it set.
+                await _run_exclusive(theme_manager.preview_wallpaper, p.wallpaper_path)
                 # No response needed for preview
 
             case "get_wallpapers":

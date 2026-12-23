@@ -58,6 +58,14 @@ hl.config({
     }
 })
 
+-- A video wallpaper starts and stops on the same frame as the picture
+-- under it, so it comes and goes without a transition of its own.
+hl.layer_rule({
+    name = "video-wallpaper",
+    match = { namespace = "^mpvpaper$" },
+    no_anim = true,
+})
+
 -- Blur behind the shell, only while its panels are see-through. The shell
 -- is one layer as big as the screen: ignore_alpha leaves out the parts
 -- where it draws nothing.

@@ -20,7 +20,9 @@ import logging
 import os
 import shutil
 import signal
+import socket
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -36,6 +38,8 @@ _THUMB_WIDTH = 480
 _SIZE_SLACK = 1.1
 _FFMPEG_TIMEOUT = 600
 _VAAPI_DEVICE = "/dev/dri/renderD128"
+# How long a stopping video may take to show the frame under it.
+_SETTLE_SECONDS = 0.5
 
 
 # What a video in a theme from someone else may be. Read by its first bytes
@@ -98,6 +102,13 @@ class LiveWallpaper:
         self.source = ""
         # Started by this daemon, so it can be waited for when it ends.
         self._process: subprocess.Popen | None = None
+        # Where the still is taken from, by file: where a video starts and
+        # where it goes back to before it stops.
+        self._still_times: dict[str, float] = {}
+        # Stopped by requests and by the background job.
+        self._lock = threading.RLock()
+        # Already back on its still, about to stop.
+        self._settled = False
 
     @staticmethod
     def available() -> bool:
@@ -124,11 +135,15 @@ class LiveWallpaper:
             raise ValueError(f"Cannot read the video: {video}")
         return str(target)
 
+    def _still_time(self, video: str) -> float:
+        if video not in self._still_times:
+            # Not the very first frame, which is often black; half way
+            # through a short loop.
+            self._still_times[video] = min(1.0, self._probe(video).get("duration", 0) / 2)
+        return self._still_times[video]
+
     def _frame(self, video: str, target: Path, scale: str) -> None:
-        info = self._probe(video)
-        # Not the very first frame, which is often black; half way
-        # through a short loop.
-        at = min(1.0, info.get("duration", 0) / 2)
+        at = self._still_time(video)
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.stem + ".tmp" + target.suffix)
         self._ffmpeg(
@@ -190,21 +205,30 @@ class LiveWallpaper:
 
     # ── Playing ──────────────────────────────────────────────────────────
 
-    def play(self, path: str, source: str) -> None:
+    def plays(self, path: str) -> bool:
         pid = self._running_pid()
-        if pid and (path == self._playing or _plays(pid, path)):
+        return bool(pid) and (path == self._playing or _plays(pid, path))
+
+    def play(self, path: str, source: str) -> None:
+        with self._lock:
+            self._play(path, source)
+
+    def _play(self, path: str, source: str) -> None:
+        if self.plays(path):
             # Already on: also one left by the daemon before a restart.
             self._playing = path
             self.source = source
             return
-        self.stop()
+        self._stop()
         options = " ".join(
             [
                 "no-audio",
                 "loop",
                 "hwdec=auto-safe",
-                # Fill the screen, cut like the still under it.
+                # Fill the screen, cut like the still under it, and from
+                # that frame on: it takes over from the still unseen.
                 "panscan=1.0",
+                f"start={self._still_time(path):.3f}",
                 f"input-ipc-server={self.socket_path}",
             ]
         )
@@ -218,6 +242,7 @@ class LiveWallpaper:
             # daemon, and stopped as a whole below.
             start_new_session=True,
         )
+        self._settled = False
         self._pid_path.write_text(str(process.pid))
         self._process = process
         self._playing = path
@@ -225,7 +250,22 @@ class LiveWallpaper:
         logger.info("Playing %s", Path(path).name)
 
     def stop(self) -> None:
+        with self._lock:
+            self._stop()
+
+    def settle(self) -> None:
+        """Back to the frame the still under it shows, paused: then its
+        going isn't seen. For a stop that comes a moment later."""
+        with self._lock:
+            if self._running_pid() and self._playing and not self._settled:
+                self._settle(self._still_time(self._playing))
+                self._settled = True
+
+    def _stop(self) -> None:
         pid = self._running_pid()
+        if pid and self._playing and not self._settled:
+            self._settle(self._still_time(self._playing))
+        self._settled = False
         process, self._process = self._process, None
         self._playing = ""
         self.source = ""
@@ -243,6 +283,27 @@ class LiveWallpaper:
         elif process:
             # Ended on its own: only collected.
             process.poll()
+
+    def _settle(self, at: float) -> None:
+        commands = [["set_property", "pause", True], ["seek", at, "absolute+exact"]]
+        deadline = time.monotonic() + _SETTLE_SECONDS
+        try:
+            with socket.socket(socket.AF_UNIX) as s:
+                s.settimeout(_SETTLE_SECONDS)
+                s.connect(self.socket_path)
+                s.sendall(b"".join(json.dumps({"command": c}).encode() + b"\n" for c in commands))
+                # Sent once the frame from the seek is shown.
+                received = b""
+                while b'"playback-restart"' not in received:
+                    s.settimeout(max(0.01, deadline - time.monotonic()))
+                    chunk = s.recv(4096)
+                    if not chunk:
+                        return
+                    received += chunk
+            # On the screen too, a frame later.
+            time.sleep(0.04)
+        except OSError as e:  # timeouts too: it only looks less smooth
+            logger.debug("The video didn't go back to its still: %s", e)
 
     def _running_pid(self) -> int:
         """The mpvpaper started here, also by a daemon that ran before."""

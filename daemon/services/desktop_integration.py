@@ -15,15 +15,46 @@ from .color_utils import hue_to_papirus_color
 
 logger = logging.getLogger(__name__)
 
+# How a new wallpaper comes in: a circle from the middle. A preview, while
+# going through the picker, only fades: it changes often.
+WALLPAPER_SECONDS = 1.5
+PREVIEW_SECONDS = 0.3
+_TRANSITION_FPS = "60"
+
 # Same UI font as qtengine's config.json, so GTK and Qt apps match.
 GTK_FONT = "Noto Sans 11"
 
 
 class DesktopIntegration:
-    def apply_wallpaper(self, path: str) -> None:
-        subprocess.run(
-            ["awww", "img", path, "--transition-type", "center"], check=False
+    def __init__(self):
+        # What awww shows, as far as is known here.
+        self._shown = ""
+
+    def apply_wallpaper(self, path: str, meanwhile=None) -> float:
+        """Returns how long the change takes to be seen, 0 if awww shows
+        this picture already. `meanwhile` runs while awww reads the
+        picture, which takes a moment: the transition starts after."""
+        return self._show(path, "center", WALLPAPER_SECONDS, meanwhile)
+
+    def preview_wallpaper(self, path: str, meanwhile=None) -> float:
+        return self._show(path, "fade", PREVIEW_SECONDS, meanwhile)
+
+    def _show(self, path: str, transition: str, seconds: float, meanwhile) -> float:
+        if path == self._shown:
+            return 0
+        awww = subprocess.Popen(
+            [
+                "awww", "img", path,
+                "--transition-type", transition,
+                "--transition-duration", str(seconds),
+                "--transition-fps", _TRANSITION_FPS,
+            ],
         )
+        if meanwhile:
+            meanwhile()
+        awww.wait()
+        self._shown = path
+        return seconds
 
     def has_font(self, family: str) -> bool:
         try:
@@ -37,9 +68,6 @@ class DesktopIntegration:
             return bool(result.stdout.strip())
         except OSError:
             return False
-
-    def preview_wallpaper(self, path: str) -> None:
-        subprocess.run(["awww", "img", path, "--transition-type", "none"], check=False)
 
     def sync_papirus_folders(self, accent_hex: str) -> None:
         """

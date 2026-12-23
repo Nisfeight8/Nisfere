@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from PIL import Image
@@ -183,6 +184,10 @@ class ThemeManager:
         )
         self.desktop = DesktopIntegration()
         self.live = LiveWallpaper(self.config.cache_dir)
+        # A wallpaper of the picker is shown instead of the one in use.
+        self._previewing = False
+        # When the picture awww is bringing in is fully there.
+        self._transition_end = 0.0
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
         self.looks = LookStore(self.config.looks_dir)
@@ -364,17 +369,35 @@ class ThemeManager:
 
     def preview_wallpaper(self, wallpaper_path: str) -> None:
         state = self.state.load()
-        if state and state.video and wallpaper_path in (state.video, state.wallpaper):
-            # Back to the video in use: it plays again.
-            self.desktop.preview_wallpaper(state.wallpaper)
+        if state and wallpaper_path in (state.video, state.wallpaper):
+            if not self._previewing:
+                # Nothing else is shown: the picker closing after a choice,
+                # which is still coming in.
+                return
+            # Back to the wallpaper in use, and its video plays again.
+            self._previewing = False
+            self._show(state.wallpaper, preview=True)
             self._sync_live_later()
             return
         image = wallpaper_path
         if is_video(wallpaper_path):
             image = self.live.still(wallpaper_path, self._screen_size())
+        self._previewing = True
         # The video is on top of awww: out of the way, so the preview shows.
-        self._sync_live_later(hide=True)
-        self.desktop.preview_wallpaper(image)
+        self._show(image, preview=True, hide_video=True)
+
+    def _show(self, image: str, preview: bool = False, hide_video: bool = False) -> None:
+        """
+        Puts a picture on awww, and notes when it's fully in: a video
+        starts after that, not over the transition. A video that is to
+        go goes back to its still while awww reads the picture, and is
+        gone as the transition starts, so all of it is seen.
+        """
+        show = self.desktop.preview_wallpaper if preview else self.desktop.apply_wallpaper
+        if seconds := show(image, self.live.settle if hide_video else None):
+            self._transition_end = time.monotonic() + seconds
+        if hide_video:
+            self.live.stop()
 
     def set_wallpaper(
         self, wallpaper_path: str, apply_colors: bool, mode: str = "dark"
@@ -389,7 +412,8 @@ class ThemeManager:
         else:
             _check_image(wallpaper_path)
             image = wallpaper_path
-        self.desktop.apply_wallpaper(image)
+        self._previewing = False
+        self._show(image, hide_video=bool(self.live.source) and self.live.source != video)
 
         state = self.state.load()
         if state and state.video != video:
@@ -585,15 +609,16 @@ class ThemeManager:
 
     # ── Video wallpaper ──────────────────────────────────────────────────
 
-    def _sync_live_later(self, hide: bool = False) -> None:
+    def _sync_live_later(self) -> None:
         """Makes mpvpaper match the state, in the background: making a
         video fit the screen can take a while."""
-        self._background_jobs["live"].start(self._sync_live, hide)
+        self._background_jobs["live"].start(self._sync_live)
 
-    def _sync_live(self, hide: bool) -> None:
+    def _sync_live(self) -> None:
         state = self.state.load()
         shell = state.style.get("shell", {}) if state else {}
-        if hide or not state or not state.video or not shell.get("liveWallpapers", True):
+        # A preview is on top of the video's place.
+        if self._previewing or not state or not state.video or not shell.get("liveWallpapers", True):
             self.live.stop()
             return
         if not self.live.available():
@@ -611,9 +636,12 @@ class ThemeManager:
             logger.warning("Cannot play the video wallpaper: %s", e)
             self.live.stop()
             return
+        if not self.live.plays(path):
+            # Its first frame is the picture coming in: after that is in.
+            time.sleep(max(0.0, self._transition_end - time.monotonic()))
         # Another wallpaper may have been picked while it was being made.
         latest = self.state.load()
-        if latest and latest.video == state.video:
+        if latest and latest.video == state.video and not self._previewing:
             self.live.play(path, state.video)
 
     @staticmethod
@@ -651,8 +679,8 @@ class ThemeManager:
                 logger.warning("The theme's video was not found: %s", video)
                 video = ""
             state = self._current_state()
-            if wallpaper != state.wallpaper:
-                self.desktop.apply_wallpaper(wallpaper)
+            self._previewing = False
+            self._show(wallpaper, hide_video=bool(self.live.source) and self.live.source != video)
             if state.video != video:
                 state.video = video
                 self.state.save(state)
