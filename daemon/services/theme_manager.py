@@ -693,6 +693,7 @@ class ThemeManager:
             look["source_name"],
             look["settings"],
             look["chroma_settings"],
+            own_border=True,
         ):
             raise ValueError("The theme could not be applied, see the daemon's log")
 
@@ -829,15 +830,19 @@ class ThemeManager:
         settings: dict | None = None,
         chroma_settings: dict | None = None,
         mode_origin: dict | None = None,
+        own_border: bool = False,
     ) -> bool:
         try:
             shared_vars = self.colors.flatten(raw, mode)
 
-            bg = shared_vars["background"]
-            if mode == "light":
-                shared_vars["borderColor"] = filter_darken(bg, 0.10)
-            else:
-                shared_vars["borderColor"] = filter_lighten(bg, 0.10)
+            # A theme's border is part of it: the shell shows it as in use
+            # only when every color is the theme's.
+            if not (own_border and shared_vars.get("borderColor")):
+                bg = shared_vars["background"]
+                if mode == "light":
+                    shared_vars["borderColor"] = filter_darken(bg, 0.10)
+                else:
+                    shared_vars["borderColor"] = filter_lighten(bg, 0.10)
 
             # Merges over existing 'shared' scope only — shell/hyprland
             # settings the user customized via set_setting() survive
