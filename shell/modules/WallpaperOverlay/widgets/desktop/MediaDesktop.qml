@@ -10,6 +10,8 @@ GlassCard {
 
     property bool large: false
 
+    strength: DesktopWidgets.cardStrength
+
     readonly property real _pad: 14
     readonly property real _art: large ? 96 : 56
 

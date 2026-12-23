@@ -10,6 +10,7 @@ Item {
     property alias tint: glass.tint
     property alias glowing: glass.glowing
     property alias tintStrength: glass.tintStrength
+    property alias strength: glass.strength
 
     GlassBackground {
         id: glass

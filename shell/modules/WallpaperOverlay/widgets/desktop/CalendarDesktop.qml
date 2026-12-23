@@ -11,6 +11,8 @@ GlassCard {
 
     property bool large: false
 
+    strength: DesktopWidgets.cardStrength
+
     readonly property real _pad: 16
     readonly property date _today: TimeService.date
 

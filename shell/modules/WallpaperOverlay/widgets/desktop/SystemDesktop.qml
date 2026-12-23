@@ -10,6 +10,8 @@ GlassCard {
 
     property bool large: false
 
+    strength: DesktopWidgets.cardStrength
+
     readonly property real _pad: 16
     readonly property real _disk: (parseFloat(SystemStatsService.diskUsage) || 0) / 100
     readonly property var _meters: [
@@ -113,7 +115,10 @@ GlassCard {
 
                 ColumnLayout {
                     required property var modelData
+                    // Equal columns over the whole width: the label fills,
+                    // or the column could not grow.
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     spacing: 6
 
                     Item {
@@ -137,7 +142,8 @@ GlassCard {
                         }
                     }
                     Text {
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         text: modelData.label
                         color: Theme.foreground
                         opacity: 0.7
@@ -178,6 +184,7 @@ GlassCard {
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     spacing: 6
 
                     LucideIcon {

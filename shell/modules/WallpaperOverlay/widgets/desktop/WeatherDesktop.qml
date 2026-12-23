@@ -9,6 +9,8 @@ GlassCard {
 
     property bool large: false
 
+    strength: DesktopWidgets.cardStrength
+
     readonly property var _now: Icons.getWeatherInfo(WeatherService.weatherCode, WeatherService.isDay)
     readonly property real _pad: 16
 
@@ -89,6 +91,9 @@ GlassCard {
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
+                    // Thirds: a layout is never wider than what is in it
+                    // can be, so the text fills.
+                    Layout.preferredWidth: 1
                     spacing: 6
 
                     LucideIcon {
@@ -97,6 +102,8 @@ GlassCard {
                         size: 16
                     }
                     Text {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         text: modelData.text
                         color: Theme.foreground
                         font.family: Theme.fontName
@@ -127,11 +134,15 @@ GlassCard {
                     id: day
                     required property var modelData
                     readonly property var _visuals: Icons.getWeatherInfo(modelData.weatherCode, true)
+                    // Equal columns over the whole width: the texts fill,
+                    // or the column could not grow.
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     spacing: 4
 
                     Text {
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         // Midday, so that no time zone moves it to another day.
                         text: Qt.formatDate(new Date(day.modelData.date + "T12:00:00"), "ddd")
                         color: Theme.foreground
@@ -146,7 +157,8 @@ GlassCard {
                         size: 22
                     }
                     Text {
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         text: day.modelData.maxTempC + "° " + day.modelData.minTempC + "°"
                         color: Theme.foreground
                         font.family: Theme.fontName

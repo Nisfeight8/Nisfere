@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.core
 
 // The widgets that can sit on the desktop, over the wallpaper. Each one has
 // its own shell settings, named after its key: desktopWeather (shown or not),
@@ -11,6 +12,11 @@ import Quickshell
 // its edges: a widget there stays there in any size and on any screen.
 Singleton {
     id: root
+
+    // How solid their cards are. On the desktop nothing is behind them but
+    // the wallpaper, so not as see-through as some styles make cards in the
+    // panels (Outline has none): their text has to be read over any picture.
+    readonly property real cardStrength: Math.max(Theme.style.cardOpacity, 0.8)
 
     // Moving them around. See WallpaperOverlay.
     signal positionsReset

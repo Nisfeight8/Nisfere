@@ -137,6 +137,7 @@ Item {
                 implicitWidth: toolbar.implicitWidth + 24
                 implicitHeight: toolbar.implicitHeight + 20
                 radius: Theme.radius
+                strength: DesktopWidgets.cardStrength
 
                 // Esc leaves, as Done does.
                 focus: true
