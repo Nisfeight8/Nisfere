@@ -63,6 +63,26 @@ PreviewCard {
             }
         }
 
+        // Its wallpaper is a video, the picture is a frame of it.
+        Rectangle {
+            visible: !!root.look.video
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.leftMargin: 6 * root.uiScale + (root._barEdge === Qt.LeftEdge ? bar.width + bar.inset : 0)
+            anchors.topMargin: 6 * root.uiScale + (root._barEdge === Qt.TopEdge ? bar.height + bar.inset : 0)
+            width: 18 * root.uiScale
+            height: width
+            radius: width / 2
+            color: Qt.rgba(0, 0, 0, 0.6)
+
+            LucideIcon {
+                anchors.centerIn: parent
+                icon: "play"
+                size: 10 * root.uiScale
+                color: "white"
+            }
+        }
+
         Rectangle {
             anchors.centerIn: parent
             width: swatches.width + 14 * root.uiScale

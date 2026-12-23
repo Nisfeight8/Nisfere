@@ -184,6 +184,9 @@ class ThemeState:
     mode_origin: {"mode", "colors"} of the palette that the light/dark
                  switch made the current one from, None if it didn't. Any
                  other color change drops it, see ThemeManager.toggle_mode.
+    video:       the video playing as the wallpaper, "" for none. Then
+                 `wallpaper` is a still frame of it, which everything else
+                 uses as it would a picture (see LiveWallpaper).
     """
 
     wallpaper: str
@@ -198,6 +201,7 @@ class ThemeState:
     )
     terminal_color_scheme: str = ""
     mode_origin: dict | None = None
+    video: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -209,6 +213,7 @@ class ThemeState:
             "style": self.style,
             "terminal_color_scheme": self.terminal_color_scheme,
             "mode_origin": self.mode_origin,
+            "video": self.video,
         }
 
     @classmethod
@@ -242,6 +247,7 @@ class ThemeState:
             style=style,
             terminal_color_scheme=data.get("terminal_color_scheme", ""),
             mode_origin=data.get("mode_origin"),
+            video=str(data.get("video") or ""),
         )
 
 
@@ -482,6 +488,9 @@ class StateManager:
             ),
             terminal_color_scheme=(existing.terminal_color_scheme if existing else ""),
             mode_origin=mode_origin,
+            # A color change keeps the video; changing the wallpaper sets it
+            # on its own (ThemeManager.set_wallpaper).
+            video=existing.video if existing else "",
         )
         state.chroma_settings.update(chroma_settings or {})
         self.save(state)

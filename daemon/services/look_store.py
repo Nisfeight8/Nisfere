@@ -7,7 +7,11 @@ Each one is a directory with look.json and a copy of its wallpaper. They are
 plain data, and everything read from them is checked: only the settings in
 _SETTINGS can be changed by a look.
 
-A look can be shared as a .nisfere file, a zip with the same two files in it.
+A look can also have a video, played as the wallpaper. Its wallpaper is then
+a frame of the video: what the cards show, and what a Nisfere that can't
+play videos uses instead.
+
+A look can be shared as a .nisfere file, a zip with the same files in it.
 Those come from strangers, see import_file().
 """
 
@@ -37,6 +41,7 @@ FILE_SUFFIX = ".nisfere"
 _MAX_LOOK_BYTES = 256 * 1024
 _MAX_WALLPAPER_BYTES = 100 * 1024 * 1024
 _MAX_WALLPAPER_PIXELS = 100_000_000
+_MAX_VIDEO_BYTES = 300 * 1024 * 1024
 _IMAGE_SUFFIXES = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif"}
 _ID = re.compile(r"\w[\w-]*")
 _COLOR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -261,21 +266,23 @@ class LookStore:
         return {
             "id": look_id,
             "name": str(data.get("name") or look_id)[:_MAX_NAME_LENGTH],
-            "wallpaper": str(self._wallpaper(path, data)),
+            "wallpaper": str(self._file(path, data, "wallpaper")),
+            "video": str(self._file(path, data, "video")) if data.get("video") else "",
             # Which theme of the catalog it is, "" for the user's own.
             "catalog_id": str(data.get("catalog_id") or ""),
             **look,
         }
 
     @staticmethod
-    def _wallpaper(path: Path, data: dict) -> Path:
-        name = data.get("wallpaper")
+    def _file(path: Path, data: dict, key: str) -> Path:
+        """The look's wallpaper or video."""
+        name = data.get(key)
         if not isinstance(name, str) or name != Path(name).name or name in ("", "..", "."):
-            raise ValueError("The theme has no valid wallpaper")
+            raise ValueError(f"The theme has no valid {key}")
         copy = path / name
         # The user's own file if it's still there, so that it also shows as
         # the current one among their wallpapers.
-        original = data.get("original_wallpaper")
+        original = data.get(f"original_{key}")
         if isinstance(original, str):
             try:
                 if Path(original).stat().st_size == copy.stat().st_size:
@@ -303,13 +310,24 @@ class LookStore:
         if not state.wallpaper or not wallpaper.is_file():
             raise ValueError("The current wallpaper was not found")
 
+        # The wallpaper of a video is a frame of it, made for this screen.
+        video = Path(state.video).expanduser() if state.video else None
+        if video and not video.is_file():
+            raise ValueError("The current video wallpaper was not found")
+
         data = {"name": name, "created": int(time.time()), **look}
-        if self.dir not in wallpaper.parents:
+        if self.dir not in wallpaper.parents and not video:
             data["original_wallpaper"] = str(wallpaper)
+        if video and self.dir not in video.parents:
+            data["original_video"] = str(video)
 
         with self._new_dir() as new:
             shutil.copyfile(wallpaper, new / "wallpaper")
-            self._complete(new, target, data, wallpaper.suffix.lower())
+            if video:
+                shutil.copyfile(video, new / "video")
+            self._complete(
+                new, target, data, wallpaper.suffix.lower(), video and video.suffix.lower()
+            )
         return self.load(look_id)
 
     @contextlib.contextmanager
@@ -327,15 +345,21 @@ class LookStore:
             # Not there anymore if everything went well.
             shutil.rmtree(new, ignore_errors=True)
 
-    def _complete(self, new: Path, target: Path, data: dict, suffix: str) -> None:
-        with (new / "wallpaper").open("rb") as f:
-            digest = hashlib.file_digest(f, "md5").hexdigest()[:8]
-        # Another image gets another name: the shell caches by path.
-        copy = f"wallpaper-{digest}{suffix}"
-        (new / "wallpaper").rename(new / copy)
+    def _complete(
+        self, new: Path, target: Path, data: dict, suffix: str, video_suffix: str | None = None
+    ) -> None:
+        files = {"wallpaper": suffix}
+        if video_suffix:
+            files["video"] = video_suffix
+        for key, file_suffix in files.items():
+            with (new / key).open("rb") as f:
+                digest = hashlib.file_digest(f, "md5").hexdigest()[:8]
+            # Another file gets another name: the shell caches by path.
+            files[key] = f"{key}-{digest}{file_suffix}"
+            (new / key).rename(new / files[key])
         (new / "look.json").write_text(
             json.dumps(
-                {"format": _FORMAT, "wallpaper": copy, **data},
+                {"format": _FORMAT, **files, **data},
                 indent=2,
                 ensure_ascii=False,
             )
@@ -357,13 +381,21 @@ class LookStore:
             # The file dialog asked about the other name.
             if target.exists():
                 raise ValueError(f"{target.name} already exists")
-        wallpaper = Path(look["wallpaper"])
-        copy = f"wallpaper{wallpaper.suffix.lower()}"
+        files = {
+            key: (Path(look[key]), f"{key}{Path(look[key]).suffix.lower()}")
+            for key in ("wallpaper", "video")
+            if look[key]
+        }
 
         # Only what check_look() knows: where the wallpaper came from has
         # the user's name in it.
-        data = {"format": _FORMAT, "name": look["name"], "wallpaper": copy}
-        data.update((key, look[key]) for key in look if key not in ("id", "catalog_id", *data))
+        data = {"format": _FORMAT, "name": look["name"]}
+        data.update((key, name) for key, (_, name) in files.items())
+        data.update(
+            (key, look[key])
+            for key in look
+            if key not in ("id", "catalog_id", "wallpaper", "video", *data)
+        )
 
         part = None
         try:
@@ -375,8 +407,9 @@ class LookStore:
                     archive.writestr(
                         "look.json", json.dumps(data, indent=2, ensure_ascii=False)
                     )
-                    # Images are compressed already.
-                    archive.write(wallpaper, copy)
+                    # Images and videos are compressed already.
+                    for source, name in files.values():
+                        archive.write(source, name)
             part.chmod(0o644)
             part.replace(target)
         except OSError as e:
@@ -385,15 +418,16 @@ class LookStore:
             raise ValueError(f"Cannot write the file: {e.strerror or e}") from e
         return target
 
-    def import_file(self, path: str, adapt, catalog_id: str = "") -> dict:
+    def import_file(self, path: str, adapt, catalog_id: str = "", check_video=None) -> dict:
         """
         Adds the look in a .nisfere file, under another name if there is one
         with the same. `adapt` gets the checked look, to change what this
         computer doesn't have.
 
-        The file can be from anyone. Only two entries are read, up to a
-        limit and never by the path they give, and the wallpaper has to be
-        an image.
+        The file can be from anyone. Only the entries it names are read, up
+        to a limit and never by the path they give, and the wallpaper has to
+        be an image. A video is checked by `check_video` (returns its suffix,
+        raises ValueError); without one the look keeps only the picture.
         """
         try:
             with zipfile.ZipFile(Path(path).expanduser()) as archive:
@@ -403,8 +437,14 @@ class LookStore:
                 name = self._free_name(data.get("name"), Path(path).stem)
                 target = self._path(self.make_id(name))
                 with self._new_dir() as new:
-                    self._extract_wallpaper(archive, data, new / "wallpaper")
+                    self._extract(archive, data, "wallpaper", new, _MAX_WALLPAPER_BYTES)
                     suffix = self._check_image(new / "wallpaper")
+                    video_suffix = None
+                    if data.get("video") is not None and check_video:
+                        self._extract(archive, data, "video", new, _MAX_VIDEO_BYTES)
+                        video_suffix = check_video(new / "video")
+                    elif data.get("video") is not None:
+                        logger.info("Videos can't be played here, the theme keeps its picture")
                     self._complete(
                         new,
                         target,
@@ -415,6 +455,7 @@ class LookStore:
                             **look,
                         },
                         suffix,
+                        video_suffix,
                     )
         except FileNotFoundError:
             raise ValueError("The file was not found") from None
@@ -448,13 +489,13 @@ class LookStore:
         with self._open_entry(archive, name, _MAX_LOOK_BYTES) as f:
             return f.read(_MAX_LOOK_BYTES)
 
-    def _extract_wallpaper(self, archive, data: dict, target: Path) -> None:
-        name = data.get("wallpaper")
+    def _extract(self, archive, data: dict, key: str, new: Path, limit: int) -> None:
+        name = data.get(key)
         if not isinstance(name, str):
-            raise ValueError("The theme has no valid wallpaper")
+            raise ValueError(f"The theme has no valid {key}")
         with (
-            self._open_entry(archive, name, _MAX_WALLPAPER_BYTES) as source,
-            target.open("wb") as f,
+            self._open_entry(archive, name, limit) as source,
+            (new / key).open("wb") as f,
         ):
             shutil.copyfileobj(source, f)
 

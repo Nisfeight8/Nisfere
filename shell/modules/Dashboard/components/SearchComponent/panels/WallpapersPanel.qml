@@ -22,7 +22,8 @@ Item {
 
     property bool applyColors: true
     property string selectedMode: Colors.mode
-    property string confirmedPath: Colors.wallpaper
+    // A video's own path: Colors.wallpaper is then a still frame of it.
+    property string confirmedPath: ThemeState.video || Colors.wallpaper
     property string previewPath: ""
     property bool loading: true
 
@@ -241,7 +242,7 @@ Item {
                 property string itemPath: modelData.path
                 property bool isHovered: mouseArea.containsMouse
                 property bool isCurrent: wallpaperList.currentIndex === index
-                property bool isConfirmed: Colors.wallpaper === itemPath
+                property bool isConfirmed: (modelData.video ? ThemeState.video : Colors.wallpaper) === itemPath
 
                 width: root.cardWidth
                 height: wallpaperList.height
@@ -266,7 +267,8 @@ Item {
                         id: sourceImage
                         anchors.fill: parent
                         anchors.margins: card.border.width
-                        source: "file://" + modelData.path
+                        // A frame, for a video.
+                        source: "file://" + (modelData.thumb || modelData.path)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: true
@@ -304,6 +306,26 @@ Item {
                             Anim {
                                 type: Anim.DefaultEffects
                             }
+                        }
+                    }
+
+                    // A video: it plays as the wallpaper.
+                    Rectangle {
+                        visible: modelData.video ?? false
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.topMargin: 8 * root.uiScale
+                        anchors.leftMargin: 8 * root.uiScale
+                        width: 22 * root.uiScale
+                        height: 22 * root.uiScale
+                        radius: width / 2
+                        color: Qt.rgba(0, 0, 0, 0.6)
+
+                        LucideIcon {
+                            anchors.centerIn: parent
+                            icon: "play"
+                            size: 12 * root.uiScale
+                            color: "white"
                         }
                     }
 

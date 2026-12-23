@@ -61,8 +61,9 @@ Singleton {
             if (!success)
                 return;
             let name = path.split("/").pop().replace(/\.[^.]+$/, "");
-            // Use the actual image as notification icon
-            root.send("Wallpaper", name, path);
+            // The picture itself as the icon; a frame of it, for a video.
+            const entry = ThemeActions.wallpapers.find(w => w.path === path);
+            root.send("Wallpaper", name, entry?.thumb || path);
         }
 
         function onThemeSet(success, name) {

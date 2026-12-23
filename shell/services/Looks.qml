@@ -136,7 +136,8 @@ Singleton {
 
     // Whether everything in this look is what is in use right now.
     function isCurrent(look) {
-        if (look.wallpaper !== ThemeState.wallpaper || look.mode !== ThemeState.mode || look.source_type !== ThemeState.sourceType)
+        // A video's still is made for each screen: the video itself is what counts.
+        if ((look.video || look.wallpaper) !== (ThemeState.video || ThemeState.wallpaper) || look.mode !== ThemeState.mode || look.source_type !== ThemeState.sourceType)
             return false;
         return _matches(look.colors, ThemeState.shared) && _matches(look.settings.shared, ThemeState.shared) && _matches(look.settings.shell, ThemeState.shell) && _matches(look.settings.hyprland, ThemeState.hyprland);
     }

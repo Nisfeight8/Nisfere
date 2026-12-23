@@ -302,6 +302,9 @@ PACKAGES=(
     quickshell
     qt6-5compat
     awww
+    mpv
+    mpvpaper
+    ffmpeg
     adw-gtk-theme
     papirus-icon-theme
     papirus-folders

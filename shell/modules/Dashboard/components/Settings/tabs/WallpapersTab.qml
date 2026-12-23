@@ -100,6 +100,89 @@ Item {
                 Layout.rightMargin: 20 * root.uiScale
             }
 
+            // ── Video wallpapers ─────────────────────────────────
+            ColumnLayout {
+                id: live
+                readonly property bool on: ThemeState.shell.liveWallpapers ?? true
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+                spacing: 12 * root.uiScale
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2 * root.uiScale
+
+                        Text {
+                            text: "Video Wallpapers"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                            font.bold: true
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Videos in ~/Pictures/Wallpapers play as the wallpaper, and pause while windows cover it. When off, a still frame is shown."
+                            color: Theme.foreground
+                            opacity: 0.5
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    ToggleSwitch {
+                        checked: live.on
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("liveWallpapers", !checked, "shell")
+                    }
+                }
+
+                NavTabs {
+                    visible: live.on
+                    Layout.fillWidth: true
+                    uiScale: root.uiScale
+                    tabModel: [
+                        {
+                            icon: "leaf",
+                            title: "Battery Saver · 30 fps"
+                        },
+                        {
+                            icon: "gauge",
+                            title: "Smooth · 60 fps"
+                        }
+                    ]
+                    currentIndex: (ThemeState.shell.liveFps ?? 30) >= 60 ? 1 : 0
+                    onTabClicked: tabIndex => ThemeActions.setSetting("liveFps", tabIndex === 1 ? 60 : 30, "shell")
+                }
+
+                RowLayout {
+                    visible: live.on
+                    Layout.fillWidth: true
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Pause on battery"
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontBody * root.uiScale
+                    }
+                    ToggleSwitch {
+                        checked: ThemeState.shell.livePauseOnBattery ?? false
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("livePauseOnBattery", !checked, "shell")
+                    }
+                }
+            }
+
+            InfoDivider {
+                Layout.leftMargin: 20 * root.uiScale
+                Layout.rightMargin: 20 * root.uiScale
+            }
+
             // ── Wallpaper grid ────────────────────────────────────
             ColumnLayout {
                 Layout.fillWidth: true
@@ -146,7 +229,7 @@ Item {
                     delegate: Item {
                         id: wpDelegate
                         required property var modelData
-                        readonly property bool isSelected: ThemeState.sourceType === "dynamic" && ThemeState.wallpaper === modelData.path
+                        readonly property bool isSelected: ThemeState.sourceType === "dynamic" && (modelData.video ? ThemeState.video : ThemeState.wallpaper) === modelData.path
 
                         width: wpGrid.cellWidth
                         height: wpGrid.cellHeight
@@ -169,7 +252,8 @@ Item {
                                     id: wpImage
                                     anchors.fill: parent
                                     anchors.margins: card.border.width
-                                    source: "file://" + wpDelegate.modelData.path
+                                    // A frame, for a video.
+                                    source: "file://" + (wpDelegate.modelData.thumb || wpDelegate.modelData.path)
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                     cache: true
@@ -197,6 +281,25 @@ Item {
                                     onTapped: ThemeActions.setWallpaper(wpDelegate.modelData.path, root.extractDynamicColors, ThemeState.mode)
                                 }
 
+                                // A video: it plays as the wallpaper.
+                                Rectangle {
+                                    visible: wpDelegate.modelData.video ?? false
+                                    anchors.top: parent.top
+                                    anchors.left: parent.left
+                                    anchors.topMargin: 5 * root.uiScale
+                                    anchors.leftMargin: 5 * root.uiScale
+                                    width: 18 * root.uiScale
+                                    height: 18 * root.uiScale
+                                    radius: width / 2
+                                    color: Qt.rgba(0, 0, 0, 0.6)
+
+                                    LucideIcon {
+                                        anchors.centerIn: parent
+                                        icon: "play"
+                                        size: 10 * root.uiScale
+                                        color: "white"
+                                    }
+                                }
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: parent.radius

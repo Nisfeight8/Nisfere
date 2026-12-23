@@ -48,4 +48,6 @@ ShellRoot {
     property var _desktopEntryWarmup: DesktopEntryService
     // Loaded at startup to restore the saved night light state.
     property var _nightLight: NightLightService
+    // Pauses a video wallpaper while it can't be seen.
+    property var _liveWallpaper: LiveWallpaper
 }

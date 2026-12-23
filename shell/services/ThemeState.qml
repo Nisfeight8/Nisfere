@@ -15,6 +15,9 @@ Singleton {
 
     // ── Metadata (top-level state.json fields, not part of style) ──
     property string wallpaper: ""
+    // The video playing as the wallpaper, "" for none. `wallpaper` is then
+    // a still frame of it, for everything that wants a picture.
+    property string video: ""
     property string mode: "dark"
     property string sourceType: "dynamic"
     property string sourceName: ""
@@ -63,6 +66,7 @@ Singleton {
             try {
                 const state = JSON.parse(text());
                 root.wallpaper = state.wallpaper ?? "";
+                root.video = state.video ?? "";
                 root.mode = state.mode ?? "dark";
                 root.sourceType = state.source_type ?? "dynamic";
                 root.sourceName = state.source_name ?? "";

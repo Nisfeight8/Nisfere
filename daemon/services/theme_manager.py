@@ -17,6 +17,7 @@ import math
 import os
 import re
 import shutil
+import subprocess
 import threading
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from .config import NisfereConfig
 from .color_source import ColorSource
 from .color_utils import filter_darken, filter_lighten, palette_for_mode
 from .desktop_integration import DesktopIntegration
+from .live_wallpaper import LiveWallpaper, check_video, is_video
 from .look_catalog import LookCatalog
 from .look_store import LookStore, capture, check_look
 from .state_manager import PALETTE_KEYS, StateManager
@@ -34,6 +36,10 @@ from .template_renderer import TemplateRenderer
 logger = logging.getLogger(__name__)
 
 _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+# Settings that change how the video wallpaper plays.
+_LIVE_SETTINGS = {"liveWallpapers", "liveFps"}
+_DEFAULT_SCREEN = (1920, 1080)
 
 # Seeded into state.json on first daemon startup (see
 # StateManager.seed_defaults) so these exist as real, editable values
@@ -57,6 +63,11 @@ _DEFAULT_SETTINGS: dict = {
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,
+        # Video wallpapers: played at all, how smooth, and whether to stop
+        # on battery (that last one is the shell's, see LiveWallpaper.qml).
+        "liveWallpapers": True,
+        "liveFps": 30,
+        "livePauseOnBattery": False,
     },
     "hyprland": {
         "windowLayout": "dwindle",
@@ -171,13 +182,16 @@ class ThemeManager:
             self.config.templates_dir, self.config.template_map_path
         )
         self.desktop = DesktopIntegration()
+        self.live = LiveWallpaper(self.config.cache_dir)
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
         self.looks = LookStore(self.config.looks_dir)
         self.catalog = LookCatalog(self.config.catalog_url, self.config.cache_dir)
         self._background_jobs: dict[str, _LatestOnly] = {
-            name: _LatestOnly() for name in ("papirus", "desktop")
+            name: _LatestOnly() for name in ("papirus", "desktop", "live")
         }
+        # A video wallpaper plays again after a restart or a new login.
+        self._sync_live_later()
 
     def _ensure_dirs(self) -> None:
         for d in (
@@ -205,6 +219,8 @@ class ThemeManager:
             return {"success": False, "key": key, "scope": scope, "error": str(e)}
 
         logger.info("Setting updated: %s.%s = %r", scope, key, value)
+        if key in _LIVE_SETTINGS:
+            self._sync_live_later()
         return {"success": True, "key": key, "value": value, "scope": scope}
 
     def set_settings(self, settings: list[tuple]) -> dict:
@@ -225,6 +241,8 @@ class ThemeManager:
             "Settings updated: %s",
             ", ".join(f"{scope}.{key} = {value!r}" for key, value, scope in settings),
         )
+        if any(key in _LIVE_SETTINGS for key, _, _ in settings):
+            self._sync_live_later()
         return {"success": True}
 
     def set_chroma_setting(self, key: str, value) -> dict:
@@ -280,7 +298,8 @@ class ThemeManager:
         if state.source_type == "static" and state.source_name:
             success = self.set_colors(state.source_name, new_mode)
         elif self._is_from_wallpaper(state):
-            success = self.set_wallpaper(state.wallpaper, True, new_mode)
+            # The video, if there is one, so it keeps playing.
+            success = self.set_wallpaper(state.video or state.wallpaper, True, new_mode)
         else:
             success = self._switch_own_palette(state, new_mode)
 
@@ -344,24 +363,48 @@ class ThemeManager:
         )
 
     def preview_wallpaper(self, wallpaper_path: str) -> None:
-        self.desktop.preview_wallpaper(wallpaper_path)
+        state = self.state.load()
+        if state and state.video and wallpaper_path in (state.video, state.wallpaper):
+            # Back to the video in use: it plays again.
+            self.desktop.preview_wallpaper(state.wallpaper)
+            self._sync_live_later()
+            return
+        image = wallpaper_path
+        if is_video(wallpaper_path):
+            image = self.live.still(wallpaper_path, self._screen_size())
+        # The video is on top of awww: out of the way, so the preview shows.
+        self._sync_live_later(hide=True)
+        self.desktop.preview_wallpaper(image)
 
     def set_wallpaper(
         self, wallpaper_path: str, apply_colors: bool, mode: str = "dark"
     ) -> bool:
         # Before touching the desktop, so a bad file changes nothing.
-        _check_image(wallpaper_path)
-        self.desktop.apply_wallpaper(wallpaper_path)
+        video = wallpaper_path if is_video(wallpaper_path) else ""
+        if video:
+            if not self.live.available():
+                raise ValueError("Video wallpapers need mpvpaper and ffmpeg")
+            # Everything else uses a still frame of it, as a picture.
+            image = self.live.still(video, self._screen_size())
+        else:
+            _check_image(wallpaper_path)
+            image = wallpaper_path
+        self.desktop.apply_wallpaper(image)
+
+        state = self.state.load()
+        if state and state.video != video:
+            state.video = video
+            self.state.save(state)
+        self._sync_live_later()
 
         if not apply_colors:
             # Just update wallpaper field in existing state.
-            state = self.state.load()
             if state:
-                state.wallpaper = wallpaper_path
+                state.wallpaper = image
                 self.state.save(state)
             return True
 
-        return self._extract_and_apply(wallpaper_path, mode)
+        return self._extract_and_apply(image, mode)
 
     def _extract_and_apply(self, wallpaper_path: str, mode: str) -> bool:
         """
@@ -386,15 +429,22 @@ class ThemeManager:
         return self._apply_colors(raw, mode, wallpaper, "static", theme_name)
 
     def get_wallpapers(self) -> list[dict]:
+        """Pictures and, when they can be played, videos. `thumb` is what
+        the picker shows: a frame, for a video."""
         d = self.config.wallpapers_dir
         if not d.exists():
             logger.warning("Wallpapers directory not found: %s", d)
             return []
-        return [
-            {"name": p.stem, "path": str(p)}
-            for p in sorted(d.iterdir())
-            if p.is_file() and p.suffix.lower() in _IMAGE_EXTENSIONS
-        ]
+        videos = self.live.available()
+        wallpapers = []
+        for p in sorted(d.iterdir()):
+            if not p.is_file():
+                continue
+            if p.suffix.lower() in _IMAGE_EXTENSIONS:
+                wallpapers.append({"name": p.stem, "path": str(p), "thumb": str(p), "video": False})
+            elif videos and is_video(str(p)) and (thumb := self.live.thumbnail(str(p))):
+                wallpapers.append({"name": p.stem, "path": str(p), "thumb": thumb, "video": True})
+        return wallpapers
 
     def get_themes(self) -> list[dict]:
         """
@@ -471,6 +521,7 @@ class ThemeManager:
             before = {
                 "name": look["name"],
                 "wallpaper": state.wallpaper,
+                "video": state.video,
                 **capture(state),
             }
         except ValueError as e:
@@ -508,7 +559,9 @@ class ThemeManager:
 
     def import_look(self, path: str, catalog_id: str = "") -> str:
         """Only adds it to the list, nothing changes on the desktop."""
-        look = self.looks.import_file(path, self._adapt_look, catalog_id)
+        # Without ffprobe a video can't be checked: the theme keeps its picture.
+        videos = check_video if shutil.which("ffprobe") else None
+        look = self.looks.import_file(path, self._adapt_look, catalog_id, videos)
         logger.info("Look imported: %s", look["name"])
         return look["name"]
 
@@ -530,6 +583,56 @@ class ThemeManager:
             logger.info("The look wants the font '%s', keeping the current one", font)
             del look["settings"]["shared"]["fontName"]
 
+    # ── Video wallpaper ──────────────────────────────────────────────────
+
+    def _sync_live_later(self, hide: bool = False) -> None:
+        """Makes mpvpaper match the state, in the background: making a
+        video fit the screen can take a while."""
+        self._background_jobs["live"].start(self._sync_live, hide)
+
+    def _sync_live(self, hide: bool) -> None:
+        state = self.state.load()
+        shell = state.style.get("shell", {}) if state else {}
+        if hide or not state or not state.video or not shell.get("liveWallpapers", True):
+            self.live.stop()
+            return
+        if not self.live.available():
+            logger.warning("Video wallpapers need mpvpaper and ffmpeg, showing a still")
+            self.live.stop()
+            return
+        if self.live.source and self.live.source != state.video:
+            # Another video: not on top of the new colors while this one
+            # is being made to fit.
+            self.live.stop()
+        fps = 60 if _number(shell.get("liveFps"), 30) >= 60 else 30
+        try:
+            path = self.live.prepare(state.video, self._screen_size(), fps)
+        except (OSError, ValueError) as e:
+            logger.warning("Cannot play the video wallpaper: %s", e)
+            self.live.stop()
+            return
+        # Another wallpaper may have been picked while it was being made.
+        latest = self.state.load()
+        if latest and latest.video == state.video:
+            self.live.play(path, state.video)
+
+    @staticmethod
+    def _screen_size() -> tuple[int, int]:
+        """The largest screen, in real pixels: what a video is made to fit."""
+        try:
+            out = subprocess.run(
+                ["hyprctl", "monitors", "-j"], capture_output=True, check=True, timeout=5
+            ).stdout
+            monitors = [m for m in json.loads(out) if not m.get("disabled")]
+            if monitors:
+                return (
+                    max(int(m["width"]) for m in monitors),
+                    max(int(m["height"]) for m in monitors),
+                )
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
+            logger.debug("Cannot read the screen size: %s", e)
+        return _DEFAULT_SCREEN
+
     def _current_state(self):
         state = self.state.load()
         if not state:
@@ -541,8 +644,19 @@ class ThemeManager:
         if wallpaper:
             # Before anything changes, so a bad look changes nothing.
             _check_image(wallpaper)
-            if wallpaper != self._current_state().wallpaper:
+            # Its wallpaper is a frame of the video: shown until the video
+            # plays, and all there is where videos can't be played.
+            video = look.get("video", "")
+            if video and not Path(video).is_file():
+                logger.warning("The theme's video was not found: %s", video)
+                video = ""
+            state = self._current_state()
+            if wallpaper != state.wallpaper:
                 self.desktop.apply_wallpaper(wallpaper)
+            if state.video != video:
+                state.video = video
+                self.state.save(state)
+            self._sync_live_later()
         if not self._apply_colors(
             look["colors"],
             look["mode"],
@@ -560,6 +674,7 @@ class ThemeManager:
             return {
                 "name": str(data["name"]),
                 "wallpaper": str(data["wallpaper"]),
+                "video": str(data.get("video") or ""),
                 **check_look(data),
             }
         except FileNotFoundError:
@@ -571,27 +686,45 @@ class ThemeManager:
     def _keep_wallpaper(self, look_id: str) -> None:
         """
         Call before a look is deleted or replaced. If its copy of the
-        wallpaper is in use, or undo needs it, moves them to another copy.
+        wallpaper or video is in use, or undo needs it, moves them to
+        another copy.
         """
         look_dir = self.config.looks_dir / look_id
+        moved: dict[str, str] = {}
 
         def keep(path: str) -> str | None:
             source = Path(path)
+            if path in moved:
+                return moved[path]
             if source.parent != look_dir or not source.is_file():
                 return None
             kept = self.config.nisfere_dir / "wallpapers" / source.name
             kept.parent.mkdir(exist_ok=True)
-            shutil.copyfile(source, kept)
+            if is_video(path):
+                # Moved, not copied: a copy would be made to fit the screen
+                # again. The look is about to go or be made anew anyway.
+                source.replace(kept)
+            else:
+                shutil.copyfile(source, kept)
+            moved[path] = str(kept)
             return str(kept)
 
         state = self._current_state()
-        if kept := keep(state.wallpaper):
-            state.wallpaper = kept
+        changed = False
+        for key in ("wallpaper", "video"):
+            if kept := keep(getattr(state, key)):
+                setattr(state, key, kept)
+                changed = True
+        if changed:
             self.state.save(state)
+            # The same video, but mpvpaper has to play it from the new copy.
+            self._sync_live_later()
         undo = self._load_undo()
-        if undo and (kept := keep(undo["wallpaper"])):
-            undo["wallpaper"] = kept
-            self.state.write_atomic(self.config.look_undo_path, json.dumps(undo))
+        if undo:
+            kept = {key: keep(undo[key]) for key in ("wallpaper", "video")}
+            if any(kept.values()):
+                undo.update((key, path) for key, path in kept.items() if path)
+                self.state.write_atomic(self.config.look_undo_path, json.dumps(undo))
 
     # ── Internal ─────────────────────────────────────────────────────────────
 
@@ -733,3 +866,7 @@ class ThemeManager:
         except Exception as e:
             logger.error("Failed to apply theme: %s", e)
             return False
+
+
+def _number(value, default: float) -> float:
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else default

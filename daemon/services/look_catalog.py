@@ -62,6 +62,8 @@ def _check_entry(data) -> dict:
         "size": size,
         "sha256": data["sha256"],
         "preview_sha256": data["preview_sha256"],
+        # Its wallpaper is a video: the preview is a frame of it.
+        "video": data.get("video") is True,
         **check_look(data.get("look")),
     }
 
