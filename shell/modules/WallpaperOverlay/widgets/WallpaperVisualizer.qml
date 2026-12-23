@@ -1,119 +1,258 @@
 import QtQuick
+import QtQuick.Effects
 import qs.core
 import qs.services
+import "visualizer"
 
-// Bass-reactive bar visualizer for the wallpaper, mirrored outward
-// from the center like a symmetric spectrum display, spanning the
-// full width of the screen.
+// The sound over the wallpaper, drawn the way the shell's style draws
+// things: bars of several kinds, a wave, lightning, blocks or an ink sketch. It
+// grows from the edge it is nearest to (see WallpaperMusic): up from the
+// bottom, down from the top, or both ways from the middle.
 //
-// IMPORTANT: this Item is meant to be lazily created/destroyed by a
-// Loader in ScreenBorder.qml (active only while music is playing AND
-// the wallpaper is actually visible on that screen) — it does nothing
-// on its own to gate cava; it just renders whatever AudioVisualizer.bars
-// currently holds. See AudioVisualizer.qml's `anyScreenShowingWallpaper`
-// for the actual isActive gating that starts/stops cava itself.
+// It only draws: whether cava runs at all is up to AudioVisualizer.
 Item {
     id: root
 
-    // ── Tunables ─────────────────────────────────────────────────
-    property int barSpacing: 3
-    // Clamp so bar thickness stays reasonable on ultrawide/4K screens
-    // instead of growing absurdly thick just because there's room —
-    // set maxBarWidth higher (or Infinity) if you actually want it to
-    // always fill edge-to-edge regardless of screen size.
-    property real minBarWidth: 3
-    // Was unbounded — with a low cava bar count (e.g. bars=10 →
-    // 20 mirrored) spread across a full screen width, each bar ended
-    // up 80-100px wide, and radius: width/2 turned them into giant
-    // circles instead of bars (see conversation screenshot). Capped
-    // back to a sane bar-like thickness; raise cava.conf's `bars`
-    // count instead if you want more/thinner bars rather than raising
-    // this.
-    property real maxBarWidth: 20
-    // Fixed rounded-cap radius instead of width/2 — keeps bars looking
-    // like bars (pill-shaped ends) even if width ever changes, rather
-    // than "circle vs bar" depending entirely on bar count/screen size.
-    property real barRadius: 4
-    property real maxBarHeight: 260
-    property color peakColor: Theme.selected
-    property color baseColor: Theme.foreground
-    property real rawMax: 1000
-    property int fadeInMs: 250
+    // "up", "down" or "center".
+    property string direction: "center"
+    // A still sample instead of the sound: for arranging with nothing on.
+    property bool sample: false
 
-    anchors.fill: parent
+    readonly property string _style: StyleSettings.style
 
-    readonly property var mirroredBars: {
-        const b = AudioVisualizer.bars;
-        if (!b || b.length === 0)
-            return [];
-        return b.slice().reverse().concat(b);
+    // The values, 0..1, mirrored so the bass is in the middle. They rise at
+    // once and fall back more slowly, the same for every kind of drawing.
+    property var levels: []
+
+    readonly property real _rawMax: 1000
+
+    function _update() {
+        if (sample) {
+            const half = [];
+            // As many as cava gives (see assets/cava.conf), so the sample
+            // is as wide as the real thing.
+            for (let i = 0; i < 48; i++)
+                half.push(0.15 + 0.7 * Math.abs(Math.sin(i * 0.225 + 0.6)) * (1 - i / 68));
+            levels = half.slice().reverse().concat(half);
+            return;
+        }
+        const bars = AudioVisualizer.bars;
+        if (!bars || bars.length === 0) {
+            levels = [];
+            return;
+        }
+        const n = bars.length;
+        const old = levels.length === n * 2 ? levels : null;
+        const next = new Array(n * 2);
+        for (let i = 0; i < n; i++) {
+            const v = Math.max(0, Math.min(1, bars[i] / _rawMax));
+            // Bass in the middle: left half reversed, right half as is.
+            for (const at of [n - 1 - i, n + i]) {
+                const was = old ? old[at] : 0;
+                next[at] = v > was ? was + (v - was) * 0.7 : was + (v - was) * 0.25;
+            }
+        }
+        levels = next;
     }
 
-    readonly property int barCount: root.mirroredBars.length
-
-    // Even distribution across the full available width. Clamped to
-    // [minBarWidth, maxBarWidth] so a low bar count on a huge screen
-    // doesn't stretch into cartoonishly thick blocks.
-    readonly property real computedBarWidth: {
-        if (root.barCount === 0)
-            return root.minBarWidth;
-        const raw = (root.width - root.barSpacing * (root.barCount - 1)) / root.barCount;
-        return Math.max(root.minBarWidth, Math.min(root.maxBarWidth, raw));
+    Connections {
+        target: AudioVisualizer
+        enabled: !root.sample
+        function onBarsChanged() {
+            root._update();
+        }
     }
+    onSampleChanged: _update()
+    Component.onCompleted: _update()
 
-    opacity: 0
-    Component.onCompleted: opacity = 1
+    // Faded in after the first frame, so it never pops in. The sample is
+    // only a hint of where it goes.
+    property bool _shown: false
+    opacity: _shown ? (sample ? 0.6 : 1) : 0
     Behavior on opacity {
         NumberAnimation {
-            duration: root.fadeInMs
+            duration: 250
             easing.type: Easing.OutCubic
         }
     }
+    Timer {
+        running: true
+        interval: 16
+        onTriggered: root._shown = true
+    }
 
-    Row {
-        id: barsRow
-        // Centered rather than force-stretched — when computedBarWidth
-        // hits the max clamp on a huge screen, the row will be
-        // narrower than root.width, and centering looks intentional
-        // instead of leaving a lopsided gap on one side.
-        anchors.centerIn: parent
-        spacing: root.barSpacing
+    Loader {
+        anchors.fill: parent
+        sourceComponent: ({
+                material: wave,
+                aurora: aurora,
+                neon: lightning,
+                terminal: blocks,
+                paper: ink,
+                minimal: lines,
+                outline: outlined,
+                frosted: frosted,
+                manga: manga
+            })[root._style] ?? glass
+    }
 
-        Repeater {
-            model: root.barCount
+    // ── One for each style ────────────────────────────────────────
+    Component {
+        id: glass
+        VisBars {
+            levels: root.levels
+            direction: root.direction
+            barRadius: 4
+            baseColor: Theme.foreground
+            peakColor: Theme.selected
+        }
+    }
+    Component {
+        id: frosted
+        VisBars {
+            levels: root.levels
+            direction: root.direction
+            barRadius: 6
+            maxBarWidth: 18
+            spacing: 4
+            baseColor: Theme.selected
+            peakColor: Theme.foreground
+            peakMix: 0.4
+            fillOpacity: 0.45
+            borderWidth: 1
+            borderColor: Qt.rgba(1, 1, 1, 0.45)
+        }
+    }
+    Component {
+        id: lines
+        VisBars {
+            levels: root.levels
+            direction: root.direction
+            barRadius: 1
+            minBarWidth: 2
+            maxBarWidth: 2
+            spacing: 14
+            baseColor: Theme.foreground
+            peakColor: Theme.selected
+            peakMix: 0.5
+            fillOpacity: 0.8
+        }
+    }
+    Component {
+        id: outlined
+        VisBars {
+            levels: root.levels
+            direction: root.direction
+            barRadius: 3
+            maxBarWidth: 16
+            spacing: 5
+            outlined: true
+            borderWidth: 2
+            baseColor: Theme.foreground
+            peakColor: Theme.selected
+            peakMix: 0.9
+        }
+    }
+    Component {
+        id: manga
+        VisBars {
+            levels: root.levels
+            direction: root.direction
+            barRadius: 0
+            maxBarWidth: 16
+            spacing: 6
+            baseColor: Theme.selected
+            peakColor: Theme.selected
+            borderWidth: 2
+            borderColor: "black"
+            shadowOffset: 4
+            shadowColor: "black"
+        }
+    }
+    Component {
+        id: wave
+        VisWave {
+            levels: root.levels
+            direction: root.direction
+            fillColor: Theme.selected
+            fillOpacity: 0.75
+            strokeColor: Qt.tint(Theme.selected, Qt.rgba(1, 1, 1, 0.35))
+            strokeWidth: 2
+        }
+    }
+    Component {
+        id: aurora
+        // Two soft waves in the two colors of the style, one over the other.
+        Item {
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blur: 0.5
+                blurMax: 24
+            }
 
-            delegate: Rectangle {
-                id: bar
-
-                required property int index
-                readonly property real rawVal: root.mirroredBars[index] ?? 0
-                readonly property real normalized: Math.max(0, Math.min(1, rawVal / root.rawMax))
-
-                width: root.computedBarWidth
-                // Small non-zero floor so bars never fully disappear
-                // between beats — reads as "idle breathing" instead of
-                // flickering on/off.
-                height: Math.max(width, normalized * root.maxBarHeight)
-                radius: root.barRadius
-                anchors.verticalCenter: parent.verticalCenter
-
-                // Louder bars glow brighter/warmer (toward peakColor),
-                // quiet ones sit closer to the plain foreground color —
-                // gives the whole thing a subtle pulse with the music
-                // instead of flat single-color bars.
-                color: Qt.tint(root.baseColor, Qt.rgba(root.peakColor.r, root.peakColor.g, root.peakColor.b, normalized * 0.75))
-
-                Behavior on height {
-                    NumberAnimation {
-                        duration: 70
-                        easing.type: Easing.OutQuad
-                    }
-                }
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 90
-                    }
-                }
+            VisWave {
+                anchors.fill: parent
+                levels: root.levels
+                direction: root.direction
+                fillColor: Theme.selected
+                fillColor2: Theme.accent2
+                fillOpacity: 0.55
+            }
+            VisWave {
+                anchors.fill: parent
+                levels: root.levels.slice().reverse()
+                direction: root.direction
+                reach: 0.7
+                fillColor: Theme.accent2
+                fillColor2: Theme.selected
+                fillOpacity: 0.5
+            }
+        }
+    }
+    Component {
+        id: lightning
+        VisLightning {
+            levels: root.levels
+            direction: root.direction
+            color: Theme.selected
+            color2: Theme.accent2
+        }
+    }
+    Component {
+        id: blocks
+        VisTiles {
+            levels: root.levels
+            direction: root.direction
+            shape: "blocks"
+            color: Theme.selected
+            maxBarWidth: 16
+            spacing: 4
+        }
+    }
+    Component {
+        id: ink
+        // An ink sketch on paper: a firm line, a lighter pencil line a
+        // little under it, and a pale wash below.
+        Item {
+            VisWave {
+                anchors.fill: parent
+                levels: root.levels
+                direction: root.direction
+                reach: 0.85
+                fillOpacity: 0
+                strokeColor: Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4)
+                strokeWidth: 1
+            }
+            VisWave {
+                anchors.fill: parent
+                levels: root.levels
+                direction: root.direction
+                fillColor: Theme.foreground
+                fillColor2: Theme.selected
+                fillOpacity: 0.16
+                strokeColor: Theme.foreground
+                strokeWidth: 2.5
             }
         }
     }

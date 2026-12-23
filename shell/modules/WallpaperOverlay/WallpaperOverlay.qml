@@ -31,11 +31,19 @@ Item {
     readonly property real _right: Theme.edgeInset(Qt.RightEdge, _screen) + _gap
     // Where the widgets may go.
     readonly property rect _area: Qt.rect(_left, _top, Math.max(0, width - _left - _right), Math.max(0, height - _top - _bottom))
-    // The music effects go edge to edge, as they always did: they only
-    // keep clear of the bar, when it is on the left or the right.
-    readonly property real _barLeft: Theme.barEdge === Qt.LeftEdge ? Theme.scaledBarHeight(_screen) : 0
-    readonly property real _barRight: Theme.barEdge === Qt.RightEdge ? Theme.scaledBarHeight(_screen) : 0
-    readonly property rect _musicArea: Qt.rect(_barLeft, _area.y, Math.max(0, width - _barLeft - _barRight), _area.height)
+    // The music effects and the lyrics go edge to edge, as they always
+    // did: they only keep clear of the bar, on whichever edge it is.
+    readonly property real _barSize: Theme.scaledBarHeight(_screen)
+    readonly property real _barLeft: Theme.barEdge === Qt.LeftEdge ? _barSize : 0
+    readonly property real _barRight: Theme.barEdge === Qt.RightEdge ? _barSize : 0
+    readonly property real _barTop: Theme.barEdge === Qt.TopEdge ? _barSize : 0
+    readonly property real _barBottom: Theme.barEdge === Qt.BottomEdge ? _barSize : 0
+    readonly property rect _musicArea: Qt.rect(_barLeft, _barTop, Math.max(0, width - _barLeft - _barRight), Math.max(0, height - _barTop - _barBottom))
+    // Where the music effects are, from the top (0) to the bottom (1) of
+    // their room, live while they are dragged: they grow from the edge
+    // they are nearest to.
+    readonly property real _musicSpot: (musicSlot.y - _musicArea.y) / Math.max(1, _musicArea.height - musicSlot.height)
+    readonly property string _musicDirection: _musicSpot < 1 / 3 ? "down" : _musicSpot > 2 / 3 ? "up" : "center"
 
     // ── Arranging: a dim screen, the widgets, and a bar on top ────
     Rectangle {
@@ -57,13 +65,28 @@ Item {
         // As wide as the room, so it only moves up and down. It is not
         // clickable, so it is not one of the inputItems.
         DesktopSlot {
+            id: musicSlot
             key: "music"
             area: root._musicArea
             editing: root.editing
+            active: DesktopWidgets.isOn("music")
             sourceComponent: Component {
                 WallpaperMusic {
                     width: root._musicArea.width
                     editing: root.editing
+                    direction: root._musicDirection
+                }
+            }
+        }
+        DesktopSlot {
+            key: "lyrics"
+            area: root._musicArea
+            editing: root.editing
+            active: DesktopWidgets.isOn("lyrics") && (root.editing || MediaService.isPlaying && LyricsService.hasLyrics)
+            sourceComponent: Component {
+                WallpaperLyrics {
+                    width: Math.min(1100, root._musicArea.width)
+                    sample: root.editing && !(MediaService.isPlaying && LyricsService.hasLyrics)
                 }
             }
         }

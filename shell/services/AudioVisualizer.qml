@@ -12,10 +12,16 @@ Singleton {
         id: cava
 
         command: ["cava", "-p", Quickshell.shellPath("assets/cava.conf")]
-        running: root.isActive
+        // Kept a while after it is needed no more: it takes about a second
+        // to give its first values, which showed as a frozen or empty
+        // visualizer every time a window was closed or switched.
+        running: root.isActive || root._linger.running
 
         stdout: SplitParser {
             onRead: data => {
+                // Lingering: nobody looks, so nothing to work out.
+                if (!root.isActive)
+                    return;
                 // Single-pass parse — the old version did
                 // split → filter → map (3 separate array traversals,
                 // 2 throwaway intermediate arrays) on EVERY cava output
@@ -80,7 +86,17 @@ Singleton {
     property bool isActive: MediaService.isPlaying && (root._mediaTabShown || root.anyScreenShowingWallpaper)
     property real level: 0
 
+    // How long cava stays on once nothing shows its values: through quick
+    // window switches, not while the desktop stays covered.
+    property Timer _linger: Timer {
+        interval: 30000
+    }
+
     onIsActiveChanged: {
+        if (isActive)
+            _linger.stop();
+        else
+            _linger.restart();
         if (!isActive) {
             root.bars = [];
             root.bass = 0;

@@ -3,36 +3,49 @@ import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
-// Karaoke-style 3-line lyric display: faded previous line above, bold
-// active line in the middle, faded next line below. Collapses to zero
-// height/opacity when LyricsService has no match for the current
-// track — harmless to always have mounted.
+// The lyrics of the song over the wallpaper, karaoke style: the line
+// before, the line now in large, the line after. A desktop widget of its
+// own (see DesktopWidgets), always as tall as three lines, so it does not
+// jump when lines wrap or a song has none.
 //
-// Readability over the wallpaper: like the clock, the lines take the
-// theme's light or dark color, whichever stands out more on the wallpaper
-// behind them (see WallpaperTone). The active line keeps the accent color,
-// moved toward that ink only as far as it needs to stand out. A soft halo
-// in the other tone covers busy pictures.
+// Readability, as with the clock: the lines take the theme's light or dark
+// color, whichever stands out more on the wallpaper right behind them (see
+// WallpaperTone), with a soft halo in the other tone for busy pictures. They
+// show once that is known, so they never flash the wrong color first.
+//
+// The look follows the shell's style: a glow in Neon, a prompt in Terminal,
+// tilted capitals in Manga, hollow letters in Outline, a serif in Paper.
 Item {
     id: root
 
-    property color activeColor: tone.readable(Theme.selected, 3)
-    property color inactiveColor: tone.ink
-    property int fontSizeActive: 24
-    property int fontSizeInactive: 15
-    property int lineSpacing: 8
-    property real inactiveOpacity: 0.75
+    // While arranging with no lyrics: sample lines, so it can be moved.
+    property bool sample: false
 
-    anchors {
-        left: parent.left
-        right: parent.right
-    }
-    implicitHeight: LyricsService.hasLyrics ? column.implicitHeight : 0
+    readonly property string _style: StyleSettings.style
+    readonly property color _ink: tone.ink
+    readonly property bool _neon: _style === "neon"
+    readonly property bool _terminal: _style === "terminal"
+    readonly property bool _manga: _style === "manga"
+    readonly property bool _outline: _style === "outline"
+
+    readonly property string _font: _terminal ? "NotoSansM Nerd Font Mono" : _style === "paper" ? "Noto Serif" : Theme.fontName
+    readonly property bool _italic: _manga || _style === "paper"
+    readonly property int _weight: _style === "minimal" ? Font.Light : Font.Bold
+    readonly property int _activeSize: _manga ? 28 : 26
+    readonly property int _otherSize: 18
+    // The lines before and after: thick enough to read over a picture.
+    readonly property int _otherWeight: _style === "minimal" ? Font.Normal : Font.DemiBold
+    // The lines before and after: a little behind the one now.
+    readonly property color _otherColor: _style === "aurora" ? tone.readable(Theme.accent2, 3) : _ink
+    readonly property real _otherOpacity: 0.85
+
+    implicitHeight: 150
 
     // Shown once its colors are known; after a second anyway, should the
     // wallpaper never be read.
     property bool _waitedEnough: false
-    opacity: LyricsService.hasLyrics && (tone.measured || _waitedEnough) ? 1 : 0
+    readonly property bool _ready: tone.measured || _waitedEnough
+    opacity: _ready && (sample || LyricsService.hasLyrics) ? (sample ? 0.7 : 1) : 0
     Behavior on opacity {
         NumberAnimation {
             duration: 250
@@ -41,61 +54,73 @@ Item {
     }
 
     readonly property string _prevLine: {
+        if (sample)
+            return "The line before";
         const i = LyricsService.currentLineIndex - 1;
         return (i >= 0 && i < LyricsService.lines.length) ? LyricsService.lines[i].text : "";
     }
+    readonly property string _line: sample ? "The words of the song go here" : LyricsService.currentLineText
     readonly property string _nextLine: {
+        if (sample)
+            return "The line after";
         const i = LyricsService.currentLineIndex + 1;
         return (i >= 0 && i < LyricsService.lines.length) ? LyricsService.lines[i].text : "";
+    }
+
+    component Line: Text {
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        font.family: root._font
+        font.italic: root._italic
+        font.capitalization: root._manga ? Font.AllUppercase : Font.MixedCase
     }
 
     Column {
         id: column
         anchors.centerIn: parent
-        width: parent.width * 0.7
-        spacing: root.lineSpacing
+        width: parent.width
+        spacing: 8
 
+        // One layer for the three lines: the halo, or in Neon the glow.
         layer.enabled: true
         layer.effect: DropShadow {
-            horizontalOffset: 0
-            verticalOffset: tone.lightBehind ? 0 : 2
-            radius: 14
-            samples: 29
-            spread: tone.haloSpread
-            color: tone.haloColor
+            horizontalOffset: root._manga ? 3 : 0
+            verticalOffset: root._manga ? 3 : (tone.lightBehind || root._neon ? 0 : 1)
+            // Tight around the letters, so it outlines them rather than
+            // blurs them.
+            radius: root._neon ? 14 : root._manga ? 0 : 6
+            samples: root._neon ? 29 : 13
+            spread: root._neon ? 0.3 : root._manga ? 1 : Math.max(0.3, tone.haloSpread)
+            color: root._neon ? Theme.selected : tone.haloColor
         }
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.family: Theme.fontName
-            font.pixelSize: root.fontSizeInactive
-            color: root.inactiveColor
-            opacity: root.inactiveOpacity
+        Line {
             text: root._prevLine
+            color: root._otherColor
+            opacity: root._otherOpacity
+            font.pixelSize: root._otherSize
+            font.weight: root._otherWeight
         }
 
-        Text {
-            id: currentText
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.family: Theme.fontName
-            font.pixelSize: root.fontSizeActive
-            font.bold: true
-            color: root.activeColor
-            text: LyricsService.currentLineText
+        Line {
+            id: current
+            text: (root._terminal ? "> " : "") + root._line + (root._terminal && cursor.on ? " ▌" : root._terminal ? "  " : "")
+            font.pixelSize: root._activeSize
+            font.weight: root._weight
+            // Outline: hollow letters, drawn by their edge in the ink.
+            color: root._outline ? "transparent" : root._ink
+            style: root._outline || root._manga ? Text.Outline : Text.Normal
+            styleColor: root._outline ? root._ink : tone.haloColor
+            rotation: root._manga ? -2 : 0
 
-            // Small "pop" whenever the active line advances — cheap
-            // and tasteful, avoids needing full crossfade/slide
-            // machinery just to signal "new line arrived".
+            // A small "pop" when the line moves on.
             transform: Scale {
                 id: popScale
-                origin.x: currentText.width / 2
-                origin.y: currentText.height / 2
-                xScale: 1
-                yScale: 1
+                origin.x: current.width / 2
+                origin.y: current.height / 2
             }
             Connections {
                 target: LyricsService
@@ -122,30 +147,29 @@ Item {
             }
         }
 
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.family: Theme.fontName
-            font.pixelSize: root.fontSizeInactive
-            color: root.inactiveColor
-            opacity: root.inactiveOpacity
+        Line {
             text: root._nextLine
+            color: root._otherColor
+            opacity: root._otherOpacity
+            font.pixelSize: root._otherSize
+            font.weight: root._otherWeight
         }
     }
 
-    // ── What is behind the lines ──────────────────────────────────
-    // Where the three lines fall, the same size whatever they say, so it
-    // is not measured again for every line.
-    Item {
-        id: band
-        anchors.centerIn: parent
-        width: column.width
-        height: 110
+    // Terminal: a blinking cursor after the line.
+    Timer {
+        id: cursor
+        property bool on: true
+        running: root._terminal && root.visible
+        repeat: true
+        interval: 530
+        onTriggered: on = !on
     }
+
+    // ── What is behind the lines ──────────────────────────────────
     WallpaperTone {
         id: tone
-        target: band
+        target: root
     }
     Timer {
         running: true
@@ -153,7 +177,8 @@ Item {
         onTriggered: root._waitedEnough = true
     }
 
-    // Called when the music effects are moved (see WallpaperMusic).
+    // Called by DesktopSlot when it is moved: the wallpaper behind it is
+    // looked at again.
     function _measureLater() {
         tone.measureLater();
     }

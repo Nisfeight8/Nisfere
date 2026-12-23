@@ -27,9 +27,14 @@ Singleton {
             system: Qt.point(1, 0),
             media: Qt.point(0, 1),
             calendar: Qt.point(1, 1),
-            // The visualizer about the middle of the screen, as it was.
-            music: Qt.point(0.5, 0.72)
+            // The visualizer about the middle of the screen, as it was, with
+            // the lyrics low under it.
+            music: Qt.point(0.5, 0.6),
+            lyrics: Qt.point(0.5, 0.95)
         })
+
+    // On before the user picks anything: they always were.
+    readonly property var _onAtFirst: ["clock", "music", "lyrics"]
 
     readonly property var kinds: [
         {
@@ -66,6 +71,20 @@ Singleton {
             icon: "calendar",
             hint: "Today, or the whole month when large",
             sizes: true
+        },
+        {
+            key: "music",
+            title: "Music Effects",
+            icon: "audio-lines",
+            hint: "Moves with the sound, in the look of the style",
+            sizes: false
+        },
+        {
+            key: "lyrics",
+            title: "Lyrics",
+            icon: "mic-vocal",
+            hint: "The words of the song, when they are found",
+            sizes: false
         }
     ]
 
@@ -73,9 +92,8 @@ Singleton {
         return "desktop" + key.charAt(0).toUpperCase() + key.slice(1);
     }
 
-    // Only the clock is there before the user picks anything: it always was.
     function isOn(key) {
-        return ThemeState.shell[_setting(key)] ?? key === "clock";
+        return ThemeState.shell[_setting(key)] ?? _onAtFirst.includes(key);
     }
 
     function isLarge(key) {
