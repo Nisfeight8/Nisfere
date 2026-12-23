@@ -30,7 +30,13 @@ Item {
         }
     }
 
+    // Keys from DockerManager, for the list only.
+    function handleKey(event) {
+        return !DockerService.isViewingDetails && !!pageLoader.item?.handleKey && pageLoader.item.handleKey(event);
+    }
+
     AnimLoader {
+        id: pageLoader
         anchors.fill: parent
         sourceComp: DockerService.isViewingDetails ? detailsComp : listComp
     }

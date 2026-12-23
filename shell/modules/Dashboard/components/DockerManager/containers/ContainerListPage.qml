@@ -37,6 +37,67 @@ Rectangle {
         expandedProjects = copy;
     }
 
+    // The highlighted container, by id so it stays on the same one when
+    // the list refreshes; "" lights nothing. Keys and the pointer share it.
+    property string currentId: ""
+    // Every container shown, in screen order: open projects, then the
+    // standalone ones.
+    readonly property var _shown: {
+        const out = [];
+        for (const p of projectsArray)
+            if (isExpanded(p.name))
+                for (const c of p.containers)
+                    out.push(c);
+        for (const c of DockerService.standaloneContainers ?? [])
+            out.push(c);
+        return out;
+    }
+    function handleKey(event) {
+        const ids = _shown.map(c => c.id);
+        if (ids.length === 0)
+            return false;
+        const at = ids.indexOf(currentId);
+        let next;
+        switch (event.key) {
+        case Qt.Key_Up:
+            next = at < 0 ? ids.length - 1 : Math.max(0, at - 1);
+            break;
+        case Qt.Key_Down:
+            next = at < 0 ? 0 : Math.min(ids.length - 1, at + 1);
+            break;
+        case Qt.Key_Home:
+            next = 0;
+            break;
+        case Qt.Key_End:
+            next = ids.length - 1;
+            break;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            // Standalone rows do not open by click either.
+            if (at >= 0 && !(DockerService.standaloneContainers ?? []).some(c => c.id === currentId))
+                DockerService.requestAndNavigate(currentId);
+            return true;
+        default:
+            return false;
+        }
+        currentId = ids[next];
+        _reveal(currentId);
+        return true;
+    }
+    // Scrolls the list so the highlighted row is in view.
+    function _reveal(id) {
+        const row = _rowsById[id];
+        if (!row)
+            return;
+        const y = row.mapToItem(list.contentItem, 0, 0).y;
+        if (y < list.contentY)
+            list.contentY = y;
+        else if (y + row.height > list.contentY + list.height)
+            list.contentY = y + row.height - list.height;
+    }
+    // Rows register themselves here, so _reveal can find them.
+    property var _rowsById: ({})
+
     color: "transparent"
 
     ColumnLayout {
@@ -181,6 +242,7 @@ Rectangle {
                     delegate: ProjectSection {
                         required property var modelData
                         uiScale: root.uiScale
+                        listPage: root
                         isExpanded: root.isExpanded(proj.name)
                         proj: modelData
 
@@ -189,6 +251,7 @@ Rectangle {
                 }
                 StandaloneSection {
                     uiScale: root.uiScale
+                    listPage: root
                     containers: DockerService.standaloneContainers
                 }
             }

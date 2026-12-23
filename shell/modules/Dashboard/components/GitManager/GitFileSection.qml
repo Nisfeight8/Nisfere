@@ -19,6 +19,19 @@ ColumnLayout {
     signal fileAction(string file)
     signal sectionAction
 
+    // The highlighted file here ("" none), set by GitManager for keys;
+    // the pointer reports its own through pointerFile.
+    property string keyFile: ""
+    signal pointerFile(string file)
+    function rowFor(file) {
+        for (let i = 0; i < fileRows.count; i++) {
+            const row = fileRows.itemAt(i);
+            if (row && row.modelData === file)
+                return row;
+        }
+        return null;
+    }
+
     Layout.fillWidth: true
     spacing: 4 * uiScale
     visible: files.length > 0
@@ -44,25 +57,52 @@ ColumnLayout {
     }
 
     Repeater {
+        id: fileRows
         model: section.files
-        delegate: RowLayout {
+        delegate: Item {
+            id: fileRow
             required property string modelData
+            readonly property bool _lit: rowHover.hovered || section.keyFile === modelData
             Layout.fillWidth: true
-            spacing: 6 * section.uiScale
+            implicitHeight: rowContent.implicitHeight
 
-            Text {
-                Layout.fillWidth: true
-                text: modelData
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * section.uiScale
-                elide: Text.ElideMiddle
+            Rectangle {
+                anchors.fill: parent
+                anchors.leftMargin: -4 * section.uiScale
+                anchors.rightMargin: -4 * section.uiScale
+                radius: Theme.radiusSmall * section.uiScale
+                color: Theme.backgroundAlt
+                visible: fileRow._lit
             }
-            IconButton {
-                icon: section.actionIcon
-                size: 22 * section.uiScale
-                tooltipText: section.actionTooltip
-                onTapped: section.fileAction(modelData)
+            HoverHandler {
+                id: rowHover
+                onHoveredChanged: {
+                    if (hovered)
+                        section.pointerFile(fileRow.modelData);
+                    else if (section.keyFile === fileRow.modelData)
+                        section.pointerFile("");
+                }
+            }
+
+            RowLayout {
+                id: rowContent
+                anchors.fill: parent
+                spacing: 6 * section.uiScale
+
+                Text {
+                    Layout.fillWidth: true
+                    text: fileRow.modelData
+                    color: Theme.foreground
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * section.uiScale
+                    elide: Text.ElideMiddle
+                }
+                IconButton {
+                    icon: section.actionIcon
+                    size: 22 * section.uiScale
+                    tooltipText: section.actionTooltip
+                    onTapped: section.fileAction(fileRow.modelData)
+                }
             }
         }
     }

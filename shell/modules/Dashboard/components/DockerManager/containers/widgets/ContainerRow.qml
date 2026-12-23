@@ -15,6 +15,25 @@ Rectangle {
     // shell.
     required property var cd
     property bool isStandalone: false
+    // The list page that keeps the highlighted row; keys and the
+    // pointer light the same one.
+    property var listPage: null
+    readonly property bool _lit: rowHover.hovered || (listPage !== null && listPage.currentId === cd.id)
+    property string _registeredId: ""
+    function _register() {
+        if (!listPage)
+            return;
+        if (_registeredId !== "" && listPage._rowsById[_registeredId] === root)
+            delete listPage._rowsById[_registeredId];
+        _registeredId = cd.id;
+        listPage._rowsById[_registeredId] = root;
+    }
+    Component.onCompleted: _register()
+    onCdChanged: _register()
+    Component.onDestruction: {
+        if (listPage && listPage._rowsById[_registeredId] === root)
+            delete listPage._rowsById[_registeredId];
+    }
 
     // EXPERIMENT — testing IconButton's `spinning` (RotationAnimator)
     // for real per-action loading feedback, per explicit request. This
@@ -67,7 +86,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         color: Theme.color4
-        opacity: rowHover.hovered ? 0.07 : 0.0
+        opacity: root._lit ? 0.07 : 0.0
         radius: parent.radius
 
         Behavior on opacity {
@@ -151,6 +170,14 @@ Rectangle {
                 id: rowHover
                 enabled: !root.isStandalone
                 cursorShape: Qt.PointingHandCursor
+                onHoveredChanged: {
+                    if (!root.listPage)
+                        return;
+                    if (hovered)
+                        root.listPage.currentId = root.cd.id;
+                    else if (root.listPage.currentId === root.cd.id)
+                        root.listPage.currentId = "";
+                }
             }
             TapHandler {
                 enabled: !root.isStandalone

@@ -21,7 +21,28 @@ Rectangle {
 
     property bool imagesLoaded: false
     property bool volumesLoaded: false
-    Keys.onEscapePressed: ShellState.closeDashboard()
+    // Keys: Tab/Shift+Tab or Ctrl+Left/Right switch tabs and wrap
+    // around. On Containers, Up/Down/Home/End move over the list and
+    // Enter opens the container; Esc steps back from it, or closes.
+    function _switchTab(delta) {
+        currentTab = (currentTab + delta + 3) % 3;
+    }
+    Keys.onPressed: event => {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        if (event.key === Qt.Key_Escape) {
+            if (currentTab === 0 && DockerService.isViewingDetails) {
+                DockerService.isViewingDetails = false;
+                DockerService.activeContainerDetails = null;
+            } else
+                ShellState.closeDashboard();
+        } else if (event.key === Qt.Key_Tab || (ctrl && event.key === Qt.Key_Right))
+            _switchTab(1);
+        else if (event.key === Qt.Key_Backtab || (ctrl && event.key === Qt.Key_Left))
+            _switchTab(-1);
+        else if (currentTab !== 0 || !containersLoader.item?.handleKey(event))
+            return;
+        event.accepted = true;
+    }
 
     onCurrentTabChanged: {
         if (currentTab === 1)
@@ -107,6 +128,7 @@ Rectangle {
             currentIndex: root.currentTab
 
             Loader {
+                id: containersLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 active: true

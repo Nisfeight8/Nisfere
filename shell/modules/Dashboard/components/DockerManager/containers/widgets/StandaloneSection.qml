@@ -6,6 +6,8 @@ Column {
     id: root
 
     property real uiScale: 1.0
+    // The list page, for the highlighted row (see ContainerListPage).
+    property var listPage: null
     property var containers: []
 
     spacing: 2 * uiScale
@@ -61,6 +63,7 @@ Column {
         delegate: ContainerRow {
             required property var modelData
             uiScale: root.uiScale
+            listPage: root.listPage
             cd: modelData
             isStandalone: true
         }

@@ -7,6 +7,8 @@ Column {
     id: root
 
     property real uiScale: 1.0
+    // The list page, for the highlighted row (see ContainerListPage).
+    property var listPage: null
     property bool isExpanded: true
     // Was `property var proj: null` — projRunning below reads
     // proj.containers immediately at binding-evaluation time, which
@@ -195,6 +197,7 @@ Column {
             delegate: ContainerRow {
                 required property var modelData
                 uiScale: root.uiScale
+                listPage: root.listPage
                 cd: modelData
                 width: parent.width - 10 * root.uiScale
                 x: 10 * root.uiScale

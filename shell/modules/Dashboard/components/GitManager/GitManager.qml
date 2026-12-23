@@ -34,7 +34,88 @@ Item {
     readonly property var currentError: GitService.errorFor(repoPath)
 
     Component.onCompleted: GitService.requestStatus(repoPath)
-    Keys.onEscapePressed: ShellState.closeDashboard()
+    // Keys: Up/Down/Home/End move over every file, through all the
+    // sections, and Enter or Space runs the file's action (stage,
+    // unstage, resolve). Enter in the commit message commits. The
+    // pointer moves the same highlight.
+    readonly property var _sections: [conflictsSection, stagedSection, changesSection, untrackedSection]
+    // Every file shown, in screen order, as { section, file }.
+    readonly property var _rows: {
+        const out = [];
+        for (const sec of _sections)
+            for (const f of sec.files)
+                out.push({
+                    section: sec,
+                    file: f
+                });
+        return out;
+    }
+    property var currentSection: null
+    property string currentFile: ""
+    // Where the keys left the highlight: when its file moves to another
+    // section (staged, unstaged), the highlight stays at that place, so
+    // the next file is ready for the next key.
+    property int _keyIndex: -1
+    on_RowsChanged: {
+        if (_keyIndex < 0 || _rows.some(r => r.section === currentSection && r.file === currentFile))
+            return;
+        if (_rows.length === 0) {
+            currentSection = null;
+            currentFile = "";
+        } else
+            _moveTo(_keyIndex);
+    }
+    function _moveTo(index) {
+        if (_rows.length === 0)
+            return;
+        _keyIndex = Math.max(0, Math.min(_rows.length - 1, index));
+        const row = _rows[_keyIndex];
+        currentSection = row.section;
+        currentFile = row.file;
+        // Scroll so the row is in view.
+        const item = row.section.rowFor(row.file);
+        if (!item)
+            return;
+        const y = item.mapToItem(filesScroll.contentItem, 0, 0).y;
+        if (y < filesScroll.contentY)
+            filesScroll.contentY = y;
+        else if (y + item.height > filesScroll.contentY + filesScroll.height)
+            filesScroll.contentY = y + item.height - filesScroll.height;
+    }
+    Keys.onPressed: event => _handleKey(event)
+    function _handleKey(event) {
+        const at = _rows.findIndex(r => r.section === currentSection && r.file === currentFile);
+        switch (event.key) {
+        case Qt.Key_Escape:
+            ShellState.closeDashboard();
+            break;
+        case Qt.Key_Up:
+            _moveTo(at < 0 ? _rows.length - 1 : at - 1);
+            break;
+        case Qt.Key_Down:
+            _moveTo(at + 1);
+            break;
+        case Qt.Key_Home:
+            _moveTo(0);
+            break;
+        case Qt.Key_End:
+            _moveTo(_rows.length - 1);
+            break;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_Space:
+            if (at >= 0)
+                currentSection.fileAction(currentFile);
+            break;
+        default:
+            return;
+        }
+        event.accepted = true;
+    }
+    function _commit() {
+        if (commitMessage.trim() !== "" && status && status.staged.length > 0 && !GitService.isRepoBusy(repoPath))
+            GitService.commit(repoPath, commitMessage.trim());
+    }
 
     // Local commit-message draft — cleared after a successful commit
     // (see the Connections below).
@@ -167,6 +248,7 @@ Item {
         // clean repo. Now sizes to its own content up to
         // _maxFileListHeight, scrolling internally beyond that.
         CustomScrollView {
+            id: filesScroll
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(root._maxFileListHeight * root.uiScale, filesColumn.implicitHeight)
             uiScale: root.uiScale
@@ -182,7 +264,14 @@ Item {
                 spacing: 14 * root.uiScale
 
                 GitFileSection {
+                    id: conflictsSection
                     uiScale: root.uiScale
+                    keyFile: root.currentSection === conflictsSection ? root.currentFile : ""
+                    onPointerFile: file => {
+                        root._keyIndex = -1;
+                        root.currentSection = file === "" ? null : conflictsSection;
+                        root.currentFile = file;
+                    }
                     title: "Conflicts"
                     files: root.status?.conflicted ?? []
                     actionIcon: "check"
@@ -190,7 +279,14 @@ Item {
                     onFileAction: file => GitService.stage(root.repoPath, [file])
                 }
                 GitFileSection {
+                    id: stagedSection
                     uiScale: root.uiScale
+                    keyFile: root.currentSection === stagedSection ? root.currentFile : ""
+                    onPointerFile: file => {
+                        root._keyIndex = -1;
+                        root.currentSection = file === "" ? null : stagedSection;
+                        root.currentFile = file;
+                    }
                     title: "Staged"
                     files: root.status ? root.status.staged : []
                     actionIcon: "minus"
@@ -200,7 +296,14 @@ Item {
                     sectionActionTooltip: "Unstage all"
                 }
                 GitFileSection {
+                    id: changesSection
                     uiScale: root.uiScale
+                    keyFile: root.currentSection === changesSection ? root.currentFile : ""
+                    onPointerFile: file => {
+                        root._keyIndex = -1;
+                        root.currentSection = file === "" ? null : changesSection;
+                        root.currentFile = file;
+                    }
                     title: "Changes"
                     files: root.status ? root.status.unstaged : []
                     actionIcon: "plus"
@@ -210,7 +313,14 @@ Item {
                     sectionActionTooltip: "Stage all"
                 }
                 GitFileSection {
+                    id: untrackedSection
                     uiScale: root.uiScale
+                    keyFile: root.currentSection === untrackedSection ? root.currentFile : ""
+                    onPointerFile: file => {
+                        root._keyIndex = -1;
+                        root.currentSection = file === "" ? null : untrackedSection;
+                        root.currentFile = file;
+                    }
                     title: "Untracked"
                     files: root.status ? root.status.untracked : []
                     actionIcon: "plus"
@@ -243,6 +353,12 @@ Item {
                 placeholderText: "Commit message..."
                 text: root.commitMessage
                 onTextChanged: root.commitMessage = text
+                onAccepted: root._commit()
+                // The list's arrows, from inside the message too.
+                onKeyPressed: event => {
+                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Down)
+                        root._handleKey(event);
+                }
             }
 
             IconButton {
@@ -253,7 +369,7 @@ Item {
                 tooltipText: "Commit staged changes"
                 enabled: root.commitMessage.trim() !== "" && root.status && root.status.staged.length > 0 && !GitService.isRepoBusy(root.repoPath)
                 spinning: GitService.isPending(root.repoPath, "commit")
-                onTapped: GitService.commit(root.repoPath, root.commitMessage.trim())
+                onTapped: root._commit()
             }
 
             IconButton {

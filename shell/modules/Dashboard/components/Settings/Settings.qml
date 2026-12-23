@@ -13,7 +13,24 @@ Item {
     focus: true
     anchors.fill: parent
 
-    Keys.onEscapePressed: ShellState.closeDashboard()
+    // Tab/Shift+Tab or Ctrl+arrows switch tabs and wrap around; the
+    // menu stands upright, so Ctrl+Up/Down work as well as Left/Right.
+    function _switchTab(delta) {
+        const count = tabModel.length;
+        ShellState.settingsTab = tabModel[(currentIndex + delta + count) % count].key;
+    }
+    Keys.onPressed: event => {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        if (event.key === Qt.Key_Escape)
+            ShellState.closeDashboard();
+        else if (event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_Right || event.key === Qt.Key_Down)))
+            _switchTab(1);
+        else if (event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_Left || event.key === Qt.Key_Up)))
+            _switchTab(-1);
+        else
+            return;
+        event.accepted = true;
+    }
 
     readonly property var tabModel: [
         {

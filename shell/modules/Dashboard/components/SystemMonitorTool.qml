@@ -124,7 +124,56 @@ Item {
         _updateDisplayListSorted();
     }
     Component.onDestruction: ProcessMonitorService.polling = false
-    Keys.onEscapePressed: ShellState.closeDashboard()
+    // Keys: Up/Down/Home/End/PageUp/PageDown move over the list, also
+    // while typing in the search, and Enter or Space opens a group.
+    // The highlight follows a name, not a place, since the list keeps
+    // sorting itself; the pointer moves the same highlight.
+    property string currentName: ""
+    function _moveTo(index) {
+        const count = displayList.length;
+        if (count === 0)
+            return;
+        const i = Math.max(0, Math.min(count - 1, index));
+        currentName = displayList[i].name;
+        processListView.positionViewAtIndex(i, ListView.Contain);
+    }
+    Keys.onPressed: event => _handleKey(event)
+    function _handleKey(event) {
+        const at = displayList.findIndex(g => g.name === currentName);
+        const page = Math.max(1, Math.floor(processListView.height / (42 * uiScale)));
+        switch (event.key) {
+        case Qt.Key_Escape:
+            ShellState.closeDashboard();
+            break;
+        case Qt.Key_Up:
+            _moveTo(at < 0 ? displayList.length - 1 : at - 1);
+            break;
+        case Qt.Key_Down:
+            _moveTo(at + 1);
+            break;
+        case Qt.Key_PageUp:
+            _moveTo(at - page);
+            break;
+        case Qt.Key_PageDown:
+            _moveTo(at < 0 ? page - 1 : at + page);
+            break;
+        case Qt.Key_Home:
+            _moveTo(0);
+            break;
+        case Qt.Key_End:
+            _moveTo(displayList.length - 1);
+            break;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_Space:
+            if (at >= 0 && displayList[at].count > 1)
+                toggleExpanded(currentName);
+            break;
+        default:
+            return;
+        }
+        event.accepted = true;
+    }
 
     function sortBy(key) {
         if (root.sortKey === key)
@@ -223,6 +272,12 @@ Item {
                 uiScale: root.uiScale
                 text: root.searchQuery
                 onTextChanged: root.searchQuery = text
+                // The list's keys, from inside the search too; Home,
+                // End and Space stay with the text.
+                onKeyPressed: event => {
+                    if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key))
+                        root._handleKey(event);
+                }
             }
 
             RowLayout {
@@ -385,7 +440,7 @@ Item {
 
             delegate: Rectangle {
                 id: row
-                readonly property bool isHovered: rowHover.hovered
+                readonly property bool isHovered: rowHover.hovered || root.currentName === modelData.name
                 readonly property bool isExpanded: !!root.expandedGroups[modelData.name]
                 readonly property bool hasMultiple: modelData.count > 1
 
@@ -519,6 +574,12 @@ Item {
 
                 HoverHandler {
                     id: rowHover
+                    onHoveredChanged: {
+                        if (hovered)
+                            root.currentName = modelData.name;
+                        else if (root.currentName === modelData.name)
+                            root.currentName = "";
+                    }
                 }
             }
 
