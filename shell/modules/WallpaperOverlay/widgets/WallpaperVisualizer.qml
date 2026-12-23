@@ -24,7 +24,26 @@ Item {
     // once and fall back more slowly, the same for every kind of drawing.
     property var levels: []
 
+    // At most this many values (0: all of them): neighbours are averaged,
+    // for a small drawing that has no room for every one.
+    property int maxLevels: 0
+
     readonly property real _rawMax: 1000
+
+    function _fewer(values) {
+        const k = maxLevels > 0 ? Math.ceil(values.length * 2 / maxLevels) : 1;
+        if (k <= 1)
+            return values;
+        const out = [];
+        for (let i = 0; i < values.length; i += k) {
+            let sum = 0;
+            let count = 0;
+            for (let j = i; j < Math.min(i + k, values.length); j++, count++)
+                sum += values[j];
+            out.push(sum / count);
+        }
+        return out;
+    }
 
     function _update() {
         if (sample) {
@@ -33,11 +52,12 @@ Item {
             // is as wide as the real thing.
             for (let i = 0; i < 48; i++)
                 half.push(0.15 + 0.7 * Math.abs(Math.sin(i * 0.225 + 0.6)) * (1 - i / 68));
-            levels = half.slice().reverse().concat(half);
+            const fewer = _fewer(half);
+            levels = fewer.slice().reverse().concat(fewer);
             return;
         }
-        const bars = AudioVisualizer.bars;
-        if (!bars || bars.length === 0) {
+        const bars = _fewer(AudioVisualizer.bars ?? []);
+        if (bars.length === 0) {
             levels = [];
             return;
         }

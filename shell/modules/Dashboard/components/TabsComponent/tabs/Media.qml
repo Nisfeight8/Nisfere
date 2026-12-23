@@ -4,6 +4,7 @@ import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
+import qs.modules.WallpaperOverlay.widgets
 
 Item {
     id: root
@@ -66,26 +67,22 @@ Item {
             Layout.preferredHeight: root.ringOuter
             Layout.preferredWidth: root.ringOuter
 
+            // A still glow in the color of the cover, behind the ring: the
+            // ring alone moves with the beat.
             Rectangle {
                 id: glow
                 anchors.centerIn: parent
                 color: MediaColors.accent
                 height: root.artSize + (20 * root.uiScale)
-                opacity: 0.15 + (AudioVisualizer.bass / 2000)
+                opacity: 0.2
                 radius: width / 2
-                scale: Math.max(1.0, 1.0 + (AudioVisualizer.bass / 3000))
                 width: height
+            }
 
-                Behavior on opacity {
-                    Anim {
-                        type: Anim.FastEffects
-                    }
-                }
-                Behavior on scale {
-                    Anim {
-                        type: Anim.Press
-                    }
-                }
+            // The music effects of the style, around the cover.
+            RingVisualizer {
+                anchors.fill: parent
+                innerRadius: root.artSize / 2 + 6 * root.uiScale
             }
 
             Item {
