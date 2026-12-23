@@ -26,6 +26,13 @@ Singleton {
 
     property bool controlCenterOpened: false
     property int controlCenterPageIndex: 0
+    // Set when a shortcut opened it: then it takes the keyboard.
+    // Opened by the pointer it leaves the keyboard where it was.
+    property bool controlCenterByKeys: false
+    onControlCenterOpenedChanged: {
+        if (!controlCenterOpened)
+            controlCenterByKeys = false;
+    }
     property bool systemDrawerOpened: false
     property bool dockOpened: false
 
@@ -156,6 +163,12 @@ Singleton {
     // specifically, not a peer of the top-level components above.
     readonly property bool dashboardWantsOnDemandFocus: dashboardOpened && (root._dashboardFocusModeByComponent[dashboardActiveComponent] === "onDemand" || (dashboardActiveComponent === "tabs" && dashboardTabsCurrentTab === 4 && dashboardTabsCurrentProductivityTab === 0))
 
+    // Opened by a shortcut, the tabs take the keyboard too, for Esc and
+    // for switching tabs. Opened by hover or a click they do not.
+    property bool dashboardByKeys: false
+    readonly property bool dashboardWantsKeys: dashboardOpened && dashboardByKeys && dashboardActiveComponent === "tabs"
+    readonly property bool controlCenterWantsKeys: controlCenterOpened && controlCenterByKeys
+
     readonly property bool dashboardWantsOverlayLayer: dashboardWantsExclusiveFocus || dashboardWantsOnDemandFocus
 
     // ControlCenter page 1 has a focusable field (e.g. wifi password) —
@@ -255,6 +268,8 @@ Singleton {
     // Any open cancels the pending reset above. Otherwise reopening
     // right after a close gets switched back to "tabs" while visible.
     onDashboardOpenedChanged: {
+        if (!dashboardOpened)
+            dashboardByKeys = false;
         if (dashboardOpened)
             _closeTabsResetTimer.stop();
     }

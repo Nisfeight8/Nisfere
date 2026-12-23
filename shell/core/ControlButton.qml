@@ -20,7 +20,10 @@ GlassCard {
     Layout.fillWidth: true
     Layout.preferredHeight: 70 * uiScale
 
-    readonly property bool isHovered: cardHover.hovered
+    // Lit by the keyboard the same way as by the pointer.
+    property bool keyFocused: false
+    readonly property bool pointerOver: cardHover.hovered
+    readonly property bool isHovered: pointerOver || keyFocused
 
     // Filled with the accent while active, and rounder, in the styles
     // that fill their controls.

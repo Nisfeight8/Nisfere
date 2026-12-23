@@ -35,6 +35,27 @@ Item {
     property real minContentWidth: 750 * root.uiScale
     property real minContentHeight: 380 * root.uiScale
 
+    // Keys reach here when a shortcut opened the dashboard (see
+    // DashboardContent._focusPage), or bubble up from a field inside a
+    // tab. Tab/Shift+Tab and Ctrl+Left/Right switch tabs and wrap
+    // around; plain arrows are left to what is inside the tab.
+    function _switchTab(delta) {
+        const count = navTabs.tabModel.length;
+        ShellState.dashboardTabsCurrentTab = (ShellState.dashboardTabsCurrentTab + delta + count) % count;
+    }
+    Keys.onPressed: event => {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        if (event.key === Qt.Key_Escape)
+            ShellState.closeDashboard();
+        else if (event.key === Qt.Key_Tab || (ctrl && event.key === Qt.Key_Right))
+            _switchTab(1);
+        else if (event.key === Qt.Key_Backtab || (ctrl && event.key === Qt.Key_Left))
+            _switchTab(-1);
+        else
+            return;
+        event.accepted = true;
+    }
+
     implicitWidth: Math.max(mainColumn.implicitWidth, minContentWidth)
     implicitHeight: Math.max(mainColumn.implicitHeight, minContentHeight)
 

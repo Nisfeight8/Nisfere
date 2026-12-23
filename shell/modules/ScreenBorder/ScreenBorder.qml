@@ -46,23 +46,28 @@ Variants {
 
             readonly property bool isAnyUIOpen: _isActiveScreen && (ShellState.dashboardWantsOverlayLayer || ShellState.overviewOpen || ShellState.controlCenterWantsOverlayLayer)
 
-            // The terminal takes Exclusive focus only for a moment, so it
-            // can be typed into right after its shortcut opens it, and
-            // then drops to OnDemand so other windows can take the
-            // keyboard back while it stays open.
+            // The terminal, and the dashboard's tabs or the control center
+            // when a shortcut opened them, take Exclusive focus only for a
+            // moment, so they can be typed into right away, and then drop
+            // to OnDemand so other windows can take the keyboard back
+            // while they stay open.
             readonly property bool terminalOpenHere: _isActiveScreen && ShellState.terminalOpened
-            property bool terminalGrab: false
-            onTerminalOpenHereChanged: {
-                terminalGrab = terminalOpenHere;
-                if (terminalOpenHere)
-                    terminalGrabTimer.restart();
-                else
-                    terminalGrabTimer.stop();
+            readonly property bool _dashboardKeysHere: _isActiveScreen && ShellState.dashboardWantsKeys
+            readonly property bool _controlCenterKeysHere: _isActiveScreen && ShellState.controlCenterWantsKeys
+            property bool keyGrab: false
+            function _grabKeys(wanted) {
+                if (!wanted)
+                    return;
+                keyGrab = true;
+                keyGrabTimer.restart();
             }
+            onTerminalOpenHereChanged: _grabKeys(terminalOpenHere)
+            on_DashboardKeysHereChanged: _grabKeys(_dashboardKeysHere)
+            on_ControlCenterKeysHereChanged: _grabKeys(_controlCenterKeysHere)
             Timer {
-                id: terminalGrabTimer
+                id: keyGrabTimer
                 interval: 150
-                onTriggered: visualWindow.terminalGrab = false
+                onTriggered: visualWindow.keyGrab = false
             }
 
             // The desktop widgets are arranged on the first screen only.
@@ -70,8 +75,8 @@ Variants {
             // The desktop's menu takes the keyboard while it is open here,
             // for its arrows and Esc.
             readonly property bool _desktopMenuHere: ShellState.desktopMenu !== null && screen !== null && ShellState.desktopMenu.screen === screen.name
-            readonly property bool needsExclusiveFocus: _editingHere || _desktopMenuHere || (_isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus))
-            readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
+            readonly property bool needsExclusiveFocus: _editingHere || _desktopMenuHere || (_isActiveScreen && (ShellState.overviewOpen || keyGrab || ShellState.dashboardWantsExclusiveFocus))
+            readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || _dashboardKeysHere || _controlCenterKeysHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
 
             readonly property var _monitorData: screen ? HyprlandData.monitors.values.find(m => m.name === screen.name) : null
 

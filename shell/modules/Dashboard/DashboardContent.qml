@@ -131,10 +131,13 @@ Item {
 
     // `focus: true` on a page only marks it inside its Loader's focus
     // scope; it doesn't take the keyboard from whatever held it before.
-    // "tabs" needs no focus and "search" focuses its own input.
+    // "tabs" needs it only when a shortcut opened the dashboard, and
+    // "search" focuses its own input.
     function _focusPage() {
         const id = ShellState.dashboardActiveComponent;
-        if (ShellState.dashboardOpened && id !== "tabs" && id !== "search")
+        if (!ShellState.dashboardOpened || id === "search")
+            return;
+        if (id !== "tabs" || ShellState.dashboardWantsKeys)
             pageLoader.item?.forceActiveFocus();
     }
 
@@ -142,6 +145,9 @@ Item {
     Connections {
         target: ShellState
         function onDashboardOpenedChanged() {
+            wrapper._focusPage();
+        }
+        function onDashboardWantsKeysChanged() {
             wrapper._focusPage();
         }
     }

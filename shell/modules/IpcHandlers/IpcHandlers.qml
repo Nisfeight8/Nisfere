@@ -92,11 +92,14 @@ Item {
     IpcHandler {
         target: "dashboard"
 
+        // A shortcut opened it, so it takes the keyboard.
         function toggle(): void {
             ShellState.toggleDashboard(ShellState.focusedScreenName);
+            ShellState.dashboardByKeys = ShellState.dashboardOpened;
         }
         function open(): void {
             ShellState.openDashboard(ShellState.focusedScreenName);
+            ShellState.dashboardByKeys = true;
         }
         function close(): void {
             ShellState.closeDashboard();
@@ -109,17 +112,21 @@ Item {
         function openTab(index: int): void {
             ShellState.dashboardTabsCurrentTab = index;
             ShellState.openDashboardTabs(ShellState.focusedScreenName);
+            ShellState.dashboardByKeys = true;
         }
     }
 
     IpcHandler {
         target: "controlcenter"
 
+        // A shortcut opened it, so it takes the keyboard.
         function toggle(): void {
             ShellState.toggleControlCenter(ShellState.focusedScreenName);
+            ShellState.controlCenterByKeys = ShellState.controlCenterOpened;
         }
         function open(): void {
             ShellState.openControlCenter(ShellState.focusedScreenName);
+            ShellState.controlCenterByKeys = true;
         }
         function close(): void {
             ShellState.closeControlCenter();
