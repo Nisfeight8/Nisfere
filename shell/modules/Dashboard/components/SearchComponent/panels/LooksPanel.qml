@@ -27,6 +27,11 @@ Item {
         if (looks.length > 0)
             _highlightedId = looks[Math.max(0, Math.min(looks.length - 1, _index + delta))].id;
     }
+    // The arrows, in the grid: up and down by rows (see SearchComponent).
+    function navigateGrid(dx, dy) {
+        if (looks.length > 0)
+            _highlightedId = looks[GridNav.move(_index, looks.length, grid.columns, dx, dy)].id;
+    }
     // A second Enter on the same one is "done".
     function activateSelected() {
         if (looks.length === 0)

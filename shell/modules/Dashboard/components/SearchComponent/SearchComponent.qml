@@ -204,9 +204,16 @@ Item {
             onKeyPressed: e => {
                 if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Down && e.key !== Qt.Key_Left && e.key !== Qt.Key_Right)
                     return;
-                if (searchLoader.item && searchLoader.item.navigate) {
+                const panel = searchLoader.item;
+                // A grid moves across and by rows; a list one at a time,
+                // whichever the arrow.
+                if (panel && panel.navigateGrid) {
+                    const dx = e.key === Qt.Key_Left ? -1 : e.key === Qt.Key_Right ? 1 : 0;
+                    const dy = e.key === Qt.Key_Up ? -1 : e.key === Qt.Key_Down ? 1 : 0;
+                    panel.navigateGrid(dx, dy);
+                } else if (panel && panel.navigate) {
                     const delta = (e.key === Qt.Key_Up || e.key === Qt.Key_Left) ? -1 : 1;
-                    searchLoader.item.navigate(delta);
+                    panel.navigate(delta);
                 }
             }
             onAccepted: {

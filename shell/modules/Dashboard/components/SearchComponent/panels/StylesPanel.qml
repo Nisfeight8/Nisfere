@@ -23,6 +23,11 @@ Item {
         if (names.length > 0)
             _highlighted = names[Math.max(0, Math.min(names.length - 1, _index + delta))];
     }
+    // The arrows, in the grid: up and down by rows (see SearchComponent).
+    function navigateGrid(dx, dy) {
+        if (names.length > 0)
+            _highlighted = names[GridNav.move(_index, names.length, cards.columns, dx, dy)];
+    }
     // A second Enter on the same one is "done".
     function activateSelected() {
         if (names.length === 0)

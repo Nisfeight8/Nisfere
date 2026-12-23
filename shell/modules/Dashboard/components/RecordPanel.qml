@@ -57,13 +57,16 @@ FocusScope {
             currentIndex = (currentIndex + 1) % _options.length;
     }
 
+    // While recording, Enter stops it: no arrow moves away from that.
     Keys.onUpPressed: {
         keyboardNavActive = true;
-        currentIndex = (currentIndex - 1 + _options.length) % _options.length;
+        if (!ScreenRecordService.isRecording)
+            currentIndex = (currentIndex - 1 + _options.length) % _options.length;
     }
     Keys.onDownPressed: {
         keyboardNavActive = true;
-        currentIndex = (currentIndex + 1) % _options.length;
+        if (!ScreenRecordService.isRecording)
+            currentIndex = (currentIndex + 1) % _options.length;
     }
     Keys.onReturnPressed: _triggerCurrent()
     Keys.onEnterPressed: _triggerCurrent()

@@ -67,7 +67,10 @@ Variants {
 
             // The desktop widgets are arranged on the first screen only.
             readonly property bool _editingHere: ShellState.desktopEditing && screen !== null && screen === Quickshell.screens[0]
-            readonly property bool needsExclusiveFocus: _editingHere || (_isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus))
+            // The desktop's menu takes the keyboard while it is open here,
+            // for its arrows and Esc.
+            readonly property bool _desktopMenuHere: ShellState.desktopMenu !== null && screen !== null && ShellState.desktopMenu.screen === screen.name
+            readonly property bool needsExclusiveFocus: _editingHere || _desktopMenuHere || (_isActiveScreen && (ShellState.overviewOpen || terminalGrab || ShellState.dashboardWantsExclusiveFocus))
             readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
 
             readonly property var _monitorData: screen ? HyprlandData.monitors.values.find(m => m.name === screen.name) : null

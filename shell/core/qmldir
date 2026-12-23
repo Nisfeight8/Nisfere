@@ -64,3 +64,4 @@ MeterRing 1.0 MeterRing.qml
 MeterText 1.0 MeterText.qml
 ProgressLine 1.0 ProgressLine.qml
 MaterialShape 1.0 MaterialShape.qml
+GridNav 1.0 GridNav.js

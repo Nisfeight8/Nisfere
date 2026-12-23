@@ -81,16 +81,22 @@ PanelWindow {
         sequence: "Escape"
         onActivated: ShellState.powerMenuOpened = false
     }
-    Shortcut {
-        sequence: "Left"
-        onActivated: powerMenu.currentIndex = (powerMenu.currentIndex - 1 + powerMenu.actionsModel.length) % powerMenu.actionsModel.length
+    // A row of buttons: every arrow moves, back with left and up, on
+    // with right and down, round past the ends.
+    function _step(delta) {
+        const count = powerMenu.actionsModel.length;
+        powerMenu.currentIndex = (powerMenu.currentIndex + delta + count) % count;
     }
     Shortcut {
-        sequence: "Right"
-        onActivated: powerMenu.currentIndex = (powerMenu.currentIndex + 1) % powerMenu.actionsModel.length
+        sequences: ["Left", "Up"]
+        onActivated: powerMenu._step(-1)
     }
     Shortcut {
-        sequence: "Return"
+        sequences: ["Right", "Down"]
+        onActivated: powerMenu._step(1)
+    }
+    Shortcut {
+        sequences: ["Return", "Space"]
         onActivated: powerMenu._activateCurrent()
     }
     Shortcut {

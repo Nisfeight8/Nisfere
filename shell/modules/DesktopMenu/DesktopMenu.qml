@@ -9,6 +9,10 @@ import qs.services
 // are, the settings. It closes once something is picked, a moment after
 // the pointer leaves it, or on a click elsewhere on the desktop.
 //
+// While open it has the keyboard: every arrow moves (back with left and
+// up, on with right and down, round past the ends), Enter or Space picks,
+// Esc closes. The pointer and the keys move the same highlight.
+//
 // It goes in the shell's window of its screen, which must be as big as
 // the screen, so the click's place is its place.
 Item {
@@ -67,6 +71,63 @@ Item {
     function _pick(row) {
         ShellState.closeDesktopMenu();
         row.run();
+    }
+
+    // The row highlighted, by the pointer or the keys; -1 for none.
+    property int _current: -1
+    // The keys were used: it stays open without the pointer on it.
+    property bool _keys: false
+
+    function _step(delta) {
+        const count = _rows.length;
+        let i = _current < 0 ? (delta > 0 ? -1 : count) : _current;
+        for (let n = 0; n < count; n++) {
+            i = (i + delta + count) % count;
+            if (_rows[i].label) {
+                _current = i;
+                return;
+            }
+        }
+    }
+
+    on_OpenChanged: {
+        _current = -1;
+        _keys = false;
+        if (_open)
+            Qt.callLater(() => keys.forceActiveFocus());
+    }
+
+    Item {
+        id: keys
+        focus: root._open
+        Keys.onPressed: event => {
+            if (!root._open)
+                return;
+            switch (event.key) {
+            case Qt.Key_Up:
+            case Qt.Key_Left:
+                root._keys = true;
+                root._step(-1);
+                break;
+            case Qt.Key_Down:
+            case Qt.Key_Right:
+                root._keys = true;
+                root._step(1);
+                break;
+            case Qt.Key_Return:
+            case Qt.Key_Enter:
+            case Qt.Key_Space:
+                if (root._current >= 0)
+                    root._pick(root._rows[root._current]);
+                break;
+            case Qt.Key_Escape:
+                ShellState.closeDesktopMenu();
+                break;
+            default:
+                return;
+            }
+            event.accepted = true;
+        }
     }
 
     // Where it was asked for, kept while it fades out.
@@ -150,7 +211,7 @@ Item {
             }
         }
         Timer {
-            running: root._open && !hover.hovered
+            running: root._open && !hover.hovered && !root._keys
             interval: card._visited ? 600 : 4000
             onTriggered: ShellState.closeDesktopMenu()
         }
@@ -170,7 +231,9 @@ Item {
                     id: row
 
                     required property var modelData
+                    required property int index
                     readonly property bool _line: !modelData.label
+                    readonly property bool _lit: root._current === index
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: (_line ? 9 : 36) * root.uiScale
@@ -188,7 +251,7 @@ Item {
                         visible: !row._line
                         radius: Theme.radius - 4 * root.uiScale > 0 ? Theme.radius - 4 * root.uiScale : 0
                         color: Theme.filledControls ? Theme.selected : Theme.foreground
-                        opacity: rowHover.hovered ? (Theme.filledControls ? 0.18 : 0.08) : 0
+                        opacity: row._lit ? (Theme.filledControls ? 0.18 : 0.08) : 0
 
                         Behavior on opacity {
                             Anim {
@@ -207,7 +270,7 @@ Item {
                         LucideIcon {
                             icon: row.modelData.icon ?? ""
                             size: 16 * root.uiScale
-                            color: rowHover.hovered ? Theme.selected : Theme.foreground
+                            color: row._lit ? Theme.selected : Theme.foreground
                         }
                         Text {
                             Layout.fillWidth: true
@@ -223,6 +286,12 @@ Item {
                         id: rowHover
                         enabled: !row._line
                         cursorShape: Qt.PointingHandCursor
+                        onHoveredChanged: {
+                            if (hovered)
+                                root._current = row.index;
+                            else if (root._current === row.index && !root._keys)
+                                root._current = -1;
+                        }
                     }
                     TapHandler {
                         enabled: !row._line
