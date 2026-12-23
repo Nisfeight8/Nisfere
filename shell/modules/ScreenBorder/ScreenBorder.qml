@@ -206,16 +206,22 @@ Variants {
                 anchors.fill: parent
                 active: visualWindow.showingWallpaper || visualWindow._editingHere
                 // It is part of the same surface, so Hyprland can't blur it
-                // behind a see-through panel: out of the way instead.
-                readonly property bool _covered: visualWindow._isActiveScreen && (ShellState.dashboardOpened || ShellState.controlCenterOpened || ShellState.systemDrawerOpened || ShellState.terminalOpened || ShellState.overviewOpen)
-                opacity: _covered && StyleSettings.widgetOpacity < 1 ? 0 : 1
+                // behind a see-through panel: the widgets a panel covers
+                // step out of the way instead, the others stay. The
+                // overview covers them all.
+                readonly property bool _seeThrough: StyleSettings.widgetOpacity < 1
+                readonly property var _panels: _seeThrough ? [dashboardDrawer.panelItem, dashboardDrawer.footerItem, controlCenterDrawer.panelItem, systemDrawer.panelItem, terminalDrawer.panelItem] : []
+                readonly property var _covers: _panels.filter(p => visualWindow._ifShown(p) && p.width > 0 && p.height > 0).map(p => Qt.rect(p.x, p.y, p.width, p.height))
+                opacity: _seeThrough && visualWindow._isActiveScreen && ShellState.overviewOpen ? 0 : 1
                 Behavior on opacity {
                     Anim {
                         type: Anim.FastEffects
                     }
                 }
                 sourceComponent: Component {
-                    WallpaperOverlay {}
+                    WallpaperOverlay {
+                        covers: wallpaperOverlayLoader._covers
+                    }
                 }
             }
             // ── Border bezels + hover detection ──

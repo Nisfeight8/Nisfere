@@ -16,7 +16,10 @@ Item {
 
     // The widgets the user added (see DesktopWidgets), in this order, for
     // ScreenBorder's input mask: clicks reach them, and only them.
-    readonly property var inputItems: [weatherSlot.item, systemSlot.item, mediaSlot.item, calendarSlot.item]
+    readonly property var inputItems: [weatherSlot, systemSlot, mediaSlot, calendarSlot].map(slot => slot.covered ? null : slot.item)
+    // Where see-through panels are open, in this item: the widgets under
+    // them step aside (see ScreenBorder).
+    property var covers: []
 
     // The clock is on every screen, as it always was. The other widgets
     // would only repeat themselves: they are on the first one.
@@ -69,6 +72,7 @@ Item {
             key: "music"
             area: root._musicArea
             editing: root.editing
+            covers: root.covers
             active: DesktopWidgets.isOn("music")
             sourceComponent: Component {
                 WallpaperMusic {
@@ -82,6 +86,7 @@ Item {
             key: "lyrics"
             area: root._musicArea
             editing: root.editing
+            covers: root.covers
             active: DesktopWidgets.isOn("lyrics") && (root.editing || MediaService.isPlaying && LyricsService.hasLyrics)
             sourceComponent: Component {
                 WallpaperLyrics {
@@ -94,6 +99,7 @@ Item {
             key: "clock"
             area: root._area
             editing: root.editing
+            covers: root.covers
             active: DesktopWidgets.isOn("clock")
             sourceComponent: Component {
                 ClockWidget {}
@@ -104,6 +110,7 @@ Item {
             key: "weather"
             area: root._area
             editing: root.editing
+            covers: root.covers
             active: root._mainScreen && DesktopWidgets.isOn("weather")
             sourceComponent: Component {
                 WeatherDesktop {
@@ -116,6 +123,7 @@ Item {
             key: "system"
             area: root._area
             editing: root.editing
+            covers: root.covers
             active: root._mainScreen && DesktopWidgets.isOn("system")
             sourceComponent: Component {
                 SystemDesktop {
@@ -128,6 +136,7 @@ Item {
             key: "media"
             area: root._area
             editing: root.editing
+            covers: root.covers
             // Nothing to show without a player.
             active: root._mainScreen && DesktopWidgets.isOn("media") && MediaService.hasPlayer
             sourceComponent: Component {
@@ -141,6 +150,7 @@ Item {
             key: "calendar"
             area: root._area
             editing: root.editing
+            covers: root.covers
             active: root._mainScreen && DesktopWidgets.isOn("calendar")
             sourceComponent: Component {
                 CalendarDesktop {

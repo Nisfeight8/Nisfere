@@ -15,6 +15,10 @@ Item {
     property bool editing: false
     // The room it may use, inside the bar and the frame.
     property rect area
+    // Open see-through panels: under one, it steps aside, as Hyprland
+    // can't blur it there (see ScreenBorder).
+    property var covers: []
+    readonly property bool covered: !editing && covers.some(r => r.x < x + width && x < r.x + r.width && r.y < y + height && y < r.y + r.height)
 
     // Where it was dropped, until the setting comes back from the daemon.
     property point _dropped: Qt.point(-1, -1)
@@ -36,6 +40,13 @@ Item {
     x: _dragging ? _dragX : area.x + _place.x * _roomX
     y: _dragging ? _dragY : area.y + _place.y * _roomY
     z: _dragging ? 1 : 0
+    opacity: covered ? 0 : 1
+    visible: opacity > 0
+    Behavior on opacity {
+        Anim {
+            type: Anim.FastEffects
+        }
+    }
 
     on_SavedChanged: {
         if (Math.abs(_saved.x - _dropped.x) < 1e-4 && Math.abs(_saved.y - _dropped.y) < 1e-4)
