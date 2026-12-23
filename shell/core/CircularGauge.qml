@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import qs.core
 
 Item {
@@ -47,45 +46,75 @@ Item {
         valueBehavior.enabled = true;
     }
 
-    Shape {
+    // Drawn the way the style draws values (see MeterRing); in the
+    // "text" style, as block characters under the numbers instead.
+    readonly property bool _text: Theme.style.meter === "text"
+
+    // In Material, a shape of Material 3 Expressive behind the numbers,
+    // in a soft tone of the gauge's color, turning slowly.
+    property string shape: "cookie9"
+
+    MaterialShape {
+        anchors.centerIn: parent
+        visible: Theme.style.meter === "wavy"
+        width: root.effectiveSize * 0.62
+        height: width
+        shape: root.shape
+        color: Qt.rgba(root.progressColor.r, root.progressColor.g, root.progressColor.b, 0.16)
+        spinning: true
+    }
+
+    MeterRing {
         anchors.fill: parent
-        layer.enabled: true
-        layer.samples: 4
+        visible: !root._text
+        value: root.animatedValue
+        color: root.progressColor
+        trackColor: root.trackColor
+        thickness: root.dynamicStrokeWidth
+    }
 
-        ShapePath {
-            capStyle: ShapePath.RoundCap
-            fillColor: "transparent"
-            strokeColor: root.trackColor
-            strokeWidth: root.dynamicStrokeWidth
+    Column {
+        anchors.centerIn: parent
+        visible: root._text
+        spacing: 2
 
-            PathAngleArc {
-                centerX: root.centerX
-                centerY: root.centerY
-                radiusX: root.circleRadius
-                radiusY: root.circleRadius
-                startAngle: 0
-                sweepAngle: 360
-            }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: Theme.foreground
+            font.family: bar.fontFamily
+            font.pixelSize: root.effectiveSize * 0.09
+            opacity: 0.6
+            text: root.subText.toLowerCase()
         }
-        ShapePath {
-            capStyle: ShapePath.RoundCap
-            fillColor: "transparent"
-            strokeColor: root.progressColor
-            strokeWidth: root.dynamicStrokeWidth
-
-            PathAngleArc {
-                centerX: root.centerX
-                centerY: root.centerY
-                radiusX: root.circleRadius
-                radiusY: root.circleRadius
-                startAngle: 135
-                sweepAngle: root.animatedValue * 360
-            }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: Theme.foreground
+            font.family: bar.fontFamily
+            font.pixelSize: root.effectiveSize * 0.2
+            text: root.mainText
+        }
+        MeterText {
+            id: bar
+            anchors.horizontalCenter: parent.horizontalCenter
+            value: root.animatedValue
+            color: root.progressColor
+            cells: 8
+            pixelSize: root.effectiveSize * 0.1
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.showSideText
+            color: Theme.foreground
+            font.family: bar.fontFamily
+            font.pixelSize: root.effectiveSize * 0.08
+            opacity: 0.6
+            text: root.sideTextTitle + " " + root.sideTextSubtitle.toLowerCase()
         }
     }
 
     ColumnLayout {
         anchors.centerIn: parent
+        visible: !root._text
         spacing: -root.effectiveSize * 0.02
 
         Text {
@@ -105,7 +134,7 @@ Item {
     }
 
     ColumnLayout {
-        visible: root.showSideText
+        visible: root.showSideText && !root._text
         spacing: -2
         x: root.centerX + (root.circleRadius * 0.707)
         y: root.centerY + (root.circleRadius * 0.707) - (height / 2)

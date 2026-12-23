@@ -54,16 +54,12 @@ Item {
         spacing: (root.compact ? 8 : 12) * root.uiScale
 
         // ── Time left ─────────────────────────────────────────────
-        Item {
+        ProgressLine {
             Layout.fillWidth: true
-            Layout.preferredHeight: 3 * root.uiScale
-
-            Rectangle {
-                width: parent.width * root.entry.progress
-                height: parent.height
-                radius: height / 2
-                color: root.accent
-            }
+            uiScale: root.uiScale
+            value: root.entry.progress
+            color: root.accent
+            trackColor: "transparent"
         }
 
         // ── Icon and text ─────────────────────────────────────────

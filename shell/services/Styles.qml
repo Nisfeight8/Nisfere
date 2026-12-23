@@ -60,6 +60,16 @@ Singleton {
                 squareControls: false,
                 // Thick sliders with an upright handle (SliderTrack).
                 thickSliders: false,
+                // How gauges and progress lines draw a value: "ring" (round,
+                // smooth), "thin" (a hairline), "frosted" (thick, see-through,
+                // with light edges), "outlined" (a fill inside an outline),
+                // "glow" (lit marks with a glow), "gradient" (in the two
+                // colors of the style), "sketch" (an ink stroke over a
+                // pencil line), "wavy"
+                // (a wave, as in Material 3), "text" (block characters) or
+                // "segments" (chunky outlined pieces). See MeterRing and
+                // ProgressLine.
+                meter: "ring",
                 // Search fields like a command line: a prompt and a block
                 // cursor.
                 consoleInput: false,
@@ -111,6 +121,7 @@ Singleton {
                 pillButtons: true,
                 squareControls: false,
                 thickSliders: true,
+                meter: "wavy",
                 consoleInput: false,
                 motion: {
                     duration: 1.1,
@@ -154,6 +165,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                meter: "thin",
                 consoleInput: false,
                 motion: {
                     duration: 0.7,
@@ -197,6 +209,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                meter: "outlined",
                 consoleInput: false,
                 motion: {
                     duration: 0.9,
@@ -240,6 +253,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                meter: "frosted",
                 consoleInput: false,
                 motion: {
                     duration: 1.35,
@@ -283,6 +297,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: true,
                 thickSliders: false,
+                meter: "segments",
                 consoleInput: false,
                 motion: {
                     duration: 0.7,
@@ -326,6 +341,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                meter: "glow",
                 consoleInput: false,
                 motion: {
                     duration: 0.95,
@@ -369,6 +385,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: true,
                 thickSliders: false,
+                meter: "text",
                 consoleInput: true,
                 motion: {
                     duration: 0.6,
@@ -412,6 +429,7 @@ Singleton {
                 pillButtons: true,
                 squareControls: false,
                 thickSliders: false,
+                meter: "gradient",
                 consoleInput: false,
                 motion: {
                     duration: 1.15,
@@ -455,6 +473,7 @@ Singleton {
                 pillButtons: false,
                 squareControls: false,
                 thickSliders: false,
+                meter: "sketch",
                 consoleInput: false,
                 motion: {
                     duration: 0.9,

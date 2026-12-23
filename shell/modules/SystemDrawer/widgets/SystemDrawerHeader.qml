@@ -40,6 +40,10 @@ Item {
                 width: 56 * root.uiScale
                 height: 56 * root.uiScale
 
+                // In Material, a scalloped cookie of Material 3 Expressive
+                // instead of a circle.
+                readonly property bool _cookie: Theme.style.meter === "wavy"
+
                 Image {
                     id: avatarImage
                     anchors.fill: parent
@@ -51,12 +55,23 @@ Item {
                     sourceSize.width: width * 2
                     sourceSize.height: height * 2
                 }
-                Rectangle {
+                Item {
                     id: avatarCircleMask
                     anchors.fill: parent
-                    color: "black"
-                    radius: width / 2
                     visible: false
+
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: !parent.parent._cookie
+                        color: "black"
+                        radius: width / 2
+                    }
+                    MaterialShape {
+                        anchors.fill: parent
+                        visible: parent.parent._cookie
+                        shape: "cookie12"
+                        color: "black"
+                    }
                 }
                 OpacityMask {
                     anchors.fill: parent
@@ -70,13 +85,21 @@ Item {
                     border.width: 2
                     color: "transparent"
                     radius: width / 2
-                    visible: root._avatarSource !== ""
+                    visible: root._avatarSource !== "" && !parent._cookie
+                }
+                MaterialShape {
+                    anchors.fill: parent
+                    visible: parent._cookie
+                    shape: "cookie12"
+                    color: root._avatarSource === "" ? Theme.backgroundAlt : "transparent"
+                    strokeColor: Theme.borderColor
+                    strokeWidth: 2
                 }
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 2
-                    color: Theme.backgroundAlt
+                    border.width: parent._cookie ? 0 : 2
+                    color: parent._cookie ? "transparent" : Theme.backgroundAlt
                     radius: width / 2
                     visible: root._avatarSource === ""
 

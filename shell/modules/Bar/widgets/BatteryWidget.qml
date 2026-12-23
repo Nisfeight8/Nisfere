@@ -130,26 +130,25 @@ BarWidget {
                     }
                 }
 
-                Rectangle {
+                // Drawn the way the style draws values; a wave flows while
+                // it charges.
+                ProgressLine {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 6 * batteryPopup.uiScale
-                    radius: height / 2
-                    color: Theme.backgroundAlt
+                    uiScale: batteryPopup.uiScale
+                    thickness: 6 * batteryPopup.uiScale
+                    value: BatteryService.percentage / 100
+                    color: root.statusColor
+                    trackColor: Theme.backgroundAlt
+                    moving: BatteryService.isCharging
 
-                    Rectangle {
-                        height: parent.height
-                        radius: height / 2
-                        color: root.statusColor
-                        width: parent.width * (BatteryService.percentage / 100)
-                        Behavior on width {
-                            Anim {
-                                type: Anim.DefaultEffects
-                            }
+                    Behavior on value {
+                        Anim {
+                            type: Anim.DefaultEffects
                         }
-                        Behavior on color {
-                            AnimColor {
-                                type: Anim.FastEffects
-                            }
+                    }
+                    Behavior on color {
+                        AnimColor {
+                            type: Anim.FastEffects
                         }
                     }
                 }

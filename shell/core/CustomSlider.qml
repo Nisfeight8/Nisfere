@@ -13,16 +13,23 @@ Slider {
     hoverEnabled: true
     to: 1
 
-    readonly property bool _thick: Theme.style.thickSliders
+    // A position in something, like the music, rather than a setting:
+    // drawn the way the style draws values (see ProgressLine), unless its
+    // meter is the plain one. `moving` makes a wave flow.
+    property bool progress: false
+    property bool moving: false
+
+    readonly property bool _line: progress && (Theme.style.meter ?? "ring") !== "ring"
+    readonly property bool _thick: Theme.style.thickSliders && !_line
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor
     }
 
     background: Rectangle {
-        color: control._thick ? "transparent" : control.trackColor
+        color: control._thick || control._line ? "transparent" : control.trackColor
         height: implicitHeight
-        implicitHeight: (control._thick ? 20 : 8) * control.uiScale
+        implicitHeight: control._line ? line.implicitHeight : (control._thick ? 20 : 8) * control.uiScale
         implicitWidth: 150 * control.uiScale
         radius: Theme.roundEnds(height)
         width: control.availableWidth
@@ -39,7 +46,18 @@ Slider {
             height: parent.height
             radius: parent.radius
             width: control.visualPosition * parent.width
-            visible: !control._thick
+            visible: !control._thick && !control._line
+        }
+        ProgressLine {
+            id: line
+            anchors.fill: parent
+            visible: control._line
+            value: control.visualPosition
+            color: control.progressColor
+            trackColor: control.trackColor
+            uiScale: control.uiScale
+            moving: control.moving && !control.pressed
+            bold: true
         }
         SliderTrack {
             id: track
@@ -53,11 +71,13 @@ Slider {
     }
     handle: Rectangle {
         border.color: Theme.background
-        border.width: 2
+        border.width: _upright ? 0 : 2
         opacity: control._thick ? 0 : 1 // SliderTrack draws its own
         color: control.pressed || control.hovered ? Theme.foreground : control.progressColor
-        implicitHeight: 16 * control.uiScale
-        implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
+        // With a wave: a thin upright handle, as in Material 3.
+        readonly property bool _upright: control._line && Theme.style.meter === "wavy"
+        implicitHeight: (_upright ? 20 : 16) * control.uiScale
+        implicitWidth: control._thick ? track.handleWidth : _upright ? 4 * control.uiScale : 16 * control.uiScale
         radius: Theme.roundEnds(width)
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2

@@ -83,19 +83,14 @@ Rectangle {
                 font.pixelSize: Theme.fontBody * root.uiScale
                 opacity: 0.7
             }
-            Rectangle {
+            ProgressLine {
                 Layout.fillWidth: true
                 Layout.topMargin: 6 * root.uiScale
-                implicitHeight: 3 * root.uiScale
-                radius: height / 2
-                color: Theme.background
-
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, MediaService.progress))
-                    height: parent.height
-                    radius: parent.radius
-                    color: MediaColors.accent
-                }
+                uiScale: root.uiScale
+                value: MediaService.progress
+                color: MediaColors.accent
+                trackColor: Theme.background
+                moving: MediaService.isPlaying
             }
         }
 

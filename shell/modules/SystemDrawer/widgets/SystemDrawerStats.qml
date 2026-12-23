@@ -43,6 +43,7 @@ Item {
                         value: SystemStatsService.cpuUsage
                         mainText: SystemStatsService.cpuTempText
                         subText: "CPU"
+                        shape: "cookie7"
                         sideTextTitle: Math.round(SystemStatsService.cpuUsage * 100) + "%"
                         sideTextSubtitle: "Usage"
                         trackColor: Theme.background
@@ -60,6 +61,7 @@ Item {
                         value: SystemStatsService.ramUsage
                         mainText: SystemStatsService.ramUsedText
                         subText: "RAM"
+                        shape: "cookie9"
                         sideTextTitle: (SystemStatsService.ramUsage * 100).toFixed(0) + "%"
                         sideTextSubtitle: SystemStatsService.ramTotalText
                         trackColor: Theme.background
@@ -77,6 +79,7 @@ Item {
                         value: parseFloat(SystemStatsService.diskUsage) / 100
                         mainText: SystemStatsService.diskUsedText
                         subText: "DISK"
+                        shape: "clover"
                         sideTextTitle: SystemStatsService.diskUsage
                         sideTextSubtitle: SystemStatsService.diskTotalText
                         trackColor: Theme.background

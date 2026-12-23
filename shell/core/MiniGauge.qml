@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import qs.core
 
 // Tiny percentage ring, no text inside — for compact bar widgets where
@@ -45,40 +44,33 @@ Item {
         valueBehavior.enabled = true;
     }
 
-    readonly property real _radius: (Math.min(width, height) - strokeWidth) / 2
+    // Drawn the way the style draws values (see MeterRing); in the
+    // "text" style, as one upright block as high as the value, like the
+    // block characters of a terminal meter.
+    readonly property bool _text: Theme.style.meter === "text"
 
-    Shape {
+    MeterRing {
         anchors.fill: parent
-        layer.enabled: true
-        layer.samples: 4
+        visible: !root._text
+        small: true
+        value: root.animatedValue
+        color: root.progressColor
+        trackColor: root.trackColor
+        thickness: root.strokeWidth
+    }
 
-        ShapePath {
-            capStyle: ShapePath.RoundCap
-            fillColor: "transparent"
-            strokeColor: root.trackColor
-            strokeWidth: root.strokeWidth
-            PathAngleArc {
-                centerX: root.width / 2
-                centerY: root.height / 2
-                radiusX: root._radius
-                radiusY: root._radius
-                startAngle: 0
-                sweepAngle: 360
-            }
-        }
-        ShapePath {
-            capStyle: ShapePath.RoundCap
-            fillColor: "transparent"
-            strokeColor: root.progressColor
-            strokeWidth: root.strokeWidth
-            PathAngleArc {
-                centerX: root.width / 2
-                centerY: root.height / 2
-                radiusX: root._radius
-                radiusY: root._radius
-                startAngle: 135
-                sweepAngle: root.animatedValue * 360
-            }
+    Rectangle {
+        anchors.centerIn: parent
+        visible: root._text
+        width: Math.round(Math.min(root.width, root.height) * 0.45)
+        height: Math.min(root.width, root.height)
+        color: root.trackColor
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: parent.height * Math.max(0, Math.min(1, root.animatedValue))
+            color: root.progressColor
         }
     }
 }

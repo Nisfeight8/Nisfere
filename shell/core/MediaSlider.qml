@@ -12,6 +12,8 @@ CustomSlider {
     id: control
 
     progressColor: MediaColors.accent
+    progress: true
+    moving: MediaService.isPlaying
 
     to: MediaService.hasPlayer ? MediaService.length : 1
 

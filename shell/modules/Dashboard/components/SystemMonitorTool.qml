@@ -190,6 +190,7 @@ Item {
                 value: SystemStatsService.cpuUsage
                 mainText: Math.round(SystemStatsService.cpuUsage * 100) + "%"
                 subText: "CPU"
+                shape: "cookie7"
                 progressColor: SystemStatsService.cpuUsage > 0.8 ? Theme.color1 : Theme.selected
                 showSideText: false
             }
@@ -201,6 +202,7 @@ Item {
                 value: SystemStatsService.ramUsage
                 mainText: SystemStatsService.ramUsedText
                 subText: "Memory"
+                shape: "cookie12"
                 progressColor: Theme.color4
                 showSideText: false
             }
