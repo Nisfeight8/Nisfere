@@ -82,4 +82,14 @@ return {
         ["{{ default }}"] = "{{ entry.to }}",
 {%- endfor %}
     },
+    ------------------
+    ---- MONITORS ----
+    ------------------
+    -- Screens set in Settings > Displays, by description (or name, for
+    -- the ones without one). The others get monitors.lua's default.
+    monitors = {
+{%- for key, m in (monitors | default({})).items() %}
+        ["{{ key }}"] = { output = "{{ m.output }}", mode = "{{ m.mode }}", position = "{{ m.position }}", scale = {{ m.scale }}, transform = {{ m.transform }}, disabled = {{ m.disabled | lua_bool }}, mirror = "{{ m.mirror }}" },
+{%- endfor %}
+    },
 }

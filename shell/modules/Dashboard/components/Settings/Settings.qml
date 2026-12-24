@@ -54,6 +54,11 @@ Item {
             key: "shortcuts"
         },
         {
+            icon: "monitor-cog",
+            title: "Displays",
+            key: "displays"
+        },
+        {
             icon: "monitor",
             title: "Desktop",
             key: "desktop"
@@ -170,6 +175,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         PowerTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "displays"
+                    visible: active
+                    sourceComponent: Component {
+                        DisplaysTab {
                             uiScale: root.uiScale
                         }
                     }

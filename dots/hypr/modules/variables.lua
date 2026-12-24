@@ -72,4 +72,11 @@ return {
     -- default keys, and the keys now ("" when turned off).
     keybinds = {
     },
+    ------------------
+    ---- MONITORS ----
+    ------------------
+    -- Screens set in Settings > Displays, by description (or name, for
+    -- the ones without one). The others get monitors.lua's default.
+    monitors = {
+    },
 }

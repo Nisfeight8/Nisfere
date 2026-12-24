@@ -134,10 +134,52 @@ def _validate_keybinds(value) -> None:
             raise ValueError(f"'keybinds': bad description for {default!r}")
 
 
+# Text that goes inside a Lua string: printable, no quotes or backslash.
+def _lua_safe(text) -> bool:
+    return isinstance(text, str) and 0 < len(text) <= 200 and text.isprintable() and not any(c in text for c in "\"'\\")
+
+
+_MODE = re.compile(r"\d{2,5}x\d{2,5}(@\d{1,3}(\.\d{1,3})?)?")
+_POSITION = re.compile(r"-?\d{1,6}x-?\d{1,6}")
+
+
+def _validate_monitors(value) -> None:
+    """The screens set in Settings > Displays: {name or description: {output,
+    mode, position, scale, transform, disabled, mirror}}. They end up as Lua
+    values in variables.lua, read by monitors.lua."""
+    if not isinstance(value, dict) or len(value) > 32:
+        raise ValueError("'monitors' must be a table of at most 32 screens")
+    for key, m in value.items():
+        if not _lua_safe(key) or not isinstance(m, dict):
+            raise ValueError(f"'monitors': bad screen {key!r}")
+        if m.get("output") not in (key, "desc:" + key):
+            raise ValueError(f"'monitors': {key!r} needs its output, the name or desc:description")
+        if not isinstance(m.get("disabled"), bool):
+            raise ValueError(f"'monitors': {key!r} needs disabled, true or false")
+        mode = m.get("mode")
+        if not isinstance(mode, str) or not (mode == "preferred" or _MODE.fullmatch(mode)):
+            raise ValueError(f"'monitors': bad mode for {key!r}: {mode!r}")
+        position = m.get("position")
+        if not isinstance(position, str) or not (position == "auto" or _POSITION.fullmatch(position)):
+            raise ValueError(f"'monitors': bad position for {key!r}: {position!r}")
+        scale = m.get("scale")
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not 0.25 <= scale <= 4:
+            raise ValueError(f"'monitors': bad scale for {key!r}: {scale!r}")
+        transform = m.get("transform")
+        if isinstance(transform, bool) or not isinstance(transform, int) or not 0 <= transform <= 7:
+            raise ValueError(f"'monitors': bad rotation for {key!r}: {transform!r}")
+        mirror = m.get("mirror")
+        if mirror != "" and not _lua_safe(mirror):
+            raise ValueError(f"'monitors': bad mirror for {key!r}: {mirror!r}")
+
+
 def _validate_setting(key: str, value, scope: str) -> None:
     """Raises ValueError for values that would break the rendered configs."""
     if key == "keybinds" and scope == "hyprland":
         _validate_keybinds(value)
+        return
+    if key == "monitors" and scope == "hyprland":
+        _validate_monitors(value)
         return
     if isinstance(value, str):
         # Strings end up inside quotes in Lua, CSS and ini files.
