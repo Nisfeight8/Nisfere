@@ -12,6 +12,7 @@ import qs.modules.Locker
 import qs.modules.PolkitDialog
 import qs.modules.AreaPicker
 import qs.modules.Countdown
+import qs.modules.ScreenshotEditor
 import qs.modules.IpcHandlers
 
 import qs.services
@@ -25,6 +26,7 @@ ShellRoot {
 
     AreaPicker {}
     Countdown {}
+    ScreenshotEditor {}
     ScreenBorder {}
 
     LazyLoader {

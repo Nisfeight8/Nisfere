@@ -29,7 +29,9 @@ Singleton {
             stdout: StdioCollector {
                 onStreamFinished: {
                     const cmd = actionProc.commands[text.trim()];
-                    if (cmd)
+                    if (typeof cmd === "function")
+                        cmd();
+                    else if (cmd)
                         Quickshell.execDetached(cmd);
                 }
             }
@@ -37,13 +39,14 @@ Singleton {
         }
     }
 
-    // actions: [{ id: "open", label: "Open Video", command: [...] }, ...]
+    // actions: [{ id: "open", label: "Open Video", command: [...] }, ...];
+    // `run: () => ...` instead of a command does something in the shell.
     function sendWithActions(title, body, icon, urgency, actions) {
         let args = ["--app-name", "Nisfere", "--icon", icon ?? "preferences-desktop", "--urgency", urgency ?? "normal", "--expire-time", "10000"];
         let map = {};
         for (const a of actions) {
             args.push("--action", `${a.id}=${a.label}`);   // ← comma -> equals
-            map[a.id] = a.command;
+            map[a.id] = a.run ?? a.command;
         }
         args.push(title, body ?? "");
 

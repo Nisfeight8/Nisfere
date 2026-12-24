@@ -199,6 +199,25 @@ Item {
         }
     }
 
+    // ── Screenshots, for keybinds: `area` freezes the screen to pick an
+    // area and mark it up; `edit` opens a saved image in the editor.
+    IpcHandler {
+        target: "screenshot"
+
+        function full(): void {
+            ScreenshotService.capture("full");
+        }
+        function window(): void {
+            ScreenshotService.capture("window");
+        }
+        function area(): void {
+            ScreenshotService.capture("area");
+        }
+        function edit(path: string): void {
+            ScreenshotEditorService.openFile(path);
+        }
+    }
+
     IpcHandler {
         target: "bar"
 

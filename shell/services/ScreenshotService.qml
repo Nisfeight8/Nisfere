@@ -37,22 +37,32 @@ Singleton {
             root.isCapturing = false;
             if (code === 0) {
                 root.captured(root.lastCapture);
-                InternalNotificationService.sendWithActions("Screenshot saved", root.lastCapture.split("/").pop() + " · copied", root.lastCapture, "normal", [
-                    {
-                        id: "open",
-                        label: "Open Image",
-                        command: ["xdg-open", root.lastCapture]
-                    },
-                    {
-                        id: "show",
-                        label: "Show in Files",
-                        command: ["dbus-send", "--session", "--dest=org.freedesktop.FileManager1", "--type=method_call", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", `array:string:file://${root.lastCapture}`, "string:"]
-                    }
-                ]);
+                root.notifySaved(root.lastCapture);
             } else {
                 root.failed("grim failed (exit " + code + ")");
             }
         }
+    }
+
+    // Saved and copied: open it, show it, or mark it up (ScreenshotEditor).
+    function notifySaved(path) {
+        InternalNotificationService.sendWithActions("Screenshot saved", path.split("/").pop() + " · copied", path, "normal", [
+            {
+                id: "edit",
+                label: "Edit",
+                run: () => ScreenshotEditorService.openFile(path)
+            },
+            {
+                id: "open",
+                label: "Open Image",
+                command: ["xdg-open", path]
+            },
+            {
+                id: "show",
+                label: "Show in Files",
+                command: ["dbus-send", "--session", "--dest=org.freedesktop.FileManager1", "--type=method_call", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", `array:string:file://${path}`, "string:"]
+            }
+        ]);
     }
 
     // Saved, then put on the clipboard too. wl-copy stays behind to serve
@@ -108,20 +118,9 @@ Singleton {
         }
     }
 
-    property bool areaPickerActive: false
-
-    property Timer _areaCaptureTimer: Timer {
-        interval: 60
-        property string geom
-        onTriggered: {
-            root.lastCapture = root._outputPath();
-            root._run(`grim -g "${geom}" '${root.lastCapture}'`);
-        }
-    }
-
-    function _runAreaCapture(x, y, w, h) {
-        _areaCaptureTimer.geom = `${Math.round(x)},${Math.round(y)} ${Math.round(w)}x${Math.round(h)}`;
-        _areaCaptureTimer.start();
+    property Timer _freezeTimer: Timer {
+        interval: ShellState.drawerDelayInterval
+        onTriggered: ScreenshotEditorService.openFrozen(() => root.isCapturing = false)
     }
 
     // ── Public API ────────────────────────────────────────────────
@@ -148,10 +147,13 @@ Singleton {
             run(`grim -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" '${root.lastCapture}'`);
             break;
         case "area":
+            // The screen freezes and the area is picked, and marked up, on
+            // it (ScreenshotEditor), once the dashboard has gone.
             root.isCapturing = true;
-            AreaPickerService.request((x, y, w, h) => root._runAreaCapture(x, y, w, h), () => {
-                root.isCapturing = false;
-            });
+            if (waited)
+                ScreenshotEditorService.openFrozen(() => root.isCapturing = false);
+            else
+                _freezeTimer.restart();
             break;
         case "window":
             root.lastCapture = root._outputPath();
@@ -170,6 +172,7 @@ fi`);
         _delayTimer.stop();
         _startCountdown.stop();
         _afterCountdown.stop();
+        _freezeTimer.stop();
         _pendingCaptureTimer.stop();
         if (_captureProc.running)
             _captureProc.running = false;
