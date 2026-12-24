@@ -17,6 +17,11 @@ GlassCard {
         id: brightnessComp
         Brightness {
             uiScale: root.uiScale
+
+            // Lines the slider up with the ones above, which have a chevron.
+            Item {
+                implicitWidth: 28 * root.uiScale
+            }
         }
     }
 
@@ -29,12 +34,30 @@ GlassCard {
         Volume {
             Layout.fillWidth: true
             uiScale: root.uiScale
+
+            // The Sound page: devices and each app's volume.
+            IconButton {
+                icon: "chevron-right"
+                size: 28 * root.uiScale
+                iconSize: 16 * root.uiScale
+                tooltipText: "Sound settings"
+                onTapped: ShellState.controlCenterPageIndex = 5
+            }
         }
 
         Mic {
             id: mic
             Layout.fillWidth: true
             uiScale: root.uiScale
+
+            // The Sound page: devices and each app's volume.
+            IconButton {
+                icon: "chevron-right"
+                size: 28 * root.uiScale
+                iconSize: 16 * root.uiScale
+                tooltipText: "Sound settings"
+                onTapped: ShellState.controlCenterPageIndex = 5
+            }
         }
 
         Loader {

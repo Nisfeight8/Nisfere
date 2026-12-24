@@ -7,6 +7,8 @@ RowLayout {
 
     property string activeIcon: "volume-2"
     property string mutedIcon: "volume-x"
+    // A picture instead of the icon (an app's own), when set.
+    property string imageSource: ""
     property bool isMuteable: false
     property bool isMuted: false
     property real uiScale: 1.0
@@ -39,7 +41,20 @@ RowLayout {
             }
         }
 
+        Image {
+            id: picture
+            anchors.centerIn: parent
+            width: 22 * root.uiScale
+            height: width
+            sourceSize.width: width * 2
+            sourceSize.height: height * 2
+            source: root.imageSource
+            asynchronous: true
+            visible: root.imageSource !== "" && status === Image.Ready
+            opacity: (root.isMuteable && root.isMuted) ? 0.4 : 1.0
+        }
         LucideIcon {
+            visible: !picture.visible
             anchors.centerIn: parent
             size: 18 * root.uiScale
             color: (root.isMuteable && root.isMuted) ? Theme.foreground : Theme.selected

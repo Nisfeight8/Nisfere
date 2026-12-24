@@ -130,6 +130,14 @@ Item {
         }
     }
 
+    Component {
+        id: soundPageComp
+        SoundPage {
+            uiScale: pageStack.uiScale
+            onBackRequested: ShellState.controlCenterPageIndex = 0
+        }
+    }
+
     // ── Animated Loader ────────────────────────────────────
     AnimLoader {
         id: animLoader
@@ -147,6 +155,8 @@ Item {
                 return ethPageComp;
             case 4:
                 return windowLayoutPageComp;
+            case 5:
+                return soundPageComp;
             default:
                 return mainPageComp;
             }
