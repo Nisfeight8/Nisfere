@@ -23,9 +23,9 @@ Item {
     focus: true
 
     property real uiScale: 1.0
-    // The provider id is written one tick late, so also wait for it to
-    // match. Otherwise the drawer opens sized for the previous provider.
-    readonly property bool contentReady: searchLoader.settled && ShellState.dashboardSearchProviderId === parsed.providerId
+    // The panel follows the typed text from the start (see searchLoader),
+    // so it is ready as soon as it has loaded.
+    readonly property bool contentReady: searchLoader.settled
 
     implicitWidth: mainColumn.implicitWidth
     implicitHeight: mainColumn.implicitHeight
@@ -65,15 +65,9 @@ Item {
         // whatever provider we're actually leaving.
         if (p && p.onScopeEnter && parsed.providerId !== ShellState.dashboardSearchProviderId)
             p.onScopeEnter();
-        // Deferred — see comment: writing this synchronously during
-        // SearchComponent's initial construction can race with
-        // searchLoader.sourceComp's own first evaluation (which also
-        // depends on dashboardSearchProviderId), triggering a QML binding
-        // loop that silently keeps the STALE pre-write value instead of
-        // picking up the correction. Qt.callLater pushes the write to the
-        // next event-loop tick, after construction has fully settled, so
-        // sourceComp's dependency update lands cleanly instead of
-        // re-entering its own in-progress evaluation.
+        // For everything else that reads it (the search bar's icon, the
+        // toggles). Written a tick later, after construction has settled;
+        // the panel shown here doesn't wait for it (see searchLoader).
         Qt.callLater(() => {
             ShellState.dashboardSearchProviderId = parsed.providerId;
         });
@@ -236,10 +230,12 @@ Item {
         AnimLoader {
             id: searchLoader
             Layout.fillWidth: true
-            sourceComp: {
-                const comp = root.hasDrilldown ? root._drilldownComponentFor(ShellState.dashboardSearchDrilldownPanelId) : root._resultsComponentFor(ShellState.dashboardSearchProviderId);
-                return comp;
-            }
+            // From the typed text itself, not ShellState's copy of the
+            // provider: that one is written a tick later, and a page made
+            // fresh (coming from Settings, or with the dashboard closed)
+            // would first load whatever it last held, the app launcher
+            // after a close, and swap a moment after.
+            sourceComp: root.hasDrilldown ? root._drilldownComponentFor(ShellState.dashboardSearchDrilldownPanelId) : root._resultsComponentFor(root.parsed.providerId)
         }
     }
 
