@@ -66,6 +66,8 @@ _DEFAULT_SETTINGS: dict = {
         "widgetOpacity": 1.0,
         # Video wallpapers: played at all, how smooth, and whether to stop
         # on battery (that last one is the shell's, see LiveWallpaper.qml).
+        # What's playing, next to the clock, in a horizontal bar.
+        "barShowSong": False,
         # The dock: open apps that aren't pinned are shown too.
         "dockShowRunning": True,
         "liveWallpapers": True,

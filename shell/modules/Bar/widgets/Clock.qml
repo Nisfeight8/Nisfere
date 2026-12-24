@@ -74,29 +74,13 @@ BarWidget {
         rowSpacing: 4
         columnSpacing: 8
 
-        // Media playing indicator
-        Item {
+        // The music: icon, song and a player on hover (MediaIndicator.qml).
+        MediaIndicator {
             Layout.alignment: Qt.AlignVCenter
-            visible: MediaService.isPlaying
-            height: clockWidget.iconSize + 4
-            width: clockWidget.iconSize + 4
-
-            LucideIcon {
-                anchors.centerIn: parent
-                color: Theme.selected
-                size: clockWidget.iconSize
-                icon: "music"
-            }
-
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
-            }
-            TapHandler {
-                onTapped: {
-                    const screenName = QsWindow.window?.screen?.name ?? "";
-                    ShellState.toggleDashboardTab(screenName, 1); // Media tab
-                }
-            }
+            hostWindow: clockWidget.hostWindow
+            iconSize: clockWidget.iconSize
+            fontSize: clockWidget.fontSize
+            vertical: clockWidget.vertical
         }
 
         // "You left something open" indicator

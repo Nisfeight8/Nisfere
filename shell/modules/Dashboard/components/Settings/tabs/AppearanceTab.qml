@@ -484,6 +484,34 @@ Item {
                     }
                 }
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2 * root.uiScale
+                        Text {
+                            text: "Song in the Bar"
+                            color: Theme.foreground
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "What's playing, next to the clock, in a bar across the screen"
+                            color: Theme.foreground
+                            elide: Text.ElideRight
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            opacity: 0.5
+                        }
+                    }
+                    ToggleSwitch {
+                        checked: root.shell.barShowSong ?? false
+                        uiScale: root.uiScale
+                        onToggled: ThemeActions.setSetting("barShowSong", !checked, "shell")
+                    }
+                }
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4 * root.uiScale
