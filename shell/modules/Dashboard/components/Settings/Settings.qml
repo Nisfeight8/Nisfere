@@ -64,6 +64,11 @@ Item {
             key: "apps"
         },
         {
+            icon: "dock",
+            title: "Dock",
+            key: "dock"
+        },
+        {
             icon: "monitor",
             title: "Desktop",
             key: "desktop"
@@ -180,6 +185,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         PowerTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "dock"
+                    visible: active
+                    sourceComponent: Component {
+                        DockTab {
                             uiScale: root.uiScale
                         }
                     }

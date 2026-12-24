@@ -20,96 +20,7 @@ BaseDrawer {
 
     minPanelHeight: 72 * Theme.scaleFor(screen)
 
-    readonly property var _runningGroups: {
-        const groups = {};
-        for (const w of HyprlandData.windowList) {
-            if (!w.mapped)
-                continue;
-            if (!groups[w.class])
-                groups[w.class] = [];
-            groups[w.class].push(w);
-        }
-        return groups;
-    }
-
-    readonly property var _runningByAppName: {
-        const result = {};
-        for (const cls in dockRoot._runningGroups) {
-            const entry = DesktopEntryService.lookup(cls);
-            const name = entry ? entry.name : cls;
-            result[name] = {
-                windows: dockRoot._runningGroups[cls],
-                entry: entry
-            };
-        }
-        return result;
-    }
-
-    function _findEntryByExactName(name) {
-        const apps = DesktopEntries.applications?.values ?? [];
-        return apps.find(a => a.name === name) ?? null;
-    }
-
-    readonly property var dockItems: {
-        const items = [];
-        const seen = new Set();
-
-        for (const name of AppUsageService.favorites) {
-            const running = dockRoot._runningByAppName[name];
-            const entry = running ? running.entry : dockRoot._findEntryByExactName(name);
-            items.push({
-                name: name,
-                entry: entry,
-                iconPath: entry ? DesktopEntryService.resolveIconPath(entry.icon, entry.id) : "",
-                windows: running ? running.windows : []
-            });
-            seen.add(name);
-        }
-        for (const name in dockRoot._runningByAppName) {
-            if (seen.has(name))
-                continue;
-            const running = dockRoot._runningByAppName[name];
-            items.push({
-                name: name,
-                entry: running.entry,
-                iconPath: running.entry ? DesktopEntryService.resolveIconPath(running.entry.icon, running.entry.id) : "",
-                windows: running.windows
-            });
-        }
-        return items;
-    }
-
-    property var _cycleIndexByName: ({})
-
-    function _focusWindow(win) {
-        Hyprland.dispatch(`hl.dsp.focus({ window = "address:${win.address}" })`);
-    }
-
-    function _launch(item) {
-        if (item.entry) {
-            item.entry.execute();
-            AppUsageService.recordLaunch(item.name);
-            return;
-        }
-        Quickshell.execDetached([item.name]);
-    }
-
-    function activate(item) {
-        if (item.windows.length === 0) {
-            _launch(item);
-            return;
-        }
-        if (item.windows.length === 1) {
-            _focusWindow(item.windows[0]);
-            return;
-        }
-        const cur = dockRoot._cycleIndexByName[item.name] ?? -1;
-        const next = (cur + 1) % item.windows.length;
-        const copy = Object.assign({}, dockRoot._cycleIndexByName);
-        copy[item.name] = next;
-        dockRoot._cycleIndexByName = copy;
-        _focusWindow(item.windows[next]);
-    }
+    readonly property real _s: Theme.scaleFor(screen)
 
     // ── Content ──────────────────────────────────────────────────────
     // Root is a plain Item, NOT the RowLayout itself — pinPopup lives
@@ -123,16 +34,44 @@ BaseDrawer {
     contentComponent: Component {
         Item {
             id: dockContentRoot
-            implicitWidth: dockRow.implicitWidth
-            implicitHeight: dockRow.implicitHeight
+            readonly property bool _empty: DockApps.items.length === 0
+            implicitWidth: _empty ? emptyCard.implicitWidth : dockRow.implicitWidth
+            implicitHeight: _empty ? emptyCard.implicitHeight : dockRow.implicitHeight
+
+            // Nothing pinned and nothing open: say so, and where to pin.
+            RowLayout {
+                id: emptyCard
+                visible: dockContentRoot._empty
+                anchors.centerIn: parent
+                spacing: 14 * dockRoot._s
+
+                Text {
+                    text: "No apps pinned"
+                    color: Theme.foreground
+                    opacity: 0.6
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * dockRoot._s
+                }
+                ActionButton {
+                    label: "Choose apps"
+                    uiScale: dockRoot._s
+                    onTapped: {
+                        ShellState.closeDock();
+                        ShellState.settingsTab = "dock";
+                        ShellState.openSettings(dockRoot.screenName);
+                    }
+                }
+            }
 
             RowLayout {
                 id: dockRow
+                visible: !dockContentRoot._empty
                 anchors.fill: parent
                 spacing: 10 * Theme.scaleFor(dockRoot.screen)
 
                 Repeater {
-                    model: dockRoot.dockItems
+                    id: dockRepeater
+                    model: DockApps.items
 
                     delegate: ColumnLayout {
                         id: iconDelegate
@@ -180,7 +119,16 @@ BaseDrawer {
                                 acceptedButtons: Qt.LeftButton
                                 onTapped: {
                                     ShellState.closeDock();
-                                    dockRoot.activate(iconDelegate.modelData);
+                                    DockApps.activate(iconDelegate.modelData);
+                                }
+                            }
+                            // Middle: one more window of it.
+                            TapHandler {
+                                acceptedButtons: Qt.MiddleButton
+                                enabled: iconDelegate.modelData.entry !== null
+                                onTapped: {
+                                    ShellState.closeDock();
+                                    DockApps.launch(iconDelegate.modelData);
                                 }
                             }
                             TapHandler {
@@ -189,13 +137,22 @@ BaseDrawer {
                             }
                         }
 
-                        Rectangle {
+                        // A dot for each window, up to three; bright for the
+                        // app in front, faint for the others.
+                        Row {
                             Layout.alignment: Qt.AlignHCenter
-                            width: 5 * Theme.scaleFor(dockRoot.screen)
-                            height: 5 * Theme.scaleFor(dockRoot.screen)
-                            radius: width / 2
-                            color: Theme.selected
-                            visible: iconDelegate.modelData.windows.length > 0
+                            Layout.preferredHeight: 5 * dockRoot._s
+                            spacing: 3 * dockRoot._s
+                            Repeater {
+                                model: Math.min(iconDelegate.modelData.windows.length, 3)
+                                delegate: Rectangle {
+                                    width: 5 * dockRoot._s
+                                    height: 5 * dockRoot._s
+                                    radius: width / 2
+                                    color: Theme.selected
+                                    opacity: iconDelegate.modelData.focused ? 1 : 0.45
+                                }
+                            }
                         }
                     }
                 }
@@ -212,24 +169,61 @@ BaseDrawer {
                 readonly property real _rowH: 34 * Theme.scaleFor(dockRoot.screen)
                 readonly property real _sepH: 9 * Theme.scaleFor(dockRoot.screen)
 
+                // The app, what it can start, its windows, pinning, closing.
                 readonly property var _rows: {
-                    if (!targetItem)
+                    const item = targetItem;
+                    if (!item)
                         return [];
                     const rows = [
                         {
-                            type: "pin"
+                            type: "title",
+                            text: item.name
                         }
                     ];
-                    if (targetItem.windows.length > 1) {
+                    if (item.entry) {
+                        rows.push({
+                            type: "new",
+                            text: item.windows.length > 0 ? "New window" : "Open",
+                            icon: "plus"
+                        });
+                        // Its own actions, but not one that only repeats New window.
+                        for (const action of (item.entry.actions ?? []).filter(a => a.name.toLowerCase() !== "new window"))
+                            rows.push({
+                                type: "action",
+                                text: action.name,
+                                icon: "chevron-right",
+                                action: action
+                            });
+                    }
+                    if (item.windows.length > 0) {
                         rows.push({
                             type: "separator"
                         });
-                        for (let i = 0; i < targetItem.windows.length; i++)
+                        for (const win of item.windows)
                             rows.push({
                                 type: "window",
-                                index: i
+                                text: win.title || item.name,
+                                icon: win.focusHistoryID === 0 ? "app-window" : "",
+                                window: win
                             });
                     }
+                    rows.push({
+                        type: "separator"
+                    });
+                    if (item.entry)
+                        rows.push({
+                            type: "pin",
+                            text: item.pinned ? "Unpin from Dock" : "Pin to Dock",
+                            icon: item.pinned ? "pin-off" : "pin"
+                        });
+                    if (item.windows.length > 0)
+                        rows.push({
+                            type: "close",
+                            text: item.windows.length === 1 ? "Close window" : "Close all " + item.windows.length + " windows",
+                            icon: "x"
+                        });
+                    if (rows[rows.length - 1].type === "separator")
+                        rows.pop();
                     return rows;
                 }
 
@@ -246,7 +240,7 @@ BaseDrawer {
                 readonly property real _gap: 6 * Theme.scaleFor(dockRoot.screen)
                 y: _below ? _anchorPos.y + (anchorItem?.height ?? 0) + _gap : _anchorPos.y - height - _gap
 
-                width: 190 * Theme.scaleFor(dockRoot.screen)
+                width: 230 * Theme.scaleFor(dockRoot.screen)
                 height: {
                     let h = 0;
                     for (const r of _rows)
@@ -302,6 +296,33 @@ BaseDrawer {
                     pinPopup.targetItem = null;
                     pinPopup.anchorItem = null;
                 }
+                function pick(row) {
+                    const item = pinPopup.targetItem;
+                    if (!item)
+                        return;
+                    pinPopup.close();
+                    switch (row.type) {
+                    case "new":
+                        ShellState.closeDock();
+                        DockApps.launch(item);
+                        break;
+                    case "action":
+                        ShellState.closeDock();
+                        row.action.execute();
+                        break;
+                    case "window":
+                        ShellState.closeDock();
+                        DockApps.focusWindow(row.window);
+                        break;
+                    case "pin":
+                        DockApps.togglePin(item.id);
+                        break;
+                    case "close":
+                        for (const win of item.windows)
+                            DockApps.closeWindow(win);
+                        break;
+                    }
+                }
 
                 Rectangle {
                     id: popupBg
@@ -345,7 +366,7 @@ BaseDrawer {
                                 Rectangle {
                                     visible: rowRoot.modelData.type !== "separator"
                                     anchors.fill: parent
-                                    color: rowHover.hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.10) : "transparent"
+                                    color: rowHover.hovered && rowRoot.modelData.type !== "title" ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.10) : "transparent"
 
                                     Behavior on color {
                                         AnimColor {
@@ -353,38 +374,39 @@ BaseDrawer {
                                         }
                                     }
 
-                                    Text {
+                                    RowLayout {
                                         anchors.fill: parent
-                                        anchors.margins: 10 * Theme.scaleFor(dockRoot.screen)
-                                        verticalAlignment: Text.AlignVCenter
-                                        elide: Text.ElideRight
-                                        color: Theme.foreground
-                                        font.family: Theme.fontName
-                                        font.pixelSize: Theme.fontBody * Theme.scaleFor(dockRoot.screen)
-                                        text: {
-                                            if (!pinPopup.targetItem)
-                                                return "";
-                                            if (rowRoot.modelData.type === "pin")
-                                                return AppUsageService.isFavorite(pinPopup.targetItem.name) ? "Unpin from Dock" : "Pin to Dock";
-                                            if (rowRoot.modelData.type === "window")
-                                                return pinPopup.targetItem.windows[rowRoot.modelData.index].title || pinPopup.targetItem.name;
-                                            return "";
+                                        anchors.leftMargin: 10 * dockRoot._s
+                                        anchors.rightMargin: 10 * dockRoot._s
+                                        spacing: 8 * dockRoot._s
+
+                                        LucideIcon {
+                                            visible: rowRoot.modelData.type !== "title"
+                                            Layout.preferredWidth: 16 * dockRoot._s
+                                            icon: rowRoot.modelData.icon || "app-window"
+                                            opacity: (rowRoot.modelData.icon ?? "") !== "" ? 1 : 0
+                                            size: 16 * dockRoot._s
+                                            color: rowRoot.modelData.type === "close" ? Theme.color1 : Theme.selected
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                            text: rowRoot.modelData.text ?? ""
+                                            color: rowRoot.modelData.type === "close" ? Theme.color1 : Theme.foreground
+                                            opacity: rowRoot.modelData.type === "title" ? 0.6 : 1
+                                            font.family: Theme.fontName
+                                            font.pixelSize: (rowRoot.modelData.type === "title" ? Theme.fontCaption : Theme.fontBody) * dockRoot._s
+                                            font.bold: rowRoot.modelData.type === "title"
                                         }
                                     }
                                     HoverHandler {
                                         id: rowHover
+                                        enabled: rowRoot.modelData.type !== "title"
                                         cursorShape: Qt.PointingHandCursor
                                     }
                                     TapHandler {
-                                        onTapped: {
-                                            if (!pinPopup.targetItem)
-                                                return;
-                                            if (rowRoot.modelData.type === "pin")
-                                                AppUsageService.toggleFavorite(pinPopup.targetItem.name);
-                                            else if (rowRoot.modelData.type === "window")
-                                                dockRoot._focusWindow(pinPopup.targetItem.windows[rowRoot.modelData.index]);
-                                            pinPopup.close();
-                                        }
+                                        enabled: rowRoot.modelData.type !== "title"
+                                        onTapped: pinPopup.pick(rowRoot.modelData)
                                     }
                                 }
                             }

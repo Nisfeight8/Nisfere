@@ -66,6 +66,8 @@ _DEFAULT_SETTINGS: dict = {
         "widgetOpacity": 1.0,
         # Video wallpapers: played at all, how smooth, and whether to stop
         # on battery (that last one is the shell's, see LiveWallpaper.qml).
+        # The dock: open apps that aren't pinned are shown too.
+        "dockShowRunning": True,
         "liveWallpapers": True,
         "liveFps": 30,
         "livePauseOnBattery": False,
@@ -178,6 +180,22 @@ def _validate_monitors(value) -> None:
 _PROGRAM = re.compile(r"[A-Za-z0-9._+/-]{1,100}")
 
 
+# An app pinned to the dock: its desktop entry's id ("firefox",
+# "org.gnome.Nautilus"), without ".desktop".
+_ENTRY_ID = re.compile(r"[A-Za-z0-9._+-]{1,200}")
+
+
+def _validate_dock_pins(value) -> None:
+    """The apps pinned to the dock, in their order: a list of entry ids."""
+    if not isinstance(value, list) or len(value) > 50:
+        raise ValueError("'dockPins' must be a list of at most 50 apps")
+    for entry_id in value:
+        if not isinstance(entry_id, str) or not _ENTRY_ID.fullmatch(entry_id):
+            raise ValueError(f"'dockPins': not an app id: {entry_id!r}")
+    if len(set(value)) != len(value):
+        raise ValueError("'dockPins': an app is pinned twice")
+
+
 def _validate_setting(key: str, value, scope: str) -> None:
     """Raises ValueError for values that would break the rendered configs."""
     if key == "keybinds" and scope == "hyprland":
@@ -185,6 +203,9 @@ def _validate_setting(key: str, value, scope: str) -> None:
         return
     if key == "monitors" and scope == "hyprland":
         _validate_monitors(value)
+        return
+    if key == "dockPins" and scope == "shell":
+        _validate_dock_pins(value)
         return
     if key == "terminal" and scope == "hyprland":
         if not isinstance(value, str) or not _PROGRAM.fullmatch(value):
