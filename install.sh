@@ -291,7 +291,6 @@ PACKAGES=(
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     xdg-user-dirs
-    polkit-kde-agent
     bluez
     bluez-utils
     networkmanager
@@ -583,7 +582,7 @@ else
         sudo chmod 0440 /etc/sudoers.d/nisfere-pacman
         log "Passwordless pacman enabled for strictly in-UI updates (-Syu)."
     else
-        warn "Skipped — Arch updates in the UI will fall back to a polkit (pkexec) prompt. Make sure a polkit agent is running (e.g. exec-once in Hyprland: /usr/lib/polkit-kde-authentication-agent-1)."
+        warn "Skipped — Arch updates in the UI will fall back to a polkit (pkexec) prompt. The shell asks for the password itself."
     fi
 fi
 

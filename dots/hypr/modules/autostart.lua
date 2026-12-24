@@ -11,8 +11,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/xdg-desktop-portal-gtk")
     hl.exec_cmd("/usr/lib/xdg-desktop-portal --replace")
 
-    -- ── Polkit auth agent — confirmed installed (polkit-kde-agent).
-    hl.exec_cmd("systemctl --user start plasma-polkit-agent.service")
+    -- The polkit agent (the password prompt for pkexec and the like) is the
+    -- shell's own now (shell/modules/PolkitDialog): no polkit-kde-agent.
 
     -- ── Wallpaper daemon (awww) ──────────────────────────────────────
     -- NOTE: awww recently DROPPED the `init` subcommand entirely (a

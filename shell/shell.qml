@@ -7,6 +7,7 @@ import Quickshell
 import qs.modules.ScreenBorder
 import qs.modules.PowerMenu
 import qs.modules.Locker
+import qs.modules.PolkitDialog
 import qs.modules.AreaPicker
 import qs.modules.IpcHandlers
 
@@ -33,6 +34,9 @@ ShellRoot {
     // that created it, so PAM wasn't started on the first lock. The lock
     // surfaces themselves only exist while the session is locked.
     Locker {}
+
+    // Asks for the password when an app needs root (pkexec, updates...).
+    PolkitDialog {}
 
     Connections {
         target: ShellState

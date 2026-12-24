@@ -29,7 +29,7 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 - **Unified search/launcher** — apps, SSH hosts, git repos, Docker containers, clipboard history, file search, web search, and arbitrary shell commands, all through one search bar with `@keyword` scoping
 - **Dashboard** — system monitor, media controls, notifications, weather, settings — all in one place
 - **Control Center** — WiFi, Bluetooth, quick toggles
-- A whole lot of smaller things: screenshot/screen-recording tools, a color picker, clipboard history, workspace overview, and more
+- A whole lot of smaller things: screenshot/screen-recording tools, a color picker, clipboard history, workspaρce overview, and more
 
 ## Requirements
 
@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 `install.sh` pulls everything through `yay`, grouped roughly like this:
 
 - **Core** — Hyprland, Quickshell, qt6-5compat
-- **Session/portals** — xdg-desktop-portal (+ hyprland/gtk backends), polkit-kde-agent, xdg-user-dirs
+- **Session/portals** — xdg-desktop-portal (+ hyprland/gtk backends), xdg-user-dirs
 - **Networking & Bluetooth** — NetworkManager, bluez/bluez-utils
 - **Audio** — PipeWire (+ pulse/alsa/jack compat), WirePlumber
 - **Theming** — adw-gtk-theme, Papirus icons (+ papirus-folders), Breeze, qtengine, Bibata cursors, Noto (+ Nerd Font, emoji, CJK) fonts
