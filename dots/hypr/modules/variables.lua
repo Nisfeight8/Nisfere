@@ -64,5 +64,12 @@ return {
     ------------------
     ---- GENERAL SETTINGS --------
     ------------------
-    workspacesPerMonitor              = 10
+    workspacesPerMonitor              = 10,
+    ------------------
+    ---- KEYBINDS ----
+    ------------------
+    -- Shortcuts changed in the shell's shortcut list (SUPER + /): the
+    -- default keys, and the keys now ("" when turned off).
+    keybinds = {
+    },
 }

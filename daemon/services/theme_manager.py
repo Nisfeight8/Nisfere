@@ -113,8 +113,32 @@ _SCHEME_COPY_NAME = re.compile(r"nisfere-[0-9a-f]{8}\.colorscheme")
 _SCHEME_COPIES_TO_KEEP = 5
 
 
+# A key combination as Hyprland takes it: "SUPER + SHIFT + F", "code:65".
+_COMBO = re.compile(r"[A-Za-z0-9_:]+( \+ [A-Za-z0-9_:]+)*")
+
+
+def _validate_keybinds(value) -> None:
+    """The changed shortcuts: {default combo: {"to": combo or "" for off,
+    "desc": what it does}}. They end up as Lua strings in variables.lua."""
+    if not isinstance(value, dict) or len(value) > 500:
+        raise ValueError("'keybinds' must be a table of at most 500 shortcuts")
+    for default, entry in value.items():
+        if not isinstance(default, str) or not _COMBO.fullmatch(default):
+            raise ValueError(f"'keybinds': not a key combination: {default!r}")
+        if not isinstance(entry, dict) or not isinstance(entry.get("to"), str):
+            raise ValueError(f"'keybinds': {default!r} needs a 'to' combination")
+        if entry["to"] != "" and not _COMBO.fullmatch(entry["to"]):
+            raise ValueError(f"'keybinds': not a key combination: {entry['to']!r}")
+        desc = entry.get("desc", "")
+        if not isinstance(desc, str) or not desc.isprintable() or any(c in desc for c in "\"'\\"):
+            raise ValueError(f"'keybinds': bad description for {default!r}")
+
+
 def _validate_setting(key: str, value, scope: str) -> None:
     """Raises ValueError for values that would break the rendered configs."""
+    if key == "keybinds" and scope == "hyprland":
+        _validate_keybinds(value)
+        return
     if isinstance(value, str):
         # Strings end up inside quotes in Lua, CSS and ini files.
         if not value.strip() or not value.isprintable() or any(c in value for c in "\"'\\"):

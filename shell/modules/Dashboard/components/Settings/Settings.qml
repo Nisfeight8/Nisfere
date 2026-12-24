@@ -49,6 +49,11 @@ Item {
             key: "hyprland"
         },
         {
+            icon: "keyboard",
+            title: "Shortcuts",
+            key: "shortcuts"
+        },
+        {
             icon: "monitor",
             title: "Desktop",
             key: "desktop"
@@ -165,6 +170,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         PowerTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "shortcuts"
+                    visible: active
+                    sourceComponent: Component {
+                        ShortcutsTab {
                             uiScale: root.uiScale
                         }
                     }

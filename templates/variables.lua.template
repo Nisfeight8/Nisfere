@@ -71,5 +71,15 @@ return {
     ------------------
     ---- GENERAL SETTINGS --------
     ------------------
-    workspacesPerMonitor              = {{ workspacesPerMonitor }}
+    workspacesPerMonitor              = {{ workspacesPerMonitor }},
+    ------------------
+    ---- KEYBINDS ----
+    ------------------
+    -- Shortcuts changed in the shell's shortcut list (SUPER + /): the
+    -- default keys, and the keys now ("" when turned off).
+    keybinds = {
+{%- for default, entry in (keybinds | default({})).items() %}
+        ["{{ default }}"] = "{{ entry.to }}",
+{%- endfor %}
+    },
 }
