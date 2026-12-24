@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 - **Theming** — adw-gtk-theme, Papirus icons (+ papirus-folders), Breeze, qtengine, Bibata cursors, Noto (+ Nerd Font, emoji, CJK) fonts
 - **File management** — Thunar (+ volman/archive-plugin), gvfs (+ mtp/gphoto2), udisks2, Tumbler thumbnails, zip/unzip/7zip/unrar
 - **Terminal & shell** — Alacritty, Zsh, bpytop, fastfetch, cava
-- **Screenshots & recording** — grim, slurp, wf-recorder, hyprpicker
+- **Screenshots & recording** — grim, wl-clipboard, gpu-screen-recorder, hyprpicker
 - **Browser** — Firefox (`SUPER + B`)
 - **Utilities** — cliphist, wlsunset, brightnessctl, wl-clipboard, libnotify, trash-cli, jq, pacman-contrib
 - **Daemon dependencies** — python-jinja, python-psutil, python-pillow, python-numpy

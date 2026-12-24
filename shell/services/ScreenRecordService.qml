@@ -2,8 +2,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.services
 
+// Screen recording with gpu-screen-recorder: the GPU encodes (VAAPI on
+// AMD/Intel, NVENC on NVIDIA), so it stays smooth at 60 fps without
+// loading the CPU. What it records: the screen in use, the focused
+// window's area, or an area picked by hand. The sound, a countdown and
+// where files go are settings (shell scope).
 Singleton {
     id: root
 
@@ -11,6 +17,22 @@ Singleton {
     property bool isRecording: false
     property string outputPath: ""
     property int duration: 0
+    // Seconds left before it starts; 0 when not counting.
+    property int countdown: 0
+
+    // ── Settings ──────────────────────────────────────────────────
+    // "none", "output" (what the computer plays), "input" (microphone)
+    // or "both".
+    readonly property string audio: ThemeState.shell.recordAudio ?? "output"
+    // Seconds to wait before recording: 0 or 3.
+    readonly property int delay: ThemeState.shell.recordDelay ?? 0
+
+    function setAudio(value) {
+        ThemeActions.setSetting("recordAudio", value, "shell");
+    }
+    function setDelay(seconds) {
+        ThemeActions.setSetting("recordDelay", seconds, "shell");
+    }
 
     // ── Signals ───────────────────────────────────────────────────
     signal started(string path)
@@ -20,20 +42,49 @@ Singleton {
     onFailed: error => InternalNotificationService.send("Recording failed", error, "dialog-error", "critical")
 
     function _outputPath() {
-        let dir = Quickshell.env("HOME") + "/Videos/Recordings";
+        const dir = Quickshell.env("HOME") + "/Videos/Recordings";
         return dir + "/" + Qt.formatDateTime(new Date(), "yyyyMMdd_HHmmss") + ".mp4";
     }
 
-    // ── Single shell command per mode ───────────────────────────────
-    // Per Quickshell docs: Process.command does NOT run in a shell.
-    // Must wrap with ["bash", "-c", "<cmd>"] for $() substitution to work.
+    function _audioArgs() {
+        switch (root.audio) {
+        case "none":
+            return [];
+        case "input":
+            return ["-a", "default_input"];
+        case "both":
+            // One track with both mixed in.
+            return ["-a", "default_output|default_input"];
+        default:
+            return ["-a", "default_output"];
+        }
+    }
+
+    // `target` is a monitor name or "region" (then `region` is WxH+X+Y,
+    // in the same layout coordinates slurp gives).
+    function _command(target, region) {
+        const dir = root.outputPath.substring(0, root.outputPath.lastIndexOf("/"));
+        const args = ["gpu-screen-recorder", "-w", target];
+        if (region)
+            args.push("-region", region);
+        // h264 and aac: what every player, editor and site takes.
+        args.push("-f", "60", "-k", "h264", "-ac", "aac", ...root._audioArgs(), "-v", "no", "-o", root.outputPath);
+        // exec: the recorder takes the shell's place, so stop()'s signal
+        // reaches it.
+        return ["bash", "-c", 'mkdir -p -- "$1" && shift && exec "$@"', "_", dir, ...args];
+    }
+
+    // ── The recorder ──────────────────────────────────────────────
     property Process _recorderProc: Process {
         running: false
+        stderr: StdioCollector {
+            id: recorderErrors
+        }
         onExited: code => {
-            console.log("ScreenRecordService: exit code", code, "duration:", root.duration);
             root.isRecording = false;
-            _durationTimer.stop();
-            if ((code === 0 || code === 130) && root.duration > 0) {
+            root._durationTimer.stop();
+            // SIGINT is how it's stopped: it saves and exits with 0.
+            if (code === 0 && root.duration > 0) {
                 InternalNotificationService.sendWithActions("Recording saved", root.outputPath.split("/").pop() + " · " + root.formatDuration(), "video", "normal", [
                     {
                         id: "open",
@@ -48,13 +99,11 @@ Singleton {
                 ]);
                 root.stopped(root.outputPath);
             } else {
-                root.failed("wf-recorder exited immediately (exit " + code + ")");
+                const lines = recorderErrors.text.trim().split("\n").filter(l => l.trim() !== "");
+                const last = lines.length > 0 ? lines[lines.length - 1] : "";
+                root.failed(code === 127 ? "gpu-screen-recorder is not installed" : last !== "" ? last : "gpu-screen-recorder stopped (exit " + code + ")");
             }
         }
-    }
-
-    property Process _stopProc: Process {
-        running: false
     }
 
     property Timer _durationTimer: Timer {
@@ -63,73 +112,114 @@ Singleton {
         onTriggered: root.duration++
     }
 
-    property Timer _areaRecordTimer: Timer {
-        interval: 100
-        property string geom
-        onTriggered: root._run(`wf-recorder -a -g "${geom}" --file='${root.outputPath}'`)
-    }
+    // What waits to run: after the dashboard has slid away, and after
+    // the countdown, if there is one.
+    property var _pendingCommand: null
 
-    // ── Pending-start delay (full/window only) ──────────────────────
-    // Same reasoning as ScreenshotService's _pendingCaptureTimer/
-    // _scheduleCapture: closeDashboard() only STARTS the drawer's
-    // close animation, it doesn't finish instantly, so starting
-    // wf-recorder right away risked the first moment(s) of the
-    // recording showing the drawer itself still visibly closing. Lives
-    // here (not in RecordPanel.qml) so any future entry point into
-    // recording gets this correctly for free, instead of every caller
-    // needing to remember to wait itself. "area" doesn't need this —
-    // it already waits on you to interact with the area picker, which
-    // only makes sense once the drawer is out of the way regardless.
+    // Gives the dashboard time to finish closing, so the first frames
+    // don't show it on its way out. The same wait follows the countdown,
+    // for its number to go.
     property Timer _pendingStartTimer: Timer {
         interval: ShellState.drawerDelayInterval
-        property string pendingCmd: ""
-        onTriggered: root._run(pendingCmd)
+        onTriggered: {
+            if (root.delay > 0 && root.countdown === 0 && !root._counted) {
+                root._counted = true;
+                root.countdown = root.delay;
+                root._countdownTimer.start();
+            } else {
+                root._launch();
+            }
+        }
+    }
+    property bool _counted: false
+    property Timer _countdownTimer: Timer {
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            root.countdown--;
+            if (root.countdown <= 0) {
+                stop();
+                root._pendingStartTimer.restart();
+            }
+        }
     }
 
-    function _scheduleStart(bashCmd) {
-        _pendingStartTimer.pendingCmd = bashCmd;
+    function _schedule(command) {
+        root._pendingCommand = command;
+        root._counted = false;
         _pendingStartTimer.restart();
     }
 
-    function _run(bashCmd) {
-        console.log("ScreenRecordService: running:", bashCmd);
+    function _launch() {
+        const command = root._pendingCommand;
+        root._pendingCommand = null;
+        if (!command)
+            return;
         root.duration = 0;
         root.isRecording = true;
-        _recorderProc.command = ["bash", "-c", bashCmd];
+        _recorderProc.command = command;
         _recorderProc.running = true;
         _durationTimer.start();
         root.started(root.outputPath);
     }
 
+    // The focused window's area, read when recording is asked for.
+    property Process _windowProc: Process {
+        command: ["hyprctl", "activewindow", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let region = "";
+                try {
+                    const w = JSON.parse(text);
+                    if (w.size && w.at)
+                        region = `${w.size[0]}x${w.size[1]}+${w.at[0]}+${w.at[1]}`;
+                } catch (e) {}
+                // No window: the screen in use.
+                root._schedule(region !== "" ? root._command("region", region) : root._command(root._monitor()));
+            }
+        }
+    }
+
+    function _monitor() {
+        return Hyprland.focusedMonitor?.name ?? "screen";
+    }
+
     // ── Public API ────────────────────────────────────────────────
+    readonly property bool busy: isRecording || countdown > 0 || _pendingStartTimer.running || _windowProc.running
+
     function start(mode) {
-        if (root.isRecording)
+        if (root.busy)
             return;
         root.outputPath = root._outputPath();
 
         switch (mode) {
         case "full":
-            root._scheduleStart(`wf-recorder -a --file='${root.outputPath}'`);
+            root._schedule(root._command(root._monitor()));
+            break;
+        case "window":
+            _windowProc.running = true;
             break;
         case "area":
             AreaPickerService.request((x, y, w, h) => {
-                const geom = `${Math.round(x)},${Math.round(y)} ${Math.round(w)}x${Math.round(h)}`;
-                _areaRecordTimer.geom = geom;
-                _areaRecordTimer.start();
-            }, () => { /* nothing to unwind — isRecording was never set */ });
-            break;
-        case "window":
-            root._scheduleStart(`wf-recorder -a -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" --file='${root.outputPath}'`);
+                root._schedule(root._command("region", `${Math.round(w)}x${Math.round(h)}+${Math.round(x)}+${Math.round(y)}`));
+            }, () => {});
             break;
         }
     }
 
+    // Stops a recording, or one still counting down.
     function stop() {
+        if (root.countdown > 0 || _pendingStartTimer.running) {
+            _countdownTimer.stop();
+            _pendingStartTimer.stop();
+            root.countdown = 0;
+            root._pendingCommand = null;
+            return;
+        }
         if (!root.isRecording)
             return;
-        // SIGINT lets wf-recorder finalize the file cleanly
-        _stopProc.command = ["pkill", "-INT", "wf-recorder"];
-        _stopProc.running = true;
+        // SIGINT: it finishes the file and exits.
+        _recorderProc.signal(2);
     }
 
     function formatDuration() {

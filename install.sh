@@ -354,7 +354,7 @@ PACKAGES=(
     hyprpicker
     wlsunset
     hyprshutdown
-    wf-recorder
+    gpu-screen-recorder
     grim
     slurp
     jq

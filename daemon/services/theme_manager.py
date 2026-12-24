@@ -71,6 +71,12 @@ _DEFAULT_SETTINGS: dict = {
         "barShowSong": False,
         # The dock: open apps that aren't pinned are shown too.
         "dockShowRunning": True,
+        # Screen recording: the sound that goes in ("none", "output",
+        # "input" or "both") and a countdown first, in seconds.
+        "recordAudio": "output",
+        "recordDelay": 0,
+        # Screenshots: seconds to wait before one, for any kind.
+        "screenshotDelay": 0,
         # Video wallpapers: played at all, how smooth, and whether to stop
         # on battery (that last one is the shell's, see LiveWallpaper.qml).
         "liveWallpapers": True,

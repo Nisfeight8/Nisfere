@@ -5,10 +5,8 @@ import qs.services
 
 FocusScope {
     id: root
-    // Bottom-up from `row` (the button RowLayout) — the countdown
-    // overlay below uses anchors.fill: parent, so it doesn't factor
-    // into sizing, only `row`'s own content does. Deliberately no
-    // anchors.fill on root itself — this is a small, compact popup-
+    // Sized bottom-up from `row` (the modes and the delay).
+    // Deliberately no anchors.fill on root itself — this is a small, compact popup-
     // style standalone Dashboard component (see
     // ShellState.dashboardActiveComponent), not a big persistent tool
     // like Settings/Docker, so it's meant to size itself to its own
@@ -55,7 +53,7 @@ FocusScope {
     Keys.onEnterPressed: _triggerOption(currentIndex)
     Keys.onSpacePressed: _triggerOption(currentIndex)
 
-    readonly property var _options: [
+    readonly property var _modes: [
         {
             icon: "monitor",
             label: "Full screen",
@@ -71,23 +69,42 @@ FocusScope {
             label: "Area",
             mode: "area"
         },
+    ]
+    // After the modes, the delay: each press moves to the next.
+    readonly property var _delaySteps: [
         {
-            icon: "timer",
-            label: "2 seconds",
-            mode: "delay2"
+            value: 0,
+            icon: "timer-off",
+            label: "No delay"
         },
         {
+            value: 2,
             icon: "timer",
-            label: "5 seconds",
-            mode: "delay5"
+            label: "2 s delay"
+        },
+        {
+            value: 5,
+            icon: "timer",
+            label: "5 s delay"
         },
     ]
+    readonly property var _delayStep: _delaySteps.find(s => s.value === ScreenshotService.delay) ?? _delaySteps[0]
+    readonly property var _options: _modes.concat([Object.assign({
+            next: () => {
+                const i = _delaySteps.indexOf(_delayStep);
+                ScreenshotService.setDelay(_delaySteps[(i + 1) % _delaySteps.length].value);
+            }
+        }, _delayStep)])
 
     // Shared by both mouse taps and keyboard activation. Was
     // ShellState.quickAction = ""; ShellState.quickActionsOpened =
     // false — both gone now, closeDashboard() is the one universal
     // way out of any Dashboard component.
     function _triggerOption(index) {
+        if (index >= _modes.length) {
+            _options[index].next();
+            return;
+        }
         const modelData = _options[index];
         ShellState.closeDashboard();
         ScreenshotService.capture(modelData.mode);
@@ -101,37 +118,36 @@ FocusScope {
         Repeater {
             model: root._options
 
-            CircularActionButton {
-                icon: modelData.icon
-                label: modelData.label
-                uiScale: root.uiScale
-                tooltipText: ""
-                // Keyboard-selected option reuses the same hover
-                // visuals — see CircularActionButton.forceHover.
-                forceHover: root.keyboardNavActive && root.currentIndex === index
+            RowLayout {
+                spacing: 14
+                required property var modelData
+                required property int index
 
-                onTapped: {
-                    root.keyboardNavActive = false;
-                    root._triggerOption(index);
+                // Between the modes and the delay.
+                Rectangle {
+                    visible: index === root._modes.length
+                    Layout.preferredWidth: Math.max(1, Theme.style.lineWidth)
+                    Layout.preferredHeight: 44 * root.uiScale
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: 4 * root.uiScale
+                    color: Theme.borderColor
+                }
+                CircularActionButton {
+                    icon: modelData.icon
+                    label: modelData.label
+                    uiScale: root.uiScale
+                    tooltipText: ""
+                    // Keyboard-selected option reuses the same hover
+                    // visuals — see CircularActionButton.forceHover.
+                    forceHover: root.keyboardNavActive && root.currentIndex === index
+
+                    onTapped: {
+                        root.keyboardNavActive = false;
+                        root.currentIndex = index;
+                        root._triggerOption(index);
+                    }
                 }
             }
-        }
-    }
-
-    // ── Countdown overlay (delay2/delay5) ─────────────────────────
-    Rectangle {
-        anchors.fill: parent
-        radius: Theme.radiusMedium
-        color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.9)
-        visible: ScreenshotService.isCapturing && ScreenshotService.countdown > 0
-
-        Text {
-            anchors.centerIn: parent
-            text: ScreenshotService.countdown
-            color: Theme.selected
-            font.family: Theme.fontName
-            font.pixelSize: 42 * root.uiScale
-            font.bold: true
         }
     }
 }

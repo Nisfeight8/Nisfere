@@ -13,7 +13,7 @@ FocusScope {
     implicitWidth: content.implicitWidth
     implicitHeight: content.implicitHeight
 
-    readonly property var _options: [
+    readonly property var _modes: [
         {
             icon: "monitor",
             label: "Full screen",
@@ -30,6 +30,58 @@ FocusScope {
             mode: "area"
         },
     ]
+    // After the modes, the settings: each press moves to the next value.
+    readonly property var _audioSteps: [
+        {
+            value: "output",
+            icon: "volume-2",
+            label: "Computer"
+        },
+        {
+            value: "input",
+            icon: "mic",
+            label: "Mic"
+        },
+        {
+            value: "both",
+            icon: "audio-lines",
+            label: "Both"
+        },
+        {
+            value: "none",
+            icon: "volume-off",
+            label: "No sound"
+        },
+    ]
+    readonly property var _delaySteps: [
+        {
+            value: 0,
+            icon: "timer-off",
+            label: "No delay"
+        },
+        {
+            value: 3,
+            icon: "timer",
+            label: "3 s delay"
+        },
+    ]
+    readonly property var _settings: [
+        Object.assign({
+            next: () => ScreenRecordService.setAudio(root._after(root._audioSteps, ScreenRecordService.audio))
+        }, root._stepOf(root._audioSteps, ScreenRecordService.audio)),
+        Object.assign({
+            next: () => ScreenRecordService.setDelay(root._after(root._delaySteps, ScreenRecordService.delay))
+        }, root._stepOf(root._delaySteps, ScreenRecordService.delay)),
+    ]
+    readonly property var _options: _modes.concat(_settings)
+
+    function _stepOf(steps, value) {
+        return steps.find(s => s.value === value) ?? steps[0];
+    }
+    function _after(steps, value) {
+        const i = steps.findIndex(s => s.value === value);
+        return steps[(i + 1) % steps.length].value;
+    }
 
     // Same keyboard navigation as ScreenshotPanel.qml — Left/Right
     // cycle the mode options (only meaningful while not recording —
@@ -85,6 +137,10 @@ FocusScope {
             ShellState.closeDashboard();
             return;
         }
+        if (currentIndex >= _modes.length) {
+            _options[currentIndex].next();
+            return;
+        }
         const modelData = _options[currentIndex];
         ShellState.closeDashboard();
         ScreenRecordService.start(modelData.mode);
@@ -106,21 +162,36 @@ FocusScope {
             Repeater {
                 model: root._options
 
-                CircularActionButton {
-                    icon: modelData.icon
-                    label: modelData.label
-                    uiScale: root.uiScale
-                    hoverColor: Theme.selected
-                    activeColor: Theme.color1
-                    tooltipText: ""
-                    // Keyboard-selected option reuses the same hover
-                    // visuals — see CircularActionButton.forceHover.
-                    forceHover: root.keyboardNavActive && root.currentIndex === index
+                RowLayout {
+                    spacing: 14
+                    required property var modelData
+                    required property int index
 
-                    onTapped: {
-                        root.keyboardNavActive = false;
-                        root.currentIndex = index;
-                        root._triggerCurrent();
+                    // Between the modes and the settings.
+                    Rectangle {
+                        visible: index === root._modes.length
+                        Layout.preferredWidth: Math.max(1, Theme.style.lineWidth)
+                        Layout.preferredHeight: 44 * root.uiScale
+                        Layout.alignment: Qt.AlignTop
+                        Layout.topMargin: 4 * root.uiScale
+                        color: Theme.borderColor
+                    }
+                    CircularActionButton {
+                        icon: modelData.icon
+                        label: modelData.label
+                        uiScale: root.uiScale
+                        hoverColor: Theme.selected
+                        activeColor: Theme.color1
+                        tooltipText: ""
+                        // Keyboard-selected option reuses the same hover
+                        // visuals — see CircularActionButton.forceHover.
+                        forceHover: root.keyboardNavActive && root.currentIndex === index
+
+                        onTapped: {
+                            root.keyboardNavActive = false;
+                            root.currentIndex = index;
+                            root._triggerCurrent();
+                        }
                     }
                 }
             }
