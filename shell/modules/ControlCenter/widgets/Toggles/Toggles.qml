@@ -83,6 +83,12 @@ GridLayout {
         }
     }
     Component {
+        id: keepAwakeComp
+        KeepAwake {
+            uiScale: grid.uiScale
+        }
+    }
+    Component {
         id: powerProfileComp
         PowerProfile {
             uiScale: grid.uiScale
@@ -124,6 +130,10 @@ GridLayout {
             },
             {
                 comp: nightLightComp,
+                active: true
+            },
+            {
+                comp: keepAwakeComp,
                 active: true
             },
             {

@@ -127,6 +127,9 @@ Item {
                 id: recordingIndicator
                 hostWindow: root.hostWindow
             }
+            KeepAwakeIndicator {
+                hostWindow: root.hostWindow
+            }
             TrayWidget {
                 id: sysTrayWidget
                 hostWindow: root.hostWindow

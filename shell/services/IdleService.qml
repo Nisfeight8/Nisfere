@@ -28,7 +28,15 @@ Singleton {
     readonly property bool keepAwakeForMedia: ThemeState.shell.idleKeepAwakeForMedia ?? true
     readonly property bool suspendOnAC: ThemeState.shell.idleSuspendOnAC ?? true
 
-    readonly property bool _mediaHold: keepAwakeForMedia && MediaService.isPlaying
+    // Keep awake ("caffeine"): holds all three back until turned off, from
+    // the control center, the bar or `qs ipc call idle toggleKeepAwake`.
+    // Not saved: a restart turns it off, so it is never forgotten on.
+    property bool keepAwake: false
+    function toggleKeepAwake() {
+        keepAwake = !keepAwake;
+    }
+
+    readonly property bool _mediaHold: keepAwake || (keepAwakeForMedia && MediaService.isPlaying)
 
     function screensOn() {
         Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = \"on\" })"]);

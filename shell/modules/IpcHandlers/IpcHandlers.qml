@@ -21,6 +21,18 @@ Item {
         }
     }
 
+    // Keep Awake: no idle lock, screen off or suspend while it's on.
+    IpcHandler {
+        target: "idle"
+
+        function toggleKeepAwake(): void {
+            IdleService.toggleKeepAwake();
+        }
+        function keepAwake(on: bool): void {
+            IdleService.keepAwake = on;
+        }
+    }
+
     // Moving the desktop widgets around (see WallpaperOverlay).
     IpcHandler {
         target: "desktop"
