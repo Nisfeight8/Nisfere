@@ -215,7 +215,9 @@ Singleton {
                 root.notificationsChanged();
                 root.saveHistory();
 
-                if (!root.dndEnabled && !notification.lastGeneration) {
+                // Critical ones (a battery about to run out) show even in
+                // Do Not Disturb.
+                if ((!root.dndEnabled || isCritical) && !notification.lastGeneration) {
                     root.showPopup(notif);
                 }
             }

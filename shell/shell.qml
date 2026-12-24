@@ -51,6 +51,8 @@ ShellRoot {
     // Lock, screens off and suspend when idle, and the lock before sleep.
     property var _idle: IdleService
     property var _lockGuard: LockGuard
+    // Low and critical battery warnings, and Power Saver when low.
+    property var _batteryAlerts: BatteryAlerts
     // Pauses a video wallpaper while it can't be seen.
     property var _liveWallpaper: LiveWallpaper
 }
