@@ -61,6 +61,7 @@ hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd("qs ipc call desktop toggle
 hl.bind(mainMod .. " + L",           hl.dsp.exec_cmd("qs ipc call nisfere-lock trigger"))           -- lock screen
 hl.bind(mainMod .. " + SHIFT + L",   hl.dsp.exec_cmd("systemctl suspend"), { locked = true })       -- suspend directly
 hl.bind(mainMod .. " + SHIFT + V",   hl.dsp.exec_cmd("qs ipc call search toggle clipboard"))        -- clipboard manager
+hl.bind(mainMod .. " + semicolon",   hl.dsp.exec_cmd("qs ipc call search toggle emoji"))            -- emoji picker
 hl.bind(mainMod .. " + P",           hl.dsp.exec_cmd("qs ipc call tool toggle screenshot"))         -- screenshot tool
 hl.bind(mainMod .. " + SHIFT + P",   hl.dsp.exec_cmd("qs ipc call tool toggle record"))             -- screen recorder
 hl.bind("Print",                     hl.dsp.exec_cmd("qs ipc call tool toggle screenshot"))         -- screenshot tool (secondary key)

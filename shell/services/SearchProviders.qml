@@ -437,6 +437,14 @@ Singleton {
             component: null // set from CentralLauncher.qml, same as apps/wallpapers/colors
         },
         {
+            id: "emoji",
+            keyword: "@emoji",
+            label: "Emoji",
+            icon: "smile",
+            pushOnActivate: false,
+            component: null // EmojiPanel, see SearchComponent
+        },
+        {
             id: "files",
             keyword: "@files",
             label: "File Search",

@@ -313,6 +313,7 @@ PACKAGES=(
     ttf-noto-nerd
     noto-fonts
     noto-fonts-emoji
+    unicode-emoji
     noto-fonts-cjk
     pipewire
     pipewire-pulse

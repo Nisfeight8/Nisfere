@@ -96,6 +96,7 @@ Item {
             "looks": looksComponent,
             "style": stylesComponent,
             "clipboard": clipboardComponent,
+            "emoji": emojiComponent,
             "files": filesComponent,
             "providerSuggest": providerSuggestComponent
         })
@@ -160,6 +161,13 @@ Item {
     Component {
         id: clipboardComponent
         ClipboardPanel {
+            searchText: root.providerQuery
+            uiScale: root.uiScale
+        }
+    }
+    Component {
+        id: emojiComponent
+        EmojiPanel {
             searchText: root.providerQuery
             uiScale: root.uiScale
         }
