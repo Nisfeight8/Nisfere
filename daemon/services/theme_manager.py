@@ -173,6 +173,11 @@ def _validate_monitors(value) -> None:
             raise ValueError(f"'monitors': bad mirror for {key!r}: {mirror!r}")
 
 
+# The terminal picked in Settings > Default Apps: the program to run, as
+# keybinds.lua and the shell start it.
+_PROGRAM = re.compile(r"[A-Za-z0-9._+/-]{1,100}")
+
+
 def _validate_setting(key: str, value, scope: str) -> None:
     """Raises ValueError for values that would break the rendered configs."""
     if key == "keybinds" and scope == "hyprland":
@@ -180,6 +185,10 @@ def _validate_setting(key: str, value, scope: str) -> None:
         return
     if key == "monitors" and scope == "hyprland":
         _validate_monitors(value)
+        return
+    if key == "terminal" and scope == "hyprland":
+        if not isinstance(value, str) or not _PROGRAM.fullmatch(value):
+            raise ValueError(f"'terminal' must be a program name, got {value!r}")
         return
     if isinstance(value, str):
         # Strings end up inside quotes in Lua, CSS and ini files.

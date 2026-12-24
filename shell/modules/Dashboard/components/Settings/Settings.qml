@@ -59,6 +59,11 @@ Item {
             key: "displays"
         },
         {
+            icon: "app-window",
+            title: "Default Apps",
+            key: "apps"
+        },
+        {
             icon: "monitor",
             title: "Desktop",
             key: "desktop"
@@ -175,6 +180,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         PowerTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "apps"
+                    visible: active
+                    sourceComponent: Component {
+                        DefaultAppsTab {
                             uiScale: root.uiScale
                         }
                     }

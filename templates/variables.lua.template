@@ -73,6 +73,11 @@ return {
     ------------------
     workspacesPerMonitor              = {{ workspacesPerMonitor }},
     ------------------
+    ---- APPS --------
+    ------------------
+    -- The terminal picked in Settings > Default Apps (SUPER + Return).
+    terminal = "{{ terminal | default('alacritty') }}",
+    ------------------
     ---- KEYBINDS ----
     ------------------
     -- Shortcuts changed in the shell's shortcut list (SUPER + /): the

@@ -1,9 +1,13 @@
 -- ~/.config/hypr/keybinds.lua
 
 local mainMod = "SUPER"
-local terminal = "alacritty"
-local fileManager = "thunar"
 local vars = require("modules.variables")
+-- The apps picked in Settings > Default Apps: the terminal from the
+-- shell's settings, the browser and file manager as the system's defaults
+-- (mimeapps.list), looked up each time so a new pick works at once.
+local terminal = vars.terminal or "alacritty"
+local fileManager = 'app=$(xdg-mime query default inode/directory); gtk-launch "${app:-thunar.desktop}"'
+local browser = 'app=$(xdg-settings get default-web-browser); gtk-launch "${app:-firefox.desktop}"'
 
 -- Each bind's description ("Group: what it does") is what the shell's
 -- shortcut list shows (SUPER + /), grouped by the part before the colon.
@@ -72,7 +76,7 @@ bind(mainMod .. " + J",      hl.dsp.layout(layoutAction), { description = "Windo
 bind(mainMod .. " + SHIFT + T", hl.dsp.window.pin(), { description = "Windows: Pin on every workspace" })  -- pin the active floating window on all workspaces
 bind(mainMod .. " + V",      hl.dsp.window.float(), { description = "Windows: Float" })  -- toggle floating state
 bind(mainMod .. " + C",      hl.dsp.window.center(), { description = "Windows: Center" })  -- center the active floating window on screen
-bind(mainMod .. " + B",      hl.dsp.exec_cmd("firefox"), { description = "Apps: Browser" })  -- open browser
+bind(mainMod .. " + B",      hl.dsp.exec_cmd(browser), { description = "Apps: Browser" })  -- open browser
 
 -- Focus the next window in the workspace, raising it if it's floating.
 bind("ALT + Tab", function()

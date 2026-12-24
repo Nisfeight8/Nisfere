@@ -585,6 +585,10 @@ Singleton {
     // primary path routes through the TerminalDrawer's own already-
     // running shell session instead of spawning a separate process.
     function _terminalEmulator() {
+        // The one picked in Settings > Default Apps comes first.
+        const picked = DefaultApps.terminal;
+        if (picked !== "")
+            return picked;
         const fromEnv = Quickshell.env("TERMINAL");
         return (fromEnv && fromEnv !== "") ? fromEnv : "alacritty";
     }

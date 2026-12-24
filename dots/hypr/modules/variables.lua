@@ -66,6 +66,11 @@ return {
     ------------------
     workspacesPerMonitor              = 10,
     ------------------
+    ---- APPS --------
+    ------------------
+    -- The terminal picked in Settings > Default Apps (SUPER + Return).
+    terminal = "alacritty",
+    ------------------
     ---- KEYBINDS ----
     ------------------
     -- Shortcuts changed in the shell's shortcut list (SUPER + /): the
