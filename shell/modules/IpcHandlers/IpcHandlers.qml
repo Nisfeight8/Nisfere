@@ -224,4 +224,19 @@ Item {
             ShellState.closeDashboard();
         }
     }
+
+    // SUPER + /: every shortcut, from Hyprland's own binds.
+    IpcHandler {
+        target: "shortcuts"
+
+        function toggle(): void {
+            ShellState.toggleShortcuts(ShellState.focusedScreenName);
+        }
+        function open(): void {
+            ShellState.openShortcuts(ShellState.focusedScreenName);
+        }
+        function close(): void {
+            ShellState.closeShortcuts();
+        }
+    }
 }

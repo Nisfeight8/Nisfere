@@ -92,6 +92,7 @@ This re-syncs the daemon, shell, templates, color schemes (yours stay) and icon 
 
 | Key | Action |
 |---|---|
+| `SUPER + /` | All the shortcuts (read from the binds, so it stays current) |
 | `SUPER` (tap) | App launcher |
 | `SUPER + grave` (`` ` ``) | Toggle dropdown terminal |
 | `SUPER + D` | Dashboard |

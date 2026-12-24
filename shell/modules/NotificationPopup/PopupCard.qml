@@ -16,7 +16,7 @@ Item {
 
     readonly property var notif: entry.notif
     readonly property bool hasImage: NotificationService.hasPicture(notif)
-    readonly property bool showActions: (notif.actions?.length ?? 0) > 0 && (!compact || newest || hover.hovered)
+    readonly property bool showActions: (notif?.actions?.length ?? 0) > 0 && (!compact || newest || hover.hovered)
     readonly property color accent: entry.isCritical ? Theme.color1 : Theme.selected
     readonly property real _padding: (compact ? 12 : 0) * uiScale
 
@@ -200,7 +200,7 @@ Item {
             visible: root.showActions
 
             Repeater {
-                model: root.notif.actions ?? []
+                model: root.notif?.actions ?? []
 
                 delegate: Rectangle {
                     id: actionBtn
@@ -221,7 +221,9 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, parent.width - 12 * root.uiScale)
-                        text: actionBtn.modelData.text
+                        // The notification's actions go a moment before the
+                        // card does, when it closes.
+                        text: actionBtn.modelData?.text ?? ""
                         color: actionHover.hovered ? Theme.accentText : Theme.foreground
                         elide: Text.ElideRight
                         font.bold: true
@@ -243,7 +245,7 @@ Item {
                             // Invoking can already close it and switch the
                             // card to the one before.
                             const notif = root.notif;
-                            actionBtn.modelData.invoke();
+                            actionBtn.modelData?.invoke();
                             Qt.callLater(() => NotificationService.dismissNotification(notif));
                         }
                     }

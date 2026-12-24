@@ -23,6 +23,7 @@ Singleton {
     // The compositor says the lock covers every screen (Locker.qml).
     property bool lockSecure: false
     property bool powerMenuOpened: false
+    property bool shortcutsOpened: false
 
     property bool terminalOpened: false
 
@@ -562,6 +563,15 @@ Singleton {
     }
     function togglePowerMenu(screenName) {
         _toggleFlag("powerMenuOpened", screenName);
+    }
+    function openShortcuts(screenName) {
+        _openFlag("shortcutsOpened", screenName);
+    }
+    function closeShortcuts() {
+        _closeFlag("shortcutsOpened");
+    }
+    function toggleShortcuts(screenName) {
+        _toggleFlag("shortcutsOpened", screenName);
     }
 
     // ── Bar popup registry ──────────────────────────────────────────

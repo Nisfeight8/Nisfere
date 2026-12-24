@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import qs.modules.ScreenBorder
 import qs.modules.PowerMenu
+import qs.modules.Shortcuts
 import qs.modules.Locker
 import qs.modules.PolkitDialog
 import qs.modules.AreaPicker
@@ -28,6 +29,11 @@ ShellRoot {
 
         activeAsync: ShellState.powerMenuOpened
         PowerMenu {}
+    }
+
+    LazyLoader {
+        activeAsync: ShellState.shortcutsOpened
+        Shortcuts {}
     }
 
     // Always instantiated: a lazily loaded Locker missed the lock signal
