@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.core
 import qs.services
 
 Singleton {
@@ -521,6 +522,18 @@ Singleton {
             }
         },
         {
+            // "=12*7", or with no prefix among the other results whenever
+            // what's typed works out to something (see calcRows).
+            id: "calc",
+            keyword: "=",
+            label: "Calculator",
+            icon: "calculator",
+            pushOnActivate: false,
+            search: function (query) {
+                return root.calcRows(query, true);
+            }
+        },
+        {
             id: "commands",
             keyword: ">",
             label: "Run Command",
@@ -676,7 +689,7 @@ Singleton {
     // merged from more than one source). Deliberately excludes:
     // "wallpapers"/"colors" (own custom panel UI, not generic rows),
     // "commands" (exclusive-only by design — see the note on ">" above).
-    readonly property var flatSearchProviderIds: ["apps", "ssh", "git"]
+    readonly property var flatSearchProviderIds: ["calc", "apps", "ssh", "git"]
 
     // Merged results from every flatSearchProviderIds entry, each
     // tagged with providerId/providerIcon so a generic result row can
@@ -687,13 +700,58 @@ Singleton {
             const p = root.findById(id);
             if (!p || !p.search)
                 continue;
-            const tagged = p.search(query).map(r => Object.assign({}, r, {
+            const rows = id === "calc" ? root.calcRows(query, false) : p.search(query);
+            const tagged = rows.map(r => Object.assign({}, r, {
                     providerId: id,
                     providerIcon: p.icon
                 }));
             out = out.concat(tagged);
         }
         return out;
+    }
+
+    // One row with the answer; Enter copies it. Asked for with "=" it
+    // answers whatever it can; among other results only something worked
+    // out, so a plain number or an app name brings no row.
+    function calcRows(query, asked) {
+        const q = query.trim();
+        if (q === "")
+            return [];
+        // Read here so the row updates once the rates arrive.
+        const conversion = Calc.convert(q, CurrencyRates.rates);
+        if (conversion && conversion.needsRates) {
+            Qt.callLater(CurrencyRates.ensure);
+            return [
+                {
+                    id: "calc-result",
+                    title: "…",
+                    subtitle: CurrencyRates.loading ? "Getting exchange rates" : "No exchange rates: offline?",
+                    icon: "calculator"
+                }
+            ];
+        }
+        let answer, shown;
+        if (conversion) {
+            answer = Calc.format(conversion.value, conversion.currency);
+            shown = answer + " " + conversion.unit;
+        } else {
+            if (!asked && !Calc.looksLikeMath(q))
+                return [];
+            const value = Calc.evaluate(q);
+            if (value === null)
+                return [];
+            answer = Calc.format(value);
+            shown = answer;
+        }
+        return [
+            {
+                id: "calc-result",
+                title: shown,
+                subtitle: q + " = " + shown + (conversion && conversion.currency && CurrencyRates.date ? " · rates of " + CurrencyRates.date : "") + " · Enter copies it",
+                icon: "calculator",
+                action: () => Quickshell.execDetached(["wl-copy", answer])
+            }
+        ];
     }
 
     function findById(id) {
