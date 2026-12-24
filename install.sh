@@ -314,6 +314,13 @@ PACKAGES=(
     noto-fonts-emoji
     unicode-emoji
     noto-fonts-cjk
+    # The styles' fonts (see shell/services/Styles.qml).
+    inter-font
+    ttf-roboto
+    ttf-ibm-plex
+    ttf-fira-sans
+    ttf-ubuntu-font-family
+    ttf-jetbrains-mono-nerd
     pipewire
     pipewire-pulse
     pipewire-alsa

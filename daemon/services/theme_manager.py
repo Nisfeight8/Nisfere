@@ -64,12 +64,15 @@ _DEFAULT_SETTINGS: dict = {
         "barHeight": 50,
         "screenBorderSize": 10,
         "widgetOpacity": 1.0,
-        # Video wallpapers: played at all, how smooth, and whether to stop
-        # on battery (that last one is the shell's, see LiveWallpaper.qml).
+        # The font changes with the style (see Styles.qml), until the user
+        # picks one of their own.
+        "fontFollowsStyle": True,
         # What's playing, next to the clock, in a horizontal bar.
         "barShowSong": False,
         # The dock: open apps that aren't pinned are shown too.
         "dockShowRunning": True,
+        # Video wallpapers: played at all, how smooth, and whether to stop
+        # on battery (that last one is the shell's, see LiveWallpaper.qml).
         "liveWallpapers": True,
         "liveFps": 30,
         "livePauseOnBattery": False,

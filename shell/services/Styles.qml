@@ -12,6 +12,9 @@ Singleton {
             glass: {
                 label: "Glass",
                 hint: "See-through cards with a soft gradient",
+                // The font, while the user lets it follow the style (see
+                // ThemeActions.styleFont). One with Greek, in Arch's repos.
+                font: "Inter",
                 radius: 20,
                 outline: true,
                 // How solid the panels themselves are. Below 1 the desktop
@@ -98,6 +101,7 @@ Singleton {
             material: {
                 label: "Material",
                 hint: "Solid colors and round shapes",
+                font: "Roboto",
                 radius: 28,
                 outline: false,
                 opacity: 1,
@@ -142,6 +146,7 @@ Singleton {
             minimal: {
                 label: "Minimal",
                 hint: "Quiet cards and small corners",
+                font: "IBM Plex Sans",
                 radius: 10,
                 outline: true,
                 opacity: 1,
@@ -186,6 +191,7 @@ Singleton {
             outline: {
                 label: "Outline",
                 hint: "Only lines, no fills",
+                font: "IBM Plex Sans",
                 radius: 14,
                 outline: true,
                 opacity: 1,
@@ -230,6 +236,7 @@ Singleton {
             frosted: {
                 label: "Frosted",
                 hint: "The desktop shows through, blurred",
+                font: "Inter",
                 radius: 22,
                 outline: true,
                 opacity: 0.55,
@@ -274,6 +281,7 @@ Singleton {
             manga: {
                 label: "Manga",
                 hint: "Thick ink lines and hard shadows",
+                font: "Noto Nerd Font",
                 radius: 4,
                 outline: true,
                 opacity: 1,
@@ -318,6 +326,7 @@ Singleton {
             neon: {
                 label: "Neon",
                 hint: "Lines that glow in the accent color",
+                font: "Fira Sans",
                 radius: 14,
                 outline: true,
                 opacity: 1,
@@ -362,6 +371,7 @@ Singleton {
             terminal: {
                 label: "Terminal",
                 hint: "Square, flat and quick, like a console",
+                font: "JetBrainsMono Nerd Font",
                 radius: 0,
                 outline: true,
                 opacity: 1,
@@ -406,6 +416,7 @@ Singleton {
             aurora: {
                 label: "Aurora",
                 hint: "Soft shapes in two colors of the scheme",
+                font: "Ubuntu",
                 radius: 26,
                 outline: false,
                 opacity: 1,
@@ -450,6 +461,7 @@ Singleton {
             paper: {
                 label: "Paper",
                 hint: "No lines, sheets with a soft shadow",
+                font: "Noto Serif",
                 radius: 10,
                 outline: false,
                 opacity: 1,

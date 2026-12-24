@@ -63,6 +63,7 @@ _SETTINGS: dict = {
         "enableWidgetBorders": bool,
         "outlineColor": str,
         "windowsFollowStyle": bool,
+        "fontFollowsStyle": bool,
         "barStyle": str,
         "screenLayout": str,
         "barHeight": (_WHOLE, 20, 120),

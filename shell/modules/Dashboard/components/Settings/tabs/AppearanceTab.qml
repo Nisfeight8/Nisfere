@@ -381,38 +381,208 @@ Item {
                     }
                 }
 
+                // The font: the style's own, or one picked from a list
+                // that opens in place (a floating one would be clipped by
+                // the page).
                 ColumnLayout {
+                    id: fontPicker
                     Layout.fillWidth: true
                     spacing: 6 * root.uiScale
+
+                    property bool open: false
+                    readonly property bool _follow: ThemeActions.fontFollowsStyle
+                    readonly property string _current: root.shared.fontName ?? ThemeActions.defaultFont
+                    readonly property string _query: fontSearch.text.trim().toLowerCase()
+                    // "" stands for Follow style.
+                    readonly property var _rows: {
+                        const fonts = ThemeActions.pickableFonts.filter(f => _query === "" || f.toLowerCase().includes(_query));
+                        return (_query === "" || "follow style".includes(_query) ? [""] : []).concat(fonts);
+                    }
+
+                    function toggle() {
+                        open = !open;
+                        if (open) {
+                            fontSearch.text = "";
+                            fontSearch.input.forceActiveFocus();
+                            // Once the list has its rows.
+                            Qt.callLater(() => fontList.positionViewAtIndex(Math.max(0, _rows.indexOf(_follow ? "" : _current)), ListView.Center));
+                        }
+                    }
+                    function pick(family) {
+                        open = false;
+                        if (family === "")
+                            ThemeActions.setFontFollowsStyle(true);
+                        else if (_follow || family !== _current)
+                            ThemeActions.setFont(family);
+                    }
+
                     Text {
                         text: "Font"
                         color: Theme.foreground
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontBody * root.uiScale
                     }
-                    TextField {
+
+                    PickFrame {
                         id: fontField
                         Layout.fillWidth: true
-                        text: root.shared.fontName ?? ""
+                        Layout.preferredHeight: 40 * root.uiScale
+                        radius: Theme.radius / 2
+                        selected: fontPicker.open
+                        hovered: fontFieldHover.hovered
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12 * root.uiScale
+                            anchors.rightMargin: 12 * root.uiScale
+                            spacing: 8 * root.uiScale
+
+                            Text {
+                                text: fontPicker._follow ? "Follow style" : fontPicker._current
+                                color: Theme.foreground
+                                font.family: fontPicker._current
+                                font.pixelSize: Theme.fontBody * root.uiScale
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                visible: fontPicker._follow
+                                text: "· " + fontPicker._current
+                                elide: Text.ElideRight
+                                color: Theme.foreground
+                                opacity: 0.5
+                                font.family: fontPicker._current
+                                font.pixelSize: Theme.fontBody * root.uiScale
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                                visible: !fontPicker._follow
+                            }
+                            LucideIcon {
+                                icon: fontPicker.open ? "chevron-up" : "chevron-down"
+                                size: 16 * root.uiScale
+                                color: Theme.foreground
+                            }
+                        }
+                        HoverHandler {
+                            id: fontFieldHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+                        TapHandler {
+                            onTapped: fontPicker.toggle()
+                        }
+                    }
+                    // A font of one's own stays put when the style changes:
+                    // say so, or it looks like the style broke.
+                    Text {
+                        Layout.fillWidth: true
+                        visible: !fontPicker._follow
+                        text: "Stays the same in every style · pick Follow style to change it with the style"
+                        wrapMode: Text.WordWrap
                         color: Theme.foreground
+                        opacity: 0.5
                         font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                        selectByMouse: true
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                    }
 
-                        background: Rectangle {
-                            color: Theme.backgroundAlt
-                            radius: Theme.radius / 2
-                            border.width: fontField.activeFocus ? Theme.style.lineWidth : Theme.widgetBorderWidth
-                            border.color: fontField.activeFocus ? Theme.selected : Theme.borderColor
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: fontPicker.open
+                        spacing: 6 * root.uiScale
 
-                            Behavior on border.color {
-                                AnimColor {
-                                    type: Anim.FastEffects
+                        SearchBar {
+                            id: fontSearch
+                            Layout.fillWidth: true
+                            placeholderText: "Find a font…"
+                            uiScale: root.uiScale
+                            onAccepted: {
+                                if (fontPicker._rows.length > 0)
+                                    fontPicker.pick(fontPicker._rows[0]);
+                            }
+                            onKeyPressed: event => {
+                                if (event.key === Qt.Key_Escape) {
+                                    fontPicker.open = false;
+                                    event.accepted = true;
                                 }
                             }
                         }
 
-                        onEditingFinished: ThemeActions.setSetting("fontName", text, "shared")
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.min(fontList.contentHeight, 280 * root.uiScale)
+                            visible: fontPicker._rows.length > 0
+                            radius: Theme.radius / 2
+                            color: Theme.backgroundAlt
+                            clip: true
+
+                            ListView {
+                                id: fontList
+                                anchors.fill: parent
+                                anchors.margins: 4 * root.uiScale
+                                model: fontPicker.open ? fontPicker._rows : []
+                                boundsBehavior: Flickable.StopAtBounds
+                                clip: true
+                                spacing: 2 * root.uiScale
+
+                                // Plain rows; a frame only on the one in use.
+                                delegate: Rectangle {
+                                    id: fontRow
+                                    required property string modelData
+                                    readonly property bool _isFollow: modelData === ""
+                                    readonly property bool _on: _isFollow ? fontPicker._follow : !fontPicker._follow && modelData === fontPicker._current
+                                    width: ListView.view.width
+                                    height: 36 * root.uiScale
+                                    radius: Theme.radiusSmall
+                                    color: fontRowHover.hovered ? Qt.alpha(Theme.foreground, 0.08) : "transparent"
+                                    border.width: _on ? Theme.style.lineWidth : 0
+                                    border.color: Theme.selected
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10 * root.uiScale
+                                        anchors.rightMargin: 10 * root.uiScale
+                                        spacing: 8 * root.uiScale
+
+                                        Text {
+                                            text: fontRow._isFollow ? "Follow style" : fontRow.modelData
+                                            color: fontRow._on ? Theme.selected : Theme.foreground
+                                            // Each font shown in itself.
+                                            font.family: fontRow._isFollow ? Theme.fontName : fontRow.modelData
+                                            font.pixelSize: Theme.fontBody * root.uiScale
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: fontRow._isFollow ? "· " + ThemeActions.styleFont(ThemeActions.currentStyle) : ""
+                                            elide: Text.ElideRight
+                                            color: Theme.foreground
+                                            opacity: 0.5
+                                            font.family: Theme.fontName
+                                            font.pixelSize: Theme.fontCaption * root.uiScale
+                                        }
+                                        LucideIcon {
+                                            visible: fontRow._on
+                                            icon: "check"
+                                            size: 16 * root.uiScale
+                                            color: Theme.selected
+                                        }
+                                    }
+                                    HoverHandler {
+                                        id: fontRowHover
+                                        cursorShape: Qt.PointingHandCursor
+                                    }
+                                    TapHandler {
+                                        onTapped: fontPicker.pick(fontRow.modelData)
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            visible: fontPicker._rows.length === 0
+                            text: "No installed font by that name"
+                            color: Theme.foreground
+                            opacity: 0.5
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                        }
                     }
                 }
             }

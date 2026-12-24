@@ -14,7 +14,7 @@ import qs.services
 // show once that is known, so they never flash the wrong color first.
 //
 // The look follows the shell's style: a glow in Neon, a prompt in Terminal,
-// tilted capitals in Manga, hollow letters in Outline, a serif in Paper.
+// tilted capitals in Manga, hollow letters in Outline, slanted in Paper.
 Item {
     id: root
 
@@ -28,7 +28,8 @@ Item {
     readonly property bool _manga: _style === "manga"
     readonly property bool _outline: _style === "outline"
 
-    readonly property string _font: _terminal ? "NotoSansM Nerd Font Mono" : _style === "paper" ? "Noto Serif" : Theme.fontName
+    // The style's font comes with the theme's (see Styles.qml).
+    readonly property string _font: Theme.fontName
     readonly property bool _italic: _manga || _style === "paper"
     readonly property int _weight: _style === "minimal" ? Font.Light : Font.Bold
     readonly property int _activeSize: _manga ? 28 : 26

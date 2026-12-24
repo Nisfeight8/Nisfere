@@ -128,6 +128,64 @@ Singleton {
         _queueWindowLook(follow, StyleSettings.style, StyleSettings.outlineColor);
         _sendNextSetting();
     }
+    // ── Font ──────────────────────────────────────────────────────────
+    // While fontFollowsStyle, the font is the style's own (Styles.qml), or
+    // the default if that one isn't installed. Picking one ends that.
+    readonly property string defaultFont: "Noto Nerd Font"
+    readonly property bool fontFollowsStyle: ThemeState.shell.fontFollowsStyle ?? true
+    // Read once: a font installed later shows after a restart of the shell.
+    readonly property var installedFonts: Qt.fontFamilies()
+    // What makes sense for text in the picker: not the Noto families for
+    // one script or for symbols, nor the Nerd Fonts' "Propo" twins.
+    readonly property var pickableFonts: {
+        const keep = ["Noto Sans", "Noto Serif", "Noto Sans Mono", "Noto Sans Display", "Noto Serif Display"];
+        const seen = new Set();
+        return installedFonts.filter(f => {
+            if (seen.has(f))
+                return false;
+            seen.add(f);
+            if (/Propo$/.test(f) || /emoji|symbol|lucide|icons?$/i.test(f))
+                return false;
+            if (/^Noto /.test(f) && !/Nerd Font/.test(f))
+                return keep.includes(f);
+            return true;
+        }).sort((a, b) => a.localeCompare(b));
+    }
+
+    function hasFont(family) {
+        return installedFonts.includes(family);
+    }
+    function styleFont(name) {
+        const font = Styles.get(name).font ?? "";
+        return font !== "" && hasFont(font) ? font : defaultFont;
+    }
+    function setFontFollowsStyle(follow) {
+        _queueSetting("set_setting", "fontFollowsStyle", follow, "shell");
+        if (follow)
+            _queueSetting("set_setting", "fontName", styleFont(currentStyle), "shared");
+        _sendNextSetting();
+    }
+    function setFont(family) {
+        _queueSetting("set_setting", "fontFollowsStyle", false, "shell");
+        _queueSetting("set_setting", "fontName", family, "shared");
+        _sendNextSetting();
+    }
+
+    // Following the style but showing another font: the first start after
+    // this setting arrived, or a look that came with a font of its own.
+    readonly property bool _fontBehind: fontFollowsStyle && ThemeState.shared.fontName !== undefined && _wantedStyle === "" && ThemeState.shared.fontName !== styleFont(StyleSettings.style)
+    on_FontBehindChanged: if (_fontBehind) _fontCatchUp.restart()
+    property Timer _fontCatchUp: Timer {
+        // Long enough for a change on its way to land first.
+        interval: 1500
+        onTriggered: {
+            if (root._fontBehind && !root._settingInFlight)
+                root.setFontFollowsStyle(true);
+            else if (root._fontBehind)
+                restart();
+        }
+    }
+
     function setOutlineColor(name) {
         _queueSetting("set_setting", "outlineColor", name, "shell");
         _queueWindowLook(windowsFollowStyle, StyleSettings.style, name);
@@ -199,6 +257,8 @@ Singleton {
         queue("enableWidgetBorders", name === from ? StyleSettings.enableWidgetBorders : shell[name + "Outline"] ?? preset.outline, "shell");
         queue("widgetOpacity", opacity, "shell");
         queue("blurShell", opacity < 1, "hyprland");
+        if (fontFollowsStyle)
+            queue("fontName", styleFont(name), "shared");
 
         if (windowsFollowStyle) {
             _queueWindowLook(true, name, StyleSettings.outlineColor);
