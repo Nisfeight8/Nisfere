@@ -37,6 +37,10 @@ Item {
         else
             wallpaperList.incrementCurrentIndex();
     }
+    // A strip: every arrow moves along it (see SearchComponent).
+    function navigateGrid(dx, dy) {
+        navigate(dx !== 0 ? dx : dy);
+    }
     function activateSelected() {
         wallpaperList._confirmCurrent();
     }

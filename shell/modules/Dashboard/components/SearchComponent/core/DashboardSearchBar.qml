@@ -86,9 +86,11 @@ Item {
                         return;
                     }
                 }
-                if (e.key === Qt.Key_Left && input.cursorPosition !== 0)
-                    return;
-                if (e.key === Qt.Key_Right && input.cursorPosition !== text.length)
+                // With a modifier (Ctrl+arrows by word, Shift to select)
+                // the arrows always stay with the text; plain ones go to
+                // SearchComponent, which leaves Left/Right to the text
+                // unless the results are a grid.
+                if ((e.key === Qt.Key_Left || e.key === Qt.Key_Right) && e.modifiers !== Qt.NoModifier)
                     return;
                 root.keyPressed(e);
             }

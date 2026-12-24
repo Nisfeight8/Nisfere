@@ -213,15 +213,18 @@ Item {
                 if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Down && e.key !== Qt.Key_Left && e.key !== Qt.Key_Right)
                     return;
                 const panel = searchLoader.item;
-                // A grid moves across and by rows; a list one at a time,
-                // whichever the arrow.
+                // A grid (or a strip) takes every arrow, and the text
+                // cursor stays put; a list only Up/Down, leaving
+                // Left/Right to the text. Decided by the kind of results,
+                // never by where the cursor is.
                 if (panel && panel.navigateGrid) {
                     const dx = e.key === Qt.Key_Left ? -1 : e.key === Qt.Key_Right ? 1 : 0;
                     const dy = e.key === Qt.Key_Up ? -1 : e.key === Qt.Key_Down ? 1 : 0;
                     panel.navigateGrid(dx, dy);
-                } else if (panel && panel.navigate) {
-                    const delta = (e.key === Qt.Key_Up || e.key === Qt.Key_Left) ? -1 : 1;
-                    panel.navigate(delta);
+                    e.accepted = true;
+                } else if (panel && panel.navigate && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) {
+                    panel.navigate(e.key === Qt.Key_Up ? -1 : 1);
+                    e.accepted = true;
                 }
             }
             onAccepted: {
