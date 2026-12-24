@@ -25,20 +25,19 @@ Item {
         signal picked
 
         Layout.fillWidth: true
-        implicitHeight: 40 * root.uiScale
+        implicitHeight: 44 * root.uiScale
+        scale: tap.pressed ? 0.98 : 1
 
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radius
-            color: row.current ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15) : hover.hovered ? Theme.backgroundAlt : "transparent"
-            border.color: row.current ? Theme.selected : "transparent"
-            border.width: Theme.widgetBorderWidth
-
-            Behavior on color {
-                AnimColor {
-                    type: Anim.FastEffects
-                }
+        Behavior on scale {
+            Anim {
+                type: Anim.Press
             }
+        }
+
+        PickFrame {
+            anchors.fill: parent
+            selected: row.current
+            hovered: hover.hovered
         }
 
         RowLayout {
@@ -56,10 +55,10 @@ Item {
                 Layout.fillWidth: true
                 text: AudioService.deviceName(row.node)
                 elide: Text.ElideRight
-                color: Theme.foreground
+                color: row.current ? Theme.selected : Theme.foreground
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: row.current
+                font.bold: true
             }
             LucideIcon {
                 visible: row.current
@@ -75,6 +74,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
         }
         TapHandler {
+            id: tap
             enabled: !row.current
             onTapped: row.picked()
         }
