@@ -54,6 +54,11 @@ Item {
             key: "desktop"
         },
         {
+            icon: "moon",
+            title: "Power",
+            key: "power"
+        },
+        {
             icon: "sliders-vertical",
             title: "Chroma",
             key: "chroma"
@@ -150,6 +155,16 @@ Item {
                     visible: active
                     sourceComponent: Component {
                         DesktopTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "power"
+                    visible: active
+                    sourceComponent: Component {
+                        PowerTab {
                             uiScale: root.uiScale
                         }
                     }

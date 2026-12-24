@@ -23,7 +23,8 @@ Singleton {
     }
 
     function lock() {
-        // Not through loginctl: that only works while hypridle is running.
+        // Straight to the shell's own lock; `loginctl lock-session` gets
+        // here too, through LockGuard.
         ShellState.isLocked = true;
     }
 

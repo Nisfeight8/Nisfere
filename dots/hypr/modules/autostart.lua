@@ -4,8 +4,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 
-    -- ── Idle / portals ───────────────────────────────────────────────
-    hl.exec_cmd("hypridle")
+    -- ── Portals ──────────────────────────────────────────────────────
+    -- Idle, lock before sleep and suspend are the shell's own now
+    -- (shell/services/IdleService.qml, LockGuard.qml): no hypridle.
     hl.exec_cmd("/usr/lib/xdg-desktop-portal-hyprland")
     hl.exec_cmd("/usr/lib/xdg-desktop-portal-gtk")
     hl.exec_cmd("/usr/lib/xdg-desktop-portal --replace")

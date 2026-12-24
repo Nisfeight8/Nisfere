@@ -20,6 +20,8 @@ Singleton {
     readonly property string focusedScreenName: HyprlandData.focusedMonitor?.name ?? ""
 
     property bool isLocked: false
+    // The compositor says the lock covers every screen (Locker.qml).
+    property bool lockSecure: false
     property bool powerMenuOpened: false
 
     property bool terminalOpened: false

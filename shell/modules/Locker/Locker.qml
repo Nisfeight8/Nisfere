@@ -30,7 +30,10 @@ Scope {
     }
 
     WlSessionLock {
+        id: sessionLock
         locked: ShellState.isLocked
+        // LockGuard waits for this before letting the computer sleep.
+        onSecureChanged: ShellState.lockSecure = secure
 
         WlSessionLockSurface {
             id: surface

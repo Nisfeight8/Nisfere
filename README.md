@@ -40,7 +40,7 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 
 `install.sh` pulls everything through `yay`, grouped roughly like this:
 
-- **Core** — Hyprland, hypridle, Quickshell, qt6-5compat
+- **Core** — Hyprland, Quickshell, qt6-5compat
 - **Session/portals** — xdg-desktop-portal (+ hyprland/gtk backends), polkit-kde-agent, xdg-user-dirs
 - **Networking & Bluetooth** — NetworkManager, bluez/bluez-utils
 - **Audio** — PipeWire (+ pulse/alsa/jack compat), WirePlumber
