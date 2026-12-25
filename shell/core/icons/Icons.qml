@@ -269,6 +269,25 @@ QtObject {
         }
         return "wifi-off";
     }
+    // BlueZ names a device's kind with a freedesktop icon name
+    // (audio-headset, input-mouse, phone...); anything else is plain
+    // bluetooth.
+    function getBluetoothDeviceIcon(name) {
+        const kinds = {
+            "audio-headset": "headset",
+            "audio-headphones": "headphones",
+            "audio-card": "speaker",
+            "audio-speakers": "speaker",
+            "input-mouse": "mouse",
+            "input-keyboard": "keyboard",
+            "input-gaming": "gamepad-2",
+            "phone": "smartphone",
+            "computer": "laptop",
+            "video-display": "monitor",
+            "printer": "printer"
+        };
+        return kinds[name] ?? "bluetooth";
+    }
     function getVolumeIcon(volume, muted) {
         if (muted)
             return "volume-x";
