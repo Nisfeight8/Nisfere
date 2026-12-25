@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -145,68 +144,9 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: 20 * root.uiScale
 
-            Item {
-                id: avatarBadge
-                width: 100 * root.uiScale
-                height: 100 * root.uiScale
+            Avatar {
+                size: 100 * root.uiScale
                 Layout.alignment: Qt.AlignHCenter
-
-                readonly property string _avatarSource: AvatarService.hasAvatar ? "file://" + AvatarService.avatarPath : ""
-
-                // OpacityMask, not clip+radius — clip only ever clips to the
-                // plain rectangular bounding box in QtQuick, it ignores radius
-                // entirely for child clipping purposes, so the image was
-                // rendering square underneath despite the rounded border/
-                // background drawn around it. Same pattern already used
-                // correctly for album art in the Media tab, and just applied to
-                // SystemDrawerHeader's own avatar the same way.
-                Image {
-                    id: avatarImage
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    source: avatarBadge._avatarSource
-                    asynchronous: true
-                    cache: false
-                    visible: false
-                    sourceSize.width: width * 2
-                    sourceSize.height: height * 2
-                }
-                Rectangle {
-                    id: avatarCircleMask
-                    anchors.fill: parent
-                    color: "black"  // style-check: ok a mask, only its shape counts
-                    radius: width / 2
-                    visible: false
-                }
-                OpacityMask {
-                    anchors.fill: parent
-                    maskSource: avatarCircleMask
-                    source: avatarImage
-                    visible: avatarBadge._avatarSource !== ""
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: Theme.strongBorderWidth
-                    color: "transparent"
-                    radius: width / 2
-                    visible: avatarBadge._avatarSource !== ""
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: Theme.strongBorderWidth
-                    color: Theme.backgroundAlt
-                    radius: width / 2
-                    visible: avatarBadge._avatarSource === ""
-
-                    LucideIcon {
-                        anchors.centerIn: parent
-                        icon: "user"
-                        size: 50 * root.uiScale
-                        color: Theme.foreground
-                    }
-                }
 
                 LockRing {
                     id: ring

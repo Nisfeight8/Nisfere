@@ -130,7 +130,7 @@ Tile {
                             anchors.fill: parent
                             value: modelData.value
                             progressColor: modelData.color
-                            strokeWidth: 6
+                            strokeWidth: 6 // style-check: ok the gauge's thickness, a size
                         }
                         Text {
                             anchors.centerIn: parent

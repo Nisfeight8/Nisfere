@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -10,14 +9,6 @@ Item {
 
     implicitWidth: col.implicitWidth
     implicitHeight: col.implicitHeight
-
-    // Was ThemeState.shared.avatarPath — the avatar is user-specific,
-    // pure client-side "remember one string" state, no reason to be
-    // routed through ThemeState's shared/shell settings machinery.
-    // See chat: AvatarService (FileView+JsonAdapter, same pattern as
-    // SshUsageService/GitUsageService/DockerUsageService) is the
-    // dedicated home for it now.
-    readonly property string _avatarSource: AvatarService.hasAvatar ? "file://" + AvatarService.avatarPath : ""
 
     ColumnLayout {
         id: col
@@ -30,86 +21,8 @@ Item {
             Layout.fillWidth: true
             spacing: 14 * root.uiScale
 
-            // Avatar — OpacityMask, not clip+radius (clip only ever
-            // clips to the plain rectangular bounding box in QtQuick,
-            // it ignores radius entirely for child clipping purposes
-            // — the image was rendering square underneath despite the
-            // rounded border/background around it). Same pattern
-            // already used correctly for album art in the Media tab.
-            Item {
-                width: 56 * root.uiScale
-                height: 56 * root.uiScale
-
-                // In Material, a scalloped cookie of Material 3 Expressive
-                // instead of a circle.
-                readonly property bool _cookie: Theme.style.meter === "wavy"
-
-                Image {
-                    id: avatarImage
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    source: root._avatarSource
-                    asynchronous: true
-                    cache: false
-                    visible: false
-                    sourceSize.width: width * 2
-                    sourceSize.height: height * 2
-                }
-                Item {
-                    id: avatarCircleMask
-                    anchors.fill: parent
-                    visible: false
-
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: !parent.parent._cookie
-                        color: "black"  // style-check: ok a mask, only its shape counts
-                        radius: width / 2
-                    }
-                    MaterialShape {
-                        anchors.fill: parent
-                        visible: parent.parent._cookie
-                        shape: "cookie12"
-                        color: "black"  // style-check: ok a mask, only its shape counts
-                    }
-                }
-                OpacityMask {
-                    anchors.fill: parent
-                    maskSource: avatarCircleMask
-                    source: avatarImage
-                    visible: root._avatarSource !== ""
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: Theme.strongBorderWidth
-                    color: "transparent"
-                    radius: width / 2
-                    visible: root._avatarSource !== "" && !parent._cookie
-                }
-                MaterialShape {
-                    anchors.fill: parent
-                    visible: parent._cookie
-                    shape: "cookie12"
-                    color: root._avatarSource === "" ? Theme.backgroundAlt : "transparent"
-                    strokeColor: Theme.borderColor
-                    strokeWidth: 2
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: parent._cookie ? 0 : 2
-                    color: parent._cookie ? "transparent" : Theme.backgroundAlt
-                    radius: width / 2
-                    visible: root._avatarSource === ""
-
-                    LucideIcon {
-                        anchors.centerIn: parent
-                        icon: "user"
-                        size: 26 * root.uiScale
-                        color: Theme.selected
-                    }
-                }
+            Avatar {
+                size: 56 * root.uiScale
             }
 
             // Username + uptime
@@ -128,7 +41,8 @@ Item {
                     LucideIcon {
                         icon: "clock-3"
                         size: 12 * root.uiScale
-                        color: Theme.selected
+                        color: Theme.foreground
+                        opacity: 0.6
                     }
                     Text {
                         text: SystemInfo.uptime
@@ -153,7 +67,7 @@ Item {
                     size: 32 * root.uiScale
                     variant: IconButton.Filled
                     idleOpacity: 0.4
-                    tooltipText: "Open Settings Menu"
+                    tooltipText: "Settings"
                     onTapped: {
                         ShellState.openDashboardComponent(ShellState.focusedScreenName, "settings");
                         ShellState.systemDrawerOpened = false;
@@ -166,18 +80,16 @@ Item {
                     variant: IconButton.Filled
                     accent: Theme.color1
                     idleOpacity: 0.4
-                    tooltipText: "Open Power Menu"
+                    tooltipText: "Power menu"
                     onTapped: ShellState.powerMenuOpened = true
                 }
             }
         }
 
         // ── OS info strip ─────────────────────────────────────────
-        Rectangle {
+        Card {
             Layout.fillWidth: true
-            height: 30 * root.uiScale
-            radius: Theme.radius
-            color: Theme.backgroundAlt
+            implicitHeight: 32 * root.uiScale
 
             RowLayout {
                 anchors {
@@ -189,7 +101,7 @@ Item {
                 LucideIcon {
                     icon: "box"
                     size: 18 * root.uiScale
-                    color: Theme.selected
+                    color: Theme.foreground
                 }
                 Text {
                     text: SystemInfo.osName
@@ -207,7 +119,7 @@ Item {
                 LucideIcon {
                     icon: "layout-dashboard"
                     size: 18 * root.uiScale
-                    color: Theme.selected
+                    color: Theme.foreground
                 }
                 Text {
                     text: SystemInfo.windowManager

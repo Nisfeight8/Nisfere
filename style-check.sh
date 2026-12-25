@@ -10,7 +10,8 @@
 #
 # By default it lists what breaks the rule, in shell/modules:
 #
-#   radius: 6   border.width: 2        a number, with or without uiScale
+#   radius: 6   border.width: 2   strokeWidth: 2   a number, with or
+#   without uiScale, also as one side of a condition (x ? 0 : 2)
 #   "#1e1e2e"   "white"   Qt.rgba(0, 0, 0, 0.6)   a color not from the Theme
 #
 # --all lists every line that styles something, Theme or not (corners,
@@ -38,7 +39,9 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO_DIR"
 
 NUM='[0-9]+(\.[0-9]+)?([[:space:]]*\*[[:space:]]*[[:alnum:]_.]*uiScale)?[[:space:]]*(//.*)?$'
-HARDCODED="(^|[^.[:alnum:]_])radius:[[:space:]]*$NUM|border\.width:[[:space:]]*$NUM|\"#[0-9a-fA-F]{3,8}\"|:[[:space:]]*\"(white|black|red|green|blue|gray|grey|yellow|orange|purple)\"|Qt\.rgba\([[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+"
+# A number as one side of a condition: "? 0 : 2", "? 5 : Theme.radius".
+COND='[?:][[:space:]]*[1-9][0-9.]*([[:space:]]*\*[[:space:]]*[[:alnum:]_.]*uiScale)?[[:space:]]*($|:|//)'
+HARDCODED="(^|[^.[:alnum:]_])radius:[[:space:]]*$NUM|(border\.width|strokeWidth):[[:space:]]*$NUM|((^|[^.[:alnum:]_])radius|border\.width|strokeWidth):[^/]*\?.*$COND|\"#[0-9a-fA-F]{3,8}\"|:[[:space:]]*\"(white|black|red|green|blue|gray|grey|yellow|orange|purple)\"|Qt\.rgba\([[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+"
 ALL='(^|[^.[:alnum:]_])radius:|border\.(width|color)[[:space:]]*:|Theme\.style\.|Theme\.(tint|hoverFill|buttonFill|hoverText)\(|Qt\.tint\(|Theme\.(widgetBorderWidth|enableWidgetBorders|hoverBorderWidth|borderColor|cardColor)'
 MARKER='^[[:space:]]*//[[:space:]]*style-check:[[:space:]]*draws'
 LINE_OK='//[[:space:]]*style-check:[[:space:]]*ok'

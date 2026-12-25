@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -50,61 +49,9 @@ Item {
                 anchors.centerIn: parent
                 spacing: 8 * root.uiScale
 
-                Item {
-                    id: avatarBadge
-                    width: 32 * root.uiScale
-                    height: 32 * root.uiScale
+                Avatar {
+                    size: 32 * root.uiScale
                     Layout.alignment: Qt.AlignHCenter
-
-                    readonly property string _avatarSource: AvatarService.hasAvatar ? "file://" + AvatarService.avatarPath : ""
-
-                    Image {
-                        id: avatarImage
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectCrop
-                        source: avatarBadge._avatarSource
-                        asynchronous: true
-                        cache: false
-                        visible: false
-                        sourceSize.width: width * 2
-                        sourceSize.height: height * 2
-                    }
-                    Rectangle {
-                        id: avatarCircleMask
-                        anchors.fill: parent
-                        color: "black"  // style-check: ok a mask, only its shape counts
-                        radius: width / 2
-                        visible: false
-                    }
-                    OpacityMask {
-                        anchors.fill: parent
-                        maskSource: avatarCircleMask
-                        source: avatarImage
-                        visible: avatarBadge._avatarSource !== ""
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        border.color: Theme.borderColor
-                        border.width: Theme.strongBorderWidth
-                        color: "transparent"
-                        radius: width / 2
-                        visible: avatarBadge._avatarSource !== ""
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        border.color: Theme.borderColor
-                        border.width: Theme.strongBorderWidth
-                        color: Theme.backgroundAlt
-                        radius: width / 2
-                        visible: avatarBadge._avatarSource === ""
-
-                        LucideIcon {
-                            anchors.centerIn: parent
-                            icon: "user"
-                            size: 32 * root.uiScale
-                            color: Theme.foreground
-                        }
-                    }
                 }
                 Text {
                     text: SystemInfo.username

@@ -3,6 +3,8 @@ import QtQuick
 import QtQuick.Shapes
 import qs.core
 
+// style-check: draws the ring of arcs around the avatar
+
 // Ring around the avatar that answers to the keyboard: an arc lights up
 // on every key, it spins while the password is checked, closes when it
 // was right and turns red when it was wrong.

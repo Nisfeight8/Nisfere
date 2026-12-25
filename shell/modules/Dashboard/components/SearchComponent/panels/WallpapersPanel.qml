@@ -255,7 +255,7 @@ Item {
                     color: "transparent"
                     clip: false
 
-                    border.width: isConfirmed ? 2 : 1
+                    border.width: isConfirmed ? Theme.strongBorderWidth : Theme.widgetBorderWidth
                     border.color: isConfirmed ? Theme.selected : Theme.borderColor
                     Behavior on border.color {
                         AnimColor {

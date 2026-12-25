@@ -79,7 +79,7 @@ Item {
                             Layout.preferredHeight: 70 * root.uiScale
                             radius: Theme.radius
                             color: modelData.colors.background ?? Theme.backgroundAlt
-                            border.width: isSelected ? 2 : 1
+                            border.width: isSelected ? Theme.strongBorderWidth : Theme.widgetBorderWidth
                             border.color: isSelected ? Theme.selected : Theme.borderColor
                             clip: true
 

@@ -411,7 +411,7 @@ Variants {
                 required property var modelData
                 width: 10
                 height: 10
-                radius: Theme.style.pillButtons ? 5 : 2
+                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall / 2
                 x: ed.selOnScreen.x + ed.selOnScreen.width * modelData[0] - 5
                 y: ed.selOnScreen.y + ed.selOnScreen.height * modelData[1] - 5
                 color: Theme.background
@@ -786,7 +786,7 @@ Variants {
                             height: width
                             radius: width / 2
                             color: parent.modelData
-                            border.width: on ? 2 : 1
+                            border.width: on ? Theme.strongBorderWidth : Theme.widgetBorderWidth
                             border.color: on ? Theme.foreground : Theme.borderColor
                             Behavior on width {
                                 NumberAnimation {

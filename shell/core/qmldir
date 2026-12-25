@@ -81,5 +81,6 @@ SettingSlider 1.0 SettingSlider.qml
 PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml
+Avatar 1.0 Avatar.qml
 StatCard 1.0 StatCard.qml
 ChoiceButtons 1.0 ChoiceButtons.qml

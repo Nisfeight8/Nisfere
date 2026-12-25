@@ -86,7 +86,7 @@ Item {
 
         LucideIcon {
             Layout.alignment: Qt.AlignVCenter
-            color: (BatteryService.percentage <= 15 && !BatteryService.isCharging) ? Theme.color1 : Theme.selected
+            color: (BatteryService.percentage <= 15 && !BatteryService.isCharging) ? Theme.color1 : Theme.foreground
             size: 34 * batteryCard.uiScale
             icon: Icons.getBatteryIcon(BatteryService.percentage, BatteryService.isCharging)
 

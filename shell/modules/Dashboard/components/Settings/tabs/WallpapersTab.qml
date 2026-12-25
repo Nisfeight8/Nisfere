@@ -148,7 +148,7 @@ Item {
                             Layout.preferredHeight: 70 * root.uiScale
                             radius: Theme.radius
                             color: Theme.backgroundAlt
-                            border.width: wpDelegate.isSelected ? 2 : 1
+                            border.width: wpDelegate.isSelected ? Theme.strongBorderWidth : Theme.widgetBorderWidth
                             border.color: wpDelegate.isSelected ? Theme.selected : Theme.borderColor
 
                             Image {

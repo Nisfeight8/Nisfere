@@ -92,7 +92,7 @@ Item {
             verticalOffset: root._manga ? 3 : (tone.lightBehind || root._neon ? 0 : 1)
             // Tight around the letters, so it outlines them rather than
             // blurs them.
-            radius: root._neon ? 14 : root._manga ? 0 : 6
+            radius: root._neon ? 14 : root._manga ? 0 : 6 // style-check: ok the shadow's blur, not a corner
             samples: root._neon ? 29 : 13
             spread: root._neon ? 0.3 : root._manga ? 1 : Math.max(0.3, tone.haloSpread)
             color: root._neon ? Theme.selected : tone.haloColor
