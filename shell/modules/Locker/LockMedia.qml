@@ -13,7 +13,9 @@ Rectangle {
     implicitWidth: 380 * uiScale
     implicitHeight: 84 * uiScale
     radius: Theme.radius
-    color: Theme.tint(Theme.backgroundAlt, MediaColors.accent, 0.12)
+    // Solid like the lock screen's other chips; the cover's color is
+    // only on the icon and the controls.
+    color: Theme.backgroundAlt
     border.width: Theme.widgetBorderWidth
     border.color: Theme.borderColor
 
