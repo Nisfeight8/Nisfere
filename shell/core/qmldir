@@ -15,14 +15,12 @@ AccentGradient 1.0 AccentGradient.qml
 ControlButton 1.0 ControlButton.qml
 CircularGauge 1.0 CircularGauge.qml
 MediaSlider 1.0 MediaSlider.qml
-LazyBarPopup 1.0 LazyBarPopup.qml
 SliderRow 1.0 SliderRow.qml
 
 GlassCard 1.0 GlassCard.qml
 LucideIcon 1.0 icons/LucideIcon.qml
 NavTabs 1.0 NavTabs.qml
 SideMenu 1.0 SideMenu.qml
-HoverZone 1.0 HoverZone.qml
 CornerShape 1.0 CornerShape.qml
 Anim 1.0 anim/Anim.qml
 AnimColor 1.0 anim/AnimColor.qml
@@ -69,3 +67,13 @@ ProgressLine 1.0 ProgressLine.qml
 MaterialShape 1.0 MaterialShape.qml
 GridNav 1.0 GridNav.js
 Calc 1.0 Calc.js
+Card 1.0 Card.qml
+Tag 1.0 Tag.qml
+RowAction 1.0 RowAction.qml
+FieldFrame 1.0 FieldFrame.qml
+InputField 1.0 InputField.qml
+MenuEntry 1.0 MenuEntry.qml
+PopupBox 1.0 PopupBox.qml
+ConfirmDialog 1.0 ConfirmDialog.qml
+Banner 1.0 Banner.qml
+StatCard 1.0 StatCard.qml

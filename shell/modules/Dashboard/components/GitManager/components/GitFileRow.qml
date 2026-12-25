@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.core
-import "../../DockerManager/components"
 import "GitFormat.js" as Fmt
 
 // One changed file: what happened to it, its name and folder, and under

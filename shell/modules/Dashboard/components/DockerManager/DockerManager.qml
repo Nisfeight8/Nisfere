@@ -114,16 +114,12 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            Rectangle {
+            Card {
                 id: tabsCard
                 // As tall as the tabs plus the same gap all around.
                 readonly property real pad: 5 * root.uiScale
                 Layout.fillWidth: true
                 Layout.preferredHeight: dockerTabs.implicitHeight + pad * 2
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
-                radius: Theme.radius
-                color: Theme.cardColor
 
                 NavTabs {
                     id: dockerTabs
@@ -203,12 +199,50 @@ Rectangle {
         }
     }
 
-    ActionMenu {
+    // The ⋯ menus of rows and projects: DockerService.openMenu() hands the
+    // entries ({icon, label, op, arg, danger}) and where the button is.
+    PopupBox {
         id: actionMenu
+        property var items: []
         uiScale: root.uiScale
+        alignRight: true
+        boxWidth: 230 * root.uiScale
+
+        Column {
+            width: actionMenu.innerWidth
+
+            Repeater {
+                model: actionMenu.items
+                delegate: MenuEntry {
+                    required property var modelData
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: modelData.icon
+                    label: modelData.label
+                    danger: !!modelData.danger
+                    onTapped: {
+                        actionMenu.close();
+                        DockerService.runOp(modelData.op, modelData.arg);
+                    }
+                }
+            }
+        }
     }
+    // Asks before what can't be undone; DockerService.askConfirm() from any
+    // row, and runs it when confirmed.
     ConfirmDialog {
         id: confirmDialog
         uiScale: root.uiScale
+        onConfirmed: (op, arg) => DockerService.runAction(arg[0], arg[1], arg[2])
+    }
+    Connections {
+        target: DockerService
+        function onMenuRequested(items, x, y, height) {
+            actionMenu.items = items;
+            actionMenu.openAt(x, y, height);
+        }
+        function onConfirmRequested(title, text, confirmLabel, actionType, action, target) {
+            confirmDialog.ask(title, text, confirmLabel || "Delete", "docker", [actionType, action, target]);
+        }
     }
 }

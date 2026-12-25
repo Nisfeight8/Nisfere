@@ -4,8 +4,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.core
 import qs.services
-import "../DockerManager/components"
-import "../GitManager/components"
 
 // The system at a glance (CPU and memory with their history, swap,
 // temperature, processes) and its processes, grouped by program, with End
@@ -280,14 +278,10 @@ Item {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            Rectangle {
+            Card {
                 id: titleCard
                 Layout.fillWidth: true
                 Layout.preferredHeight: 48 * root.uiScale
-                radius: Theme.radius
-                color: Theme.cardColor
-                border.width: Theme.widgetBorderWidth
-                border.color: Theme.borderColor
 
                 RowLayout {
                     anchors.fill: parent
@@ -477,76 +471,42 @@ Item {
         }
 
         // ── What an end left behind ─────────────────────────────────────
-        Rectangle {
+        Banner {
             id: endBanner
             readonly property var survivors: ProcessMonitorService.survivors
             readonly property var error: ProcessMonitorService.endError
-            readonly property color tone: error ? Theme.color1 : Theme.color3
-            Layout.fillWidth: true
+            uiScale: root.uiScale
             visible: !!survivors || !!error
-            implicitHeight: 40 * root.uiScale
-            radius: Theme.radiusMedium
-            color: Qt.rgba(tone.r, tone.g, tone.b, 0.12)
-            border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
-            border.color: Qt.rgba(tone.r, tone.g, tone.b, 0.40)
+            tone: error ? Theme.color1 : Theme.color3
+            text: {
+                if (error)
+                    return error.name + ": " + error.message;
+                if (!survivors)
+                    return "";
+                const n = survivors.targets.length;
+                return survivors.name + (n === 1 ? " is still running" : " is still running (" + n + " processes)") + (survivors.force ? "" : ": it didn't close when asked");
+            }
+            onDismissed: ProcessMonitorService.dismissEndMessage()
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12 * root.uiScale
-                anchors.rightMargin: 6 * root.uiScale
-                spacing: 8 * root.uiScale
-
-                LucideIcon {
-                    icon: "triangle-alert"
-                    size: 13 * root.uiScale
-                    color: endBanner.tone
-                }
-                Text {
-                    Layout.fillWidth: true
-                    color: endBanner.tone
-                    elide: Text.ElideRight
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    text: {
-                        if (endBanner.error)
-                            return endBanner.error.name + ": " + endBanner.error.message;
-                        if (!endBanner.survivors)
-                            return "";
-                        const n = endBanner.survivors.targets.length;
-                        return endBanner.survivors.name + (n === 1 ? " is still running" : " is still running (" + n + " processes)") + (endBanner.survivors.force ? "" : ": it didn't close when asked");
-                    }
-                }
-                TextButton {
-                    visible: !!endBanner.survivors
-                    uiScale: root.uiScale
-                    icon: "skull"
-                    label: "Force kill"
-                    tone: Theme.color1
-                    primary: true
-                    loading: ProcessMonitorService.ending !== ""
-                    onTapped: {
-                        const s = endBanner.survivors;
-                        ProcessMonitorService.end(s.name, s.targets, true);
-                    }
-                }
-                IconButton {
-                    icon: "x"
-                    size: 22 * root.uiScale
-                    iconColor: endBanner.tone
-                    tooltipText: "Dismiss"
-                    onTapped: ProcessMonitorService.dismissEndMessage()
+            TextButton {
+                visible: !!endBanner.survivors
+                uiScale: root.uiScale
+                icon: "skull"
+                label: "Force kill"
+                tone: Theme.color1
+                variant: TextButton.Primary
+                loading: ProcessMonitorService.ending !== ""
+                onTapped: {
+                    const s = endBanner.survivors;
+                    ProcessMonitorService.end(s.name, s.targets, true);
                 }
             }
         }
 
         // ── The processes ───────────────────────────────────────────────
-        Rectangle {
+        Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: Theme.radius
-            color: Theme.cardColor
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
             clip: true
 
             ColumnLayout {
@@ -681,7 +641,7 @@ Item {
     }
 
     // ── ⋯ menu and the dialog ─────────────────────────────────────────────
-    GitPopup {
+    PopupBox {
         id: menu
         uiScale: root.uiScale
         alignRight: true
@@ -738,7 +698,7 @@ Item {
         }
     }
 
-    GitDialog {
+    ConfirmDialog {
         id: dialog
         uiScale: root.uiScale
         onConfirmed: (op, arg) => root.runOp(op, arg)

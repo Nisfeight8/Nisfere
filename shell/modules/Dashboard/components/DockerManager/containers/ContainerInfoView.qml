@@ -50,13 +50,9 @@ CustomScrollView {
         spacing: 8 * root.uiScale
 
         // ── How it runs ──
-        Rectangle {
+        Card {
             width: parent.width
             height: general.implicitHeight + 20 * root.uiScale
-            radius: Theme.radius
-            color: Theme.cardColor
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
 
             Column {
                 id: general
@@ -180,13 +176,9 @@ CustomScrollView {
         }
 
         // ── Environment ──
-        Rectangle {
+        Card {
             width: parent.width
             height: envBody.implicitHeight + 20 * root.uiScale
-            radius: Theme.radius
-            color: Theme.cardColor
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
 
             Column {
                 id: envBody

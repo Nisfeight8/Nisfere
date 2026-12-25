@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-// Asks before something that can't be undone (discard, delete). GitManager
-// calls ask() and runs what confirmed() hands back; Enter confirms, Esc
-// cancels (GitManager routes the keys here while it is open). It holds
+// Asks before something that can't be undone (discard, delete, end). The
+// panel calls ask() and runs what confirmed() hands back; Enter confirms, Esc
+// cancels (the panel routes the keys here while it is open). It holds
 // plain data, never a row's function: the rows are rebuilt by the poll.
 Rectangle {
     id: root
@@ -100,65 +100,21 @@ Rectangle {
                 Layout.topMargin: 4 * root.uiScale
                 spacing: 8 * root.uiScale
 
-                Rectangle {
+                TextButton {
                     Layout.fillWidth: true
-                    border.color: Theme.borderColor
-                    border.width: Theme.widgetBorderWidth
-                    color: cancelHover.hovered ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : Theme.buttonFill(Theme.selected, Theme.buttonColor)
-                    height: 36 * root.uiScale
-                    radius: Theme.radiusButton
-
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        color: Theme.foreground
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: "Cancel"
-                    }
-                    HoverHandler {
-                        id: cancelHover
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        onTapped: root.cancel()
-                    }
+                    uiScale: root.uiScale
+                    compact: false
+                    label: "Cancel"
+                    onTapped: root.cancel()
                 }
-                Rectangle {
+                TextButton {
                     Layout.fillWidth: true
-                    border.color: Theme.color1
-                    border.width: Theme.hoverBorderWidth
-                    color: confirmHover.hovered ? Theme.hoverFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.28)) : Theme.buttonFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.15))
-                    height: 36 * root.uiScale
-                    radius: Theme.radiusButton
-
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        color: Theme.color1
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: root.confirmLabel
-                    }
-                    HoverHandler {
-                        id: confirmHover
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        onTapped: root.confirm()
-                    }
+                    uiScale: root.uiScale
+                    compact: false
+                    variant: TextButton.Primary
+                    tone: Theme.color1
+                    label: root.confirmLabel
+                    onTapped: root.confirm()
                 }
             }
         }

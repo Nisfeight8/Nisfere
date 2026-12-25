@@ -129,7 +129,7 @@ Rectangle {
                         status: root.details?.status ?? ""
                         statusText: root.details ? DockerService._listedStatusText(root.details.id) : ""
                     }
-                    TagPill {
+                    Tag {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !!root.details?.health
                         uiScale: root.uiScale
@@ -330,14 +330,10 @@ Rectangle {
                 }
             }
         }
-        Rectangle {
+        Card {
             Layout.fillHeight: true
             Layout.fillWidth: true
             visible: root.view === "info"
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            color: Theme.cardColor
-            radius: Theme.radius
 
             ContainerInfoView {
                 anchors.fill: parent
@@ -346,14 +342,10 @@ Rectangle {
                 details: root.details
             }
         }
-        Rectangle {
+        Card {
             Layout.fillHeight: true
             Layout.fillWidth: true
             visible: root.view === "logs"
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            color: Theme.cardColor
-            radius: Theme.radius
 
             CustomScrollView {
                 id: logScroll

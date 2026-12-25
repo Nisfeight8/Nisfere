@@ -76,7 +76,7 @@ Rectangle {
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: root.vol.name
                 }
-                TagPill {
+                Tag {
                     id: unused
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.usedBy.length === 0

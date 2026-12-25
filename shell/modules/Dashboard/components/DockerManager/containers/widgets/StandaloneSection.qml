@@ -4,7 +4,7 @@ import qs.core
 import "../../components"
 
 // The containers outside any compose project, as one card like a project's.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -16,10 +16,6 @@ Rectangle {
     visible: containers.length > 0
     width: parent.width
     implicitHeight: body.implicitHeight
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.color: Theme.borderColor
-    border.width: Theme.widgetBorderWidth
     clip: true
 
     Column {
@@ -49,7 +45,7 @@ Rectangle {
                     font.pixelSize: Theme.fontBody * 1.05 * root.uiScale
                     text: "Standalone"
                 }
-                TagPill {
+                Tag {
                     uiScale: root.uiScale
                     tint: root.running > 0 ? Theme.color10 : Theme.foregroundAlt
                     text: root.running + "/" + root.containers.length + " running"

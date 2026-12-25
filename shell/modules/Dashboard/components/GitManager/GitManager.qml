@@ -5,7 +5,6 @@ import Quickshell
 import qs.core
 import qs.services
 import "components"
-import "../DockerManager/components"
 import "components/GitFormat.js" as Fmt
 
 // A repo at a glance and at work: its branch and how it stands with the
@@ -389,15 +388,11 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            Rectangle {
+            Card {
                 id: tabsCard
                 readonly property real pad: 5 * root.uiScale
                 Layout.fillWidth: true
                 Layout.preferredHeight: gitTabs.implicitHeight + pad * 2
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
-                radius: Theme.radius
-                color: Theme.cardColor
 
                 NavTabs {
                     id: gitTabs
@@ -430,13 +425,9 @@ Rectangle {
         }
 
         // ── Repo, branch, remote ────────────────────────────────────────
-        Rectangle {
+        Card {
             Layout.fillWidth: true
             Layout.preferredHeight: 48 * root.uiScale
-            radius: Theme.radius
-            color: Theme.cardColor
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
 
             RowLayout {
                 anchors.fill: parent
@@ -456,7 +447,7 @@ Rectangle {
                             GitReposService.refresh();
                         repoFilter.text = "";
                         repoPopup.open(repoButton);
-                        repoFilter.forceActiveFocus();
+                        repoFilter.input.forceActiveFocus();
                     }
                 }
                 // The branch; a click lists the others and makes new ones.
@@ -476,7 +467,7 @@ Rectangle {
                 }
 
                 // How it stands with the remote.
-                TagPill {
+                Tag {
                     uiScale: root.uiScale
                     visible: !!root.status
                     implicitHeight: 20 * root.uiScale
@@ -508,7 +499,7 @@ Rectangle {
                         return parts.length > 0 ? parts.join("  ") : "up to date";
                     }
                 }
-                TagPill {
+                Tag {
                     uiScale: root.uiScale
                     visible: (root.status?.stashes ?? 0) > 0
                     implicitHeight: 20 * root.uiScale
@@ -549,7 +540,7 @@ Rectangle {
                     icon: "arrow-down-to-line"
                     label: (root.status?.behind ?? 0) > 0 ? "Pull " + root.status.behind : "Pull"
                     tone: Theme.color4
-                    primary: (root.status?.behind ?? 0) > 0
+                    variant: (root.status?.behind ?? 0) > 0 ? TextButton.Primary : TextButton.Plain
                     enabled: !root._busy && !!root.status?.upstream
                     loading: GitService.isPending(root.repoPath, "pull")
                     tooltipText: root.status?.upstream ? "Pull from " + root.status.upstream : "Nothing to pull from yet"
@@ -560,7 +551,7 @@ Rectangle {
                     icon: root._unpublished ? "cloud-upload" : "arrow-up-from-line"
                     label: root._unpublished ? "Publish" : (root.status?.ahead ?? 0) > 0 ? "Push " + root.status.ahead : "Push"
                     tone: Theme.color3
-                    primary: root._unpublished || (root.status?.ahead ?? 0) > 0
+                    variant: root._unpublished || (root.status?.ahead ?? 0) > 0 ? TextButton.Primary : TextButton.Plain
                     enabled: !root._busy && !root._noRemote && !(root.status?.unborn ?? true)
                     loading: GitService.isPending(root.repoPath, "push") || GitService.isPending(root.repoPath, "publish")
                     tooltipText: root._unpublished ? "Push this branch and follow it on " + (root.status.remotes.includes("origin") ? "origin" : root.status.remotes[0]) : root._noRemote ? "This repository has no remote" : "Push to " + (root.status?.upstream ?? "")
@@ -577,9 +568,15 @@ Rectangle {
             }
         }
 
-        GitErrorBanner {
+        // What went wrong with the last action, in a line; what git said
+        // in full under ˅. Dismissed with ✕, or by the next action.
+        Banner {
+            readonly property var error: GitService.errorFor(root.repoPath)
             uiScale: root.uiScale
-            repo: root.repoPath
+            visible: error !== null
+            text: error ? error.action + ": " + error.message : ""
+            detail: error?.detail ?? ""
+            onDismissed: GitService.dismissError(root.repoPath)
         }
 
         StackLayout {
@@ -598,7 +595,7 @@ Rectangle {
 
                     Repeater {
                         model: root._sectionInfo
-                        delegate: SummaryCard {
+                        delegate: StatCard {
                             required property var modelData
                             // Untracked: the daemon lists up to 1000, the total is apart.
                             readonly property int count: modelData.id === "untracked" ? (root.status?.untrackedTotal ?? root._sections.untracked.length) : root._sections[modelData.id].length
@@ -624,13 +621,9 @@ Rectangle {
                     spacing: 10 * root.uiScale
 
                     // The files.
-                    Rectangle {
+                    Card {
                         Layout.preferredWidth: 340 * root.uiScale
                         Layout.fillHeight: true
-                        radius: Theme.radius
-                        color: Theme.cardColor
-                        border.width: Theme.widgetBorderWidth
-                        border.color: Theme.borderColor
                         clip: true
 
                         ListView {
@@ -764,7 +757,7 @@ Rectangle {
     }
 
     // ── Menus and the dialog ────────────────────────────────────────────
-    GitPopup {
+    PopupBox {
         id: menu
         uiScale: root.uiScale
         alignRight: true
@@ -830,7 +823,7 @@ Rectangle {
     }
 
     // Branches: the local ones, newest first; typing a name makes a new one.
-    GitPopup {
+    PopupBox {
         id: branchPopup
         uiScale: root.uiScale
         boxWidth: 300 * root.uiScale
@@ -841,35 +834,13 @@ Rectangle {
             width: branchPopup.innerWidth
             spacing: 4 * root.uiScale
 
-            GitField {
+            InputField {
+                id: branchInput
                 width: parent.width
-                height: 32 * root.uiScale
-                focused: branchInput.activeFocus
-
-                TextInput {
-                    id: branchInput
-                    anchors.fill: parent
-                    anchors.leftMargin: 10 * root.uiScale
-                    anchors.rightMargin: 10 * root.uiScale
-                    verticalAlignment: TextInput.AlignVCenter
-                    clip: true
-                    color: Theme.foreground
-                    selectionColor: Theme.selected
-                    selectedTextColor: Theme.accentText
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    Keys.onReturnPressed: newBranch.create()
-                    Keys.onEnterPressed: newBranch.create()
-                    Keys.onEscapePressed: branchPopup.close()
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: branchInput.text === ""
-                        color: Theme.foregroundAlt
-                        font: branchInput.font
-                        text: "New branch from here…"
-                    }
-                }
+                uiScale: root.uiScale
+                placeholderText: "New branch from here…"
+                onAccepted: newBranch.create()
+                onEscaped: branchPopup.close()
             }
             MenuEntry {
                 id: newBranch
@@ -917,7 +888,7 @@ Rectangle {
     }
 
     // Repositories: the recently opened first, then the rest by name.
-    GitPopup {
+    PopupBox {
         id: repoPopup
         uiScale: root.uiScale
         boxWidth: 340 * root.uiScale
@@ -936,37 +907,16 @@ Rectangle {
             width: repoPopup.innerWidth
             spacing: 4 * root.uiScale
 
-            GitField {
+            InputField {
+                id: repoFilter
                 width: parent.width
-                height: 32 * root.uiScale
-                focused: repoFilter.activeFocus
-
-                TextInput {
-                    id: repoFilter
-                    anchors.fill: parent
-                    anchors.leftMargin: 10 * root.uiScale
-                    anchors.rightMargin: 10 * root.uiScale
-                    verticalAlignment: TextInput.AlignVCenter
-                    clip: true
-                    color: Theme.foreground
-                    selectionColor: Theme.selected
-                    selectedTextColor: Theme.accentText
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    Keys.onEscapePressed: repoPopup.close()
-                    Keys.onReturnPressed: {
-                        if (repoPopup.repos.length > 0) {
-                            repoPopup.close();
-                            root.runOp("repo", repoPopup.repos[0].path);
-                        }
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: repoFilter.text === ""
-                        color: Theme.foregroundAlt
-                        font: repoFilter.font
-                        text: "Find a repository…"
+                uiScale: root.uiScale
+                placeholderText: "Find a repository…"
+                onEscaped: repoPopup.close()
+                onAccepted: {
+                    if (repoPopup.repos.length > 0) {
+                        repoPopup.close();
+                        root.runOp("repo", repoPopup.repos[0].path);
                     }
                 }
             }
@@ -999,7 +949,7 @@ Rectangle {
         }
     }
 
-    GitDialog {
+    ConfirmDialog {
         id: dialog
         uiScale: root.uiScale
         onConfirmed: (op, arg) => root.runOp(op, arg)

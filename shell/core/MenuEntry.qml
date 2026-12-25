@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-// One line of a GitPopup: icon, words, and on the right a note or a mark.
+// One line of a PopupBox: icon, words, and on the right a note or a mark.
 Rectangle {
     id: root
 

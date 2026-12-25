@@ -119,7 +119,7 @@ Rectangle {
                         status: cd.status
                         statusText: cd.statusText ?? ""
                     }
-                    TagPill {
+                    Tag {
                         id: healthPill
                         anchors.verticalCenter: parent.verticalCenter
                         visible: (cd.health ?? "") !== ""

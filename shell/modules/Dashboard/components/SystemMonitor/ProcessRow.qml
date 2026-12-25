@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 import qs.services
-import "../DockerManager/components"
 
 // A program's processes as one row (name, ×N, CPU, memory with a bar, PID),
 // opened to show each process with its command. Under the pointer, or while
@@ -115,13 +114,13 @@ Rectangle {
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: root.group.name ?? ""
                 }
-                TagPill {
+                Tag {
                     visible: root._multiple
                     uiScale: root.uiScale
                     tint: Theme.foreground
                     text: "×" + root.group.count
                 }
-                TagPill {
+                Tag {
                     visible: root.group.isSystem ?? false
                     uiScale: root.uiScale
                     tint: Theme.foregroundAlt

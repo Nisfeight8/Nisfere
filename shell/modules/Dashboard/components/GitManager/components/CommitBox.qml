@@ -62,7 +62,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            GitField {
+            FieldFrame {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32 * root.uiScale
                 focused: summaryInput.activeFocus
@@ -157,7 +157,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            GitField {
+            FieldFrame {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(96 * root.uiScale, Math.max(56 * root.uiScale, descriptionInput.contentHeight + 16 * root.uiScale))
                 focused: descriptionInput.activeFocus
@@ -211,7 +211,7 @@ Rectangle {
                 TextButton {
                     Layout.fillWidth: true
                     uiScale: root.uiScale
-                    primary: true
+                    variant: TextButton.Primary
                     tone: Theme.selected
                     icon: "git-commit-horizontal"
                     label: root.amend ? "Amend" : root.stagedCount > 0 ? "Commit " + root.stagedCount : "Commit"

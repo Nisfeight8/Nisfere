@@ -87,13 +87,13 @@ Rectangle {
                 font.pixelSize: Theme.fontBody * root.uiScale
                 text: root.untagged ? "Untagged" : root.group.name
             }
-            TagPill {
+            Tag {
                 visible: root.inUse
                 uiScale: root.uiScale
                 tint: Theme.color10
                 text: "in use"
             }
-            TagPill {
+            Tag {
                 visible: root.untagged
                 uiScale: root.uiScale
                 tint: Theme.color3

@@ -2,12 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.core
-import "../../DockerManager/components"
 import "GitFormat.js" as Fmt
 
 // The last 50 commits: hash, summary, author and when, and which of them
 // aren't on the remote yet. A click on a hash copies it.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -23,10 +22,6 @@ Rectangle {
         list.positionViewAtIndex(currentIndex, ListView.Contain);
     }
 
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.width: Theme.widgetBorderWidth
-    border.color: Theme.borderColor
     clip: true
 
     ListView {
@@ -115,7 +110,7 @@ Rectangle {
                     }
                 }
 
-                TagPill {
+                Tag {
                     visible: row.modelData.unpushed
                     uiScale: root.uiScale
                     tint: Theme.color3

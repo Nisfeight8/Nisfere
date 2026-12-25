@@ -184,7 +184,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 6 * root.uiScale
 
-            SummaryCard {
+            StatCard {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
                 icon: "play"
@@ -195,7 +195,7 @@ Rectangle {
                 tooltipText: active ? "Show every container" : "Show only running containers"
                 onTapped: root._toggleState("running")
             }
-            SummaryCard {
+            StatCard {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
                 icon: "square"
@@ -206,7 +206,7 @@ Rectangle {
                 tooltipText: active ? "Show every container" : "Show only stopped containers"
                 onTapped: root._toggleState("stopped")
             }
-            SummaryCard {
+            StatCard {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
                 icon: "heart-pulse"
@@ -217,7 +217,7 @@ Rectangle {
                 tooltipText: active ? "Show every container" : "Show only unhealthy containers"
                 onTapped: root._toggleState("unhealthy")
             }
-            SummaryCard {
+            StatCard {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
                 icon: "layers"
@@ -227,7 +227,7 @@ Rectangle {
                 tooltipText: "Open Images"
                 onTapped: DockerService.tabRequested(1)
             }
-            SummaryCard {
+            StatCard {
                 Layout.fillWidth: true
                 uiScale: root.uiScale
                 icon: "database"

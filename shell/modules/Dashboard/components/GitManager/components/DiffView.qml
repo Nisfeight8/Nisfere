@@ -6,7 +6,7 @@ import "GitFormat.js" as Fmt
 
 // The selected file's diff: added lines green, removed ones red, each with
 // its old and new line number.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -26,10 +26,6 @@ Rectangle {
     }
     readonly property real _charWidth: metrics.advanceWidth
 
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.width: Theme.widgetBorderWidth
-    border.color: Theme.borderColor
     clip: true
 
     TextMetrics {

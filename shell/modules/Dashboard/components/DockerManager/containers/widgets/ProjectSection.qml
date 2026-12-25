@@ -133,7 +133,7 @@ Rectangle {
                                     font.pixelSize: Theme.fontBody * 1.05 * root.uiScale
                                     text: root.proj.name
                                 }
-                                TagPill {
+                                Tag {
                                     anchors.verticalCenter: parent.verticalCenter
                                     uiScale: root.uiScale
                                     tint: root.tone
@@ -309,13 +309,13 @@ Rectangle {
                                 font.pixelSize: Theme.fontBody * root.uiScale
                                 text: stackItem.modelData.files.map(f => f.split("/").pop()).join(" + ") || "no compose file"
                             }
-                            TagPill {
+                            Tag {
                                 visible: stackItem.gone
                                 uiScale: root.uiScale
                                 tint: Theme.color3
                                 text: "file missing"
                             }
-                            TagPill {
+                            Tag {
                                 uiScale: root.uiScale
                                 tint: stackItem.running === 0 ? Theme.foregroundAlt : stackItem.running === stackItem.shown.length ? Theme.color10 : Theme.color3
                                 text: stackItem.running + "/" + stackItem.shown.length

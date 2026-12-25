@@ -1,27 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.core
-import qs.services
 
-// What went wrong with the last action, in a line; what git said in full
-// opens under it. Dismissed with ✕, or by the next action.
+// A line about what went wrong or needs a look, in its tone (red by
+// default): an icon, the message, buttons that act on it (as children),
+// and ✕ when it can be dismissed. A detail (what a tool said in full)
+// opens under it with ˅.
 Rectangle {
     id: root
 
     property real uiScale: 1.0
-    property string repo: ""
-    readonly property var error: GitService.errorFor(repo)
-    readonly property string detail: error?.detail ?? ""
+    property color tone: Theme.color1
+    property string icon: "triangle-alert"
+    property string text: ""
+    property string detail: ""
+    property bool dismissible: true
     property bool expanded: false
+    default property alias actions: actionsRow.data
+    signal dismissed
 
     Layout.fillWidth: true
-    visible: error !== null
     onVisibleChanged: expanded = false
-    implicitHeight: column.implicitHeight + 12 * uiScale
+    implicitHeight: Math.max(30 * uiScale, column.implicitHeight + 12 * uiScale)
     radius: Theme.radiusMedium * uiScale
-    color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
+    color: Qt.rgba(tone.r, tone.g, tone.b, 0.12)
     border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
-    border.color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.40)
+    border.color: Qt.rgba(tone.r, tone.g, tone.b, 0.40)
 
     ColumnLayout {
         id: column
@@ -35,41 +39,48 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 6 * root.uiScale
+
             LucideIcon {
-                icon: "triangle-alert"
+                icon: root.icon
                 size: 13 * root.uiScale
-                color: Theme.color1
+                color: root.tone
             }
             Text {
                 Layout.fillWidth: true
-                text: root.error ? root.error.action + ": " + root.error.message : ""
-                color: Theme.color1
+                color: root.tone
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontCaption * root.uiScale
                 maximumLineCount: 3
                 elide: Text.ElideRight
                 wrapMode: Text.Wrap
+                text: root.text
+                verticalAlignment: Text.AlignVCenter
+            }
+            RowLayout {
+                id: actionsRow
+                spacing: 6 * root.uiScale
             }
             IconButton {
                 visible: root.detail !== ""
                 icon: root.expanded ? "chevron-up" : "chevron-down"
                 size: 20 * root.uiScale
-                iconColor: Theme.color1
-                tooltipText: root.expanded ? "Hide details" : "What git said"
+                iconColor: root.tone
+                tooltipText: root.expanded ? "Hide details" : "Show details"
                 onTapped: root.expanded = !root.expanded
             }
             IconButton {
+                visible: root.dismissible
                 icon: "x"
                 size: 20 * root.uiScale
-                iconColor: Theme.color1
+                iconColor: root.tone
                 tooltipText: "Dismiss"
-                onTapped: GitService.dismissError(root.repo)
+                onTapped: root.dismissed()
             }
         }
         Text {
             Layout.fillWidth: true
             Layout.bottomMargin: 4 * root.uiScale
-            visible: root.expanded
+            visible: root.expanded && root.detail !== ""
             text: root.detail
             color: Theme.foreground
             opacity: 0.8

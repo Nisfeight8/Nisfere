@@ -30,6 +30,16 @@ Item {
         _ah = anchor.height;
         isOpen = true;
     }
+    // From a point in the window: the bottom right corner of the button
+    // that asked, and how tall it is (to flip above it).
+    function openAt(sceneX, sceneY, anchorHeight) {
+        const p = root.mapFromItem(null, sceneX, sceneY);
+        _ax = p.x;
+        _aw = 0;
+        _ay = p.y - anchorHeight;
+        _ah = anchorHeight;
+        isOpen = true;
+    }
     function close() {
         if (!isOpen)
             return;

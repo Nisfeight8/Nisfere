@@ -52,10 +52,12 @@ Singleton {
     // Asks DockerManager to open its "⋯" menu at a point of the window.
     // items: [{icon, label, danger, op, arg}], each run by runOp(op, arg),
     // so nothing in the menu leans on the row that opened it.
-    signal menuRequested(var items, real x, real y)
+    // x, y: the bottom right corner of the button that asked, in the
+    // window; height: the button's, to open the menu above it if needed.
+    signal menuRequested(var items, real x, real y, real height)
     function openMenu(items, anchor) {
         const p = anchor.mapToItem(null, anchor.width, anchor.height);
-        root.menuRequested(items, p.x, p.y);
+        root.menuRequested(items, p.x, p.y, anchor.height);
     }
     function runOp(op, arg) {
         switch (op) {
