@@ -24,7 +24,7 @@ RowLayout {
 
     Rectangle {
         border.color: (root.isMuteable && root.isMuted) ? Theme.borderColor : "transparent"
-        border.width: Theme.widgetBorderWidth
+        border.width: Theme.innerBorderWidth
         color: (root.isMuteable && root.isMuted) ? Theme.backgroundAlt : "transparent"
         height: 36 * root.uiScale
         radius: Theme.roundEnds(width)

@@ -99,7 +99,7 @@ BarWidget {
                         height: 48 * batteryPopup.uiScale
                         radius: width / 2
                         color: Theme.backgroundAlt
-                        border.width: Theme.widgetBorderWidth
+                        border.width: Theme.innerBorderWidth
                         border.color: Theme.borderColor
 
                         LucideIcon {

@@ -9,7 +9,7 @@ Item {
     id: root
     property real bgRadius: Theme.radius
     property real strength: Theme.style.cardOpacity
-    property int lineWidth: Theme.widgetBorderWidth
+    property int lineWidth: Theme.innerBorderWidth
     // Gives light, in the styles that have it.
     property bool glowing: false
     anchors.fill: parent

@@ -23,7 +23,7 @@ Rectangle {
             return Theme.background;
         return Theme.tint(Theme.background, Theme.selected, _bold ? 0.1 : 0.08);
     }
-    border.width: Theme.style.lineWidth + (selected ? 1 : 0)
+    border.width: Theme.innerLineWidth + (selected ? 1 : 0)
     border.color: {
         if (selected)
             return Theme.selected;

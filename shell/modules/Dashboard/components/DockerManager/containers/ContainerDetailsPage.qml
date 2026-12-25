@@ -241,7 +241,7 @@ Rectangle {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        anchors.margins: Theme.widgetBorderWidth
+                        anchors.margins: Theme.innerBorderWidth
                         height: parent.height * 0.6
                         values: meter._cpu ? DockerService.cpuHistory : DockerService.memHistory
                         lineColor: meter.tone

@@ -26,7 +26,7 @@ Rectangle {
 
     radius: Theme.radius
     color: Theme.backgroundAlt
-    border.width: Theme.widgetBorderWidth + (isActive ? 1 : 0)
+    border.width: Theme.innerBorderWidth + (isActive ? 1 : 0)
     border.color: _dropTarget || isActive ? Theme.selected : Theme.borderColor
     clip: true
 

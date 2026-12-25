@@ -35,7 +35,7 @@ ColumnLayout {
         scale: tap.pressed ? 0.94 : 1
 
         color: root.isActive ? root.activeColor : root.isHovered ? Theme.hoverFill(root.hoverColor, Theme.tint(Theme.background, root.hoverColor, 0.4)) : Theme.buttonFill(Theme.selected, Theme.background)
-        border.width: Theme.widgetBorderWidth
+        border.width: Theme.innerBorderWidth
         border.color: root.isActive ? root.activeColor : root.isHovered ? root.hoverColor : Theme.borderColor
 
         Behavior on scale {

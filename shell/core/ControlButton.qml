@@ -47,7 +47,7 @@ Tile {
             id: accentFill
         }
         // Over a fill, a thick outline has to be drawn again.
-        border.width: !root.isActive ? 0 : Theme.style.activeOutline ? Theme.style.lineWidth : Theme.style.lineWidth > 1 ? Theme.widgetBorderWidth : 0
+        border.width: !root.isActive ? 0 : Theme.style.activeOutline ? Theme.innerLineWidth : Theme.style.lineWidth > 1 ? Theme.innerBorderWidth : 0
         border.color: Theme.style.activeOutline ? Theme.selected : Theme.borderColor
         Behavior on color {
             AnimColor {
@@ -79,7 +79,7 @@ Tile {
                 height: 42 * root.uiScale
                 radius: Theme.roundEnds(width)
                 color: root._filled ? Qt.rgba(Theme.accentText.r, Theme.accentText.g, Theme.accentText.b, 0.15) : root.isActive ? Theme.selected : Theme.filledControls ? Theme.buttonColor : Theme.backgroundAlt
-                border.width: root.isActive ? 0 : Theme.widgetBorderWidth
+                border.width: root.isActive ? 0 : Theme.innerBorderWidth
                 border.color: Theme.borderColor
                 Behavior on color {
                     AnimColor {

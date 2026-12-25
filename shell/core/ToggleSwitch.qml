@@ -19,7 +19,7 @@ Rectangle {
     AccentGradient {
         id: accentFill
     }
-    border.width: checked ? 0 : Theme.style.lineWidth
+    border.width: checked ? 0 : Theme.innerLineWidth
     border.color: isHovered ? Theme.selected : Theme.borderColor
 
     Behavior on color {

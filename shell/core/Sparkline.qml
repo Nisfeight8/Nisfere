@@ -3,7 +3,7 @@ import qs.core
 
 // A small history chart, the way the style draws values (its meter, see
 // Styles and ProgressLine): a smooth line over a fading area ("ring", the
-// plain one), a thick tonal one ("wavy"), a hairline ("thin"), a line over
+// plain one), a thick tonal one ("wavy"), a thin line ("thin"), a line over
 // an outlined area ("outlined"), a see-through line with a light edge
 // ("frosted"), a lit line ("glow"), the style's two colors ("gradient"), an
 // ink stroke over pencil and hatching ("sketch"), outlined bars with a hard
@@ -170,7 +170,7 @@ Item {
         case "thin":
             {
                 const pts = _points(1);
-                _stroke(ctx, pts, false, c, Math.max(1, 1 * s));
+                _stroke(ctx, pts, false, c, Math.max(1.75, 1.75 * s));
                 break;
             }
         case "wavy":

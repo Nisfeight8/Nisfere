@@ -69,7 +69,7 @@ Card {
 
     // The state stripe, inside the card's left edge.
     Rectangle {
-        x: Theme.widgetBorderWidth
+        x: Theme.innerBorderWidth
         y: Theme.radius / 2
         width: 3 * root.uiScale
         height: parent.height - Theme.radius
@@ -274,7 +274,7 @@ Card {
                         height: 38 * root.uiScale
                         radius: Theme.radiusMedium
                         color: Theme.wash(stackItem.tone, 0.09)
-                        border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
+                        border.width: Theme.innerBorderWidth > 0 ? 1 : 0
                         border.color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.22)
 
                         RowLayout {

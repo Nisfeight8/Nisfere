@@ -61,7 +61,7 @@ Singleton {
                 // Thick sliders with an upright handle (SliderTrack).
                 thickSliders: false,
                 // How gauges and progress lines draw a value: "ring" (round,
-                // smooth), "thin" (a hairline), "frosted" (thick, see-through,
+                // smooth), "thin" (a thin line), "frosted" (thick, see-through,
                 // with light edges), "outlined" (a fill inside an outline),
                 // "glow" (lit marks with a glow), "gradient" (in the two
                 // colors of the style), "sketch" (an ink stroke over a

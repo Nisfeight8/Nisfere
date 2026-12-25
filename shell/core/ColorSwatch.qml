@@ -47,7 +47,7 @@ Item {
         radius: width / 2
         color: root.icon !== "" ? "transparent" : root.swatch
         // A light color on a light panel still has an edge.
-        border.width: root.icon !== "" ? Theme.style.lineWidth : Theme.widgetBorderWidth
+        border.width: root.icon !== "" ? Theme.innerLineWidth : Theme.innerBorderWidth
         border.color: root.icon !== "" ? Theme.foregroundAlt : Theme.borderColor
 
         LucideIcon {

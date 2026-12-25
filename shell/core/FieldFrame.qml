@@ -24,7 +24,7 @@ Rectangle {
             return Qt.rgba(_tone.r, _tone.g, _tone.b, 0.14);
         return Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.06);
     }
-    border.width: prominent ? Theme.strongBorderWidth : _outlined ? (focused || error ? Math.max(Theme.widgetBorderWidth, Theme.hoverBorderWidth) : Theme.widgetBorderWidth) : 0
+    border.width: prominent ? Theme.strongBorderWidth : _outlined ? (focused || error ? Math.max(Theme.innerBorderWidth, Theme.hoverBorderWidth) : Theme.innerBorderWidth) : 0
     border.color: error || focused ? _tone : Theme.borderColor
     Behavior on color {
         AnimColor {

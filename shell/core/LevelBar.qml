@@ -2,8 +2,10 @@ import QtQuick
 import qs.core
 
 // A slider's bar without its handle, the way the style draws sliders: a
-// thick Material track (SliderTrack) where it has thick sliders, a track
-// with a fill otherwise, in the style's two colors where it has them.
+// thick Material track (SliderTrack) where it has thick sliders, the line
+// its values are drawn with (its meter, see ProgressLine) where that is
+// not the plain one, and a track with a fill otherwise, in the style's two
+// colors where it has them.
 // ControlSlider stands on it; alone it shows a level (the OSD).
 // Usage: LevelBar { value: volume; muted: isMuted; animated: true }
 Item {
@@ -20,6 +22,12 @@ Item {
     property real thickness: Math.round(height * 0.65)
     // Eases between values, for a level that jumps (a key press).
     property bool animated: false
+    // The style's line, drawn as for something to grab (see ProgressLine).
+    property bool bold: true
+
+    // Drawn as the style's line, which is as high as it needs.
+    readonly property bool line: !thick && (Theme.style.meter ?? "ring") !== "ring"
+    implicitHeight: line ? styleLine.implicitHeight : 0
 
     readonly property real handleWidth: track.handleWidth
     readonly property color mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.dividerColor
@@ -35,7 +43,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.thick
+        visible: !root.thick && !root.line
         color: root.trackColor
         radius: Theme.roundEnds(height)
 
@@ -55,6 +63,17 @@ Item {
                 }
             }
         }
+    }
+    ProgressLine {
+        id: styleLine
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
+        visible: root.line
+        value: root._shown
+        color: root.muted ? root.mutedColor : root.progressColor
+        trackColor: root.trackColor
+        uiScale: root.uiScale
+        bold: root.bold
     }
     SliderTrack {
         id: track

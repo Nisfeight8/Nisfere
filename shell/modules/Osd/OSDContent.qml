@@ -89,8 +89,9 @@ Item {
 
             LevelBar {
                 Layout.fillWidth: true
-                Layout.preferredHeight: (thick ? 20 : 6) * content.uiScale
+                Layout.preferredHeight: line ? implicitHeight : (thick ? 20 : 6) * content.uiScale
                 visible: content.showBarFlag
+                bold: false
                 uiScale: content.uiScale
                 value: content.osdMutedFlag ? 0 : content.osdValueNum
                 muted: content.osdMutedFlag

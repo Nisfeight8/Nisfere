@@ -35,7 +35,7 @@ Rectangle {
             return Qt.tint(Theme.cardColor, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05));
         return Theme.cardColor;
     }
-    border.width: active ? Theme.hoverBorderWidth : flat ? 0 : Theme.widgetBorderWidth
+    border.width: active ? Theme.hoverBorderWidth : flat ? 0 : Theme.innerBorderWidth
     border.color: active ? tone : _lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4) : Theme.borderColor
 
     // Only cards that change under the pointer fade; the rest change with

@@ -36,7 +36,7 @@ Card {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: Theme.widgetBorderWidth
+        anchors.margins: Theme.innerBorderWidth
         height: parent.height * 0.55
         visible: root._hasHistory
         values: root.history

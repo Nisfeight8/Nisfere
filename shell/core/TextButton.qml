@@ -63,7 +63,7 @@ Rectangle {
             return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.28)) : Theme.buttonFill(tone, Theme.wash(tone, 0.14));
         return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.10)) : Theme.buttonFill(Theme.selected, Theme.buttonColor);
     }
-    border.width: _solid || _tinted || _hovered ? Theme.hoverBorderWidth : Theme.widgetBorderWidth
+    border.width: _solid || _tinted || _hovered ? Theme.hoverBorderWidth : Theme.innerBorderWidth
     border.color: _solid || _tinted || _hovered ? tone : Theme.borderColor
 
     Behavior on color {

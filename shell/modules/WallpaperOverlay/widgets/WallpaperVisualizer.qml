@@ -7,7 +7,7 @@ import "visualizer"
 // style-check: draws the music visualizer on the wallpaper
 
 // The sound over the wallpaper, drawn the way the shell's style draws
-// things: bars of several kinds, a wave, lightning, blocks or an ink sketch. It
+// things: bars of several kinds, a wave, lightning, blocks or hatched ink bars. It
 // grows from the edge it is nearest to (see WallpaperMusic): up from the
 // bottom, down from the top, or both ways from the middle.
 //
@@ -150,10 +150,10 @@ Item {
         VisBars {
             levels: root.levels
             direction: root.direction
-            barRadius: 1
-            minBarWidth: 2
-            maxBarWidth: 2
-            spacing: 14
+            barRadius: 2
+            minBarWidth: 4
+            maxBarWidth: 4
+            spacing: 8
             baseColor: Theme.foreground
             peakColor: Theme.selected
             peakMix: 0.5
@@ -254,28 +254,12 @@ Item {
     }
     Component {
         id: ink
-        // An ink sketch on paper: a firm line, a lighter pencil line a
-        // little under it, and a pale wash below.
-        Item {
-            VisWave {
-                anchors.fill: parent
-                levels: root.levels
-                direction: root.direction
-                reach: 0.85
-                fillOpacity: 0
-                strokeColor: Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4)
-                strokeWidth: 1
-            }
-            VisWave {
-                anchors.fill: parent
-                levels: root.levels
-                direction: root.direction
-                fillColor: Theme.foreground
-                fillColor2: Theme.selected
-                fillOpacity: 0.16
-                strokeColor: Theme.foreground
-                strokeWidth: 2.5
-            }
+        // Bars sketched on paper: an ink outline, pencil hatching inside.
+        VisHatch {
+            levels: root.levels
+            direction: root.direction
+            inkColor: Theme.foreground
+            hatchColor: Theme.selected
         }
     }
 }

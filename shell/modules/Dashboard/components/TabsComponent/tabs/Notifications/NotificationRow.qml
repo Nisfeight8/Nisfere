@@ -68,7 +68,7 @@ Item {
                     height: Math.max(parent.height, radius * 2)
                     radius: Theme.radius
                     color: Theme.backgroundAlt
-                    border.width: Theme.widgetBorderWidth
+                    border.width: Theme.innerBorderWidth
                     border.color: Theme.borderColor
                 }
             }

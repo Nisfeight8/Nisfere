@@ -41,7 +41,7 @@ Item {
             implicitHeight: 40 * root.uiScale
             radius: Theme.radius
             color: Theme.background
-            border.width: Theme.widgetBorderWidth
+            border.width: Theme.innerBorderWidth
             border.color: Theme.borderColor
 
             RowLayout {

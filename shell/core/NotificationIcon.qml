@@ -24,7 +24,7 @@ Rectangle {
     implicitHeight: size
     radius: Theme.radius
     color: Theme.backgroundAlt
-    border.width: Theme.widgetBorderWidth
+    border.width: Theme.innerBorderWidth
     border.color: Theme.borderColor
 
     LucideIcon {

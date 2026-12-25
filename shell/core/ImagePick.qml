@@ -30,7 +30,7 @@ Rectangle {
 
     radius: Theme.radius
     color: Theme.backgroundAlt
-    border.width: selected ? Theme.strongBorderWidth : Theme.widgetBorderWidth
+    border.width: selected ? Theme.strongBorderWidth : Theme.innerBorderWidth
     border.color: {
         if (selected)
             return Theme.selected;

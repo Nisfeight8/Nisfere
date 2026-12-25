@@ -100,7 +100,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             radius: Theme.radius / 2
                             color: parent.hex
-                            border.width: Theme.widgetBorderWidth
+                            border.width: Theme.innerBorderWidth
                             border.color: Theme.borderColor
                         }
                         Text {
@@ -142,7 +142,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             radius: Theme.radius / 2
                             color: parent.hex
-                            border.width: Theme.widgetBorderWidth
+                            border.width: Theme.innerBorderWidth
                             border.color: Theme.borderColor
                         }
                         Text {

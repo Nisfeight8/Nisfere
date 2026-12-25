@@ -13,13 +13,15 @@ Slider {
     hoverEnabled: true
     to: 1
 
-    // A position in something, like the music, rather than a setting:
-    // drawn the way the style draws values (see ProgressLine), unless its
-    // meter is the plain one. `moving` makes a wave flow.
+    // Drawn the way the style draws values (see ProgressLine), unless its
+    // meter is the plain one, as ControlSlider is. Where the style has
+    // thick sliders, only a position in something (progress), like the
+    // music, is drawn so; a setting keeps the thick slider. `moving` makes
+    // a wave flow.
     property bool progress: false
     property bool moving: false
 
-    readonly property bool _line: progress && (Theme.style.meter ?? "ring") !== "ring"
+    readonly property bool _line: (Theme.style.meter ?? "ring") !== "ring" && (progress || !Theme.style.thickSliders)
     readonly property bool _thick: Theme.style.thickSliders && !_line
 
     HoverHandler {

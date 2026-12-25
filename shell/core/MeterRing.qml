@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.core
 
 // A value drawn round a circle, the way the style draws values (its
-// meter, see Styles): a smooth arc ("ring"), a hairline ("thin"), a thick
+// meter, see Styles): a smooth arc ("ring"), a thin line ("thin"), a thick
 // see-through band with light edges ("frosted"), a fill inside an outline
 // ("outlined"), lit marks with a glow ("glow"), an arc in the style's two
 // colors ("gradient"), an ink stroke over a pencil circle ("sketch"), an
@@ -64,9 +64,9 @@ Item {
         layer.enabled: visible
         layer.samples: 4
 
-        // A hairline, in the "thin" meter.
+        // A thin line, in the "thin" meter.
         readonly property bool _thin: root.kind === "thin"
-        readonly property real _width: _thin ? Math.max(1.5, root.thickness * 0.25) : root.thickness
+        readonly property real _width: _thin ? Math.max(2.5, root.thickness * 0.45) : root.thickness
         readonly property real _radius: (root._size - _width) / 2
 
         ShapePath {

@@ -71,7 +71,7 @@ Rectangle {
             return 0;
         if (isActive || isHovered)
             return Theme.hoverBorderWidth;
-        return outlined ? Theme.widgetBorderWidth : 0;
+        return outlined ? Theme.innerBorderWidth : 0;
     }
     border.color: isActive || isHovered ? accent : outlineColor
     gradient: Theme.style.twoTone && _solid && Qt.colorEqual(accent, Theme.selected) ? accentFill : null

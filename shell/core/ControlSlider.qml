@@ -25,7 +25,7 @@ Slider {
 
     background: LevelBar {
         id: track
-        height: (control._thick ? 40 : 24) * control.uiScale
+        height: track.line ? implicitHeight : (control._thick ? 40 : 24) * control.uiScale
         width: control.availableWidth
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
@@ -37,16 +37,24 @@ Slider {
         thick: control._thick
         pressed: control.pressed
     }
+    // On the style's line, a dot that always shows where the value is,
+    // as on the music's (CustomSlider); on the plain bar, a tall one that
+    // comes under the pointer.
     handle: Rectangle {
+        readonly property bool _dot: track.line
+        // With a wave: a thin upright handle, as in Material 3.
+        readonly property bool _upright: _dot && Theme.style.meter === "wavy"
+        readonly property bool _shown: _dot || control.hovered || control.pressed
+
         border.color: Theme.background
-        border.width: 2
-        color: control.pressed ? Theme.foreground : Theme.selected
-        implicitHeight: 36 * control.uiScale
-        implicitWidth: control._thick ? track.handleWidth : 16 * control.uiScale
+        border.width: _upright ? 0 : 2
+        color: control.pressed || (_dot && control.hovered) ? Theme.foreground : control.isMuted && _dot ? track.mutedColor : control.progressColor
+        implicitHeight: (_dot ? (_upright ? 20 : 16) : 36) * control.uiScale
+        implicitWidth: control._thick ? track.handleWidth : _upright ? 4 * control.uiScale : 16 * control.uiScale
         visible: !control._thick // SliderTrack draws its own
-        opacity: (control.hovered || control.pressed) ? 1.0 : 0.0
+        opacity: _shown ? 1.0 : 0.0
         radius: Theme.roundEnds(width)
-        scale: (control.hovered || control.pressed) ? 1.0 : 0.5
+        scale: _shown ? 1.0 : 0.5
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: control.topPadding + control.availableHeight / 2 - height / 2
 
@@ -57,6 +65,11 @@ Slider {
         }
         Behavior on scale {
             Anim {
+                type: Anim.FastEffects
+            }
+        }
+        Behavior on color {
+            AnimColor {
                 type: Anim.FastEffects
             }
         }

@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.core
 
 // A value along a line, the way the style draws values (its meter, see
-// Styles): a rounded bar ("ring", the plain one), a hairline ("thin"), a
+// Styles): a rounded bar ("ring", the plain one), a thin line ("thin"), a
 // see-through capsule with light edges ("frosted"), a fill inside an
 // outline ("outlined"), a lit line ("glow"), the style's two colors
 // ("gradient"), an ink stroke over a pencil line ("sketch"), a wave with a gap and a
@@ -44,12 +44,12 @@ Item {
             sketch: (bold ? 12 : 8) * uiScale
         })[kind] ?? thickness
 
-    // ── Plain, or a hairline ──────────────────────────────────────
+    // ── Plain, or thin ──────────────────────────────────────────
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         visible: root._plain || root.kind === "thin"
         width: parent.width
-        height: root.kind === "thin" ? Math.max(1.5, 2 * root._boost * root.uiScale) : root.thickness
+        height: root.kind === "thin" ? Math.max(3, 3 * root._boost * root.uiScale) : root.thickness
         radius: Theme.roundEnds(height)
         color: root.kind === "thin" ? root._faint : root.trackColor
 
@@ -123,7 +123,7 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * root._v
-            height: Math.max(1.5, 2 * root._boost * root.uiScale)
+            height: Math.max(3, 3 * root._boost * root.uiScale)
             radius: height / 2
             color: Qt.tint(root.color, Qt.rgba(1, 1, 1, 0.35))
         }

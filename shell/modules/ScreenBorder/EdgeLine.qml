@@ -17,8 +17,6 @@ Item {
     property bool vertical: false
     // Where this item is in the window.
     required property point origin
-    // Whether the desktop is below or to the right of it, for the light.
-    property bool desktopAfter: true
 
     readonly property real _length: vertical ? height : width
 
@@ -64,25 +62,6 @@ Item {
             y: root.vertical ? _part[0] : 0
             width: root.vertical ? root.width : _size
             height: root.vertical ? _size : root.height
-
-            Rectangle {
-                visible: Theme.glow > 0
-                x: !root.vertical ? 0 : root.desktopAfter ? parent.width : -width
-                y: root.vertical ? 0 : root.desktopAfter ? parent.height : -height
-                width: root.vertical ? Theme.glow : parent.width
-                height: root.vertical ? parent.height : Theme.glow
-                gradient: Gradient {
-                    orientation: root.vertical ? Gradient.Horizontal : Gradient.Vertical
-                    GradientStop {
-                        position: root.desktopAfter ? 0 : 1
-                        color: Theme.glowColor
-                    }
-                    GradientStop {
-                        position: root.desktopAfter ? 1 : 0
-                        color: Qt.alpha(Theme.glowColor, 0)
-                    }
-                }
-            }
         }
     }
 }

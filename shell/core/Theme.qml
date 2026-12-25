@@ -55,7 +55,14 @@ QtObject {
     readonly property int radius: StyleSettings.radius
     readonly property int barHeight: StyleSettings.barHeight
     readonly property int screenBorderSize: StyleSettings.screenBorderSize
+    // The outline of what floats on its own: panels, popups, the bar, the
+    // screen's frame.
     readonly property int widgetBorderWidth: enableWidgetBorders ? style.lineWidth : 0
+    // The outline of what sits inside those (cards, fields, buttons): a
+    // pixel thinner where the style draws thick lines, so what holds
+    // something stands out from what it holds.
+    readonly property int innerLineWidth: style.lineWidth > 1 ? style.lineWidth - 1 : style.lineWidth
+    readonly property int innerBorderWidth: enableWidgetBorders ? innerLineWidth : 0
 
     // ── Style → from Styles.qml ─────────────────────────────────────────
     // Corners: `radius` for cards and panels, the others for what is
@@ -189,7 +196,7 @@ QtObject {
     function hoverText(accent) {
         return style.hoverOutline ? accent : foreground;
     }
-    readonly property int hoverBorderWidth: style.hoverOutline ? style.lineWidth : widgetBorderWidth
+    readonly property int hoverBorderWidth: style.hoverOutline ? innerLineWidth : innerBorderWidth
     // An outline that has to show in every style, even those without
     // outlines: a field with the keys, what is picked, an avatar's ring.
     readonly property int strongBorderWidth: Math.max(2, style.lineWidth)
