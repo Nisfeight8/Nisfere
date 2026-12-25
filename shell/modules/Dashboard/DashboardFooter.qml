@@ -72,7 +72,7 @@ Item {
                     Rectangle {
                         id: avatarCircleMask
                         anchors.fill: parent
-                        color: "black"
+                        color: "black"  // style-check: ok a mask, only its shape counts
                         radius: width / 2
                         visible: false
                     }
@@ -85,7 +85,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         border.color: Theme.borderColor
-                        border.width: 2
+                        border.width: Theme.strongBorderWidth
                         color: "transparent"
                         radius: width / 2
                         visible: avatarBadge._avatarSource !== ""
@@ -93,7 +93,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         border.color: Theme.borderColor
-                        border.width: 2
+                        border.width: Theme.strongBorderWidth
                         color: Theme.backgroundAlt
                         radius: width / 2
                         visible: avatarBadge._avatarSource === ""

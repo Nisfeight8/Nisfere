@@ -56,7 +56,7 @@ PanelWindow {
         strength: 0.65
         Rectangle {
             anchors.fill: parent
-            color: Theme.mode === "light" ? "white" : "black"
+            color: Theme.scrim
             opacity: 0.4
         }
     }

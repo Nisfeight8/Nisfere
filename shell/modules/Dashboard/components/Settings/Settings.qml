@@ -469,7 +469,7 @@ Item {
                     opacity: 0
                     color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.10)
                     radius: Theme.radiusMedium
-                    border.width: 2
+                    border.width: Theme.strongBorderWidth
                     border.color: Theme.selected
 
                     SequentialAnimation {

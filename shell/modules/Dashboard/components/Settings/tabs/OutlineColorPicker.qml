@@ -50,7 +50,7 @@ RowLayout {
             Layout.preferredHeight: 28 * root.uiScale
             radius: width / 2
             color: "transparent"
-            border.width: 2
+            border.width: Theme.strongBorderWidth
             border.color: isSelected ? Theme.foreground : "transparent"
             scale: tap.pressed ? 0.9 : hover.hovered ? 1.1 : 1
 

@@ -37,7 +37,7 @@ Scope {
 
         WlSessionLockSurface {
             id: surface
-            color: "black"
+            color: "black" // style-check: ok until the lock screen draws
 
             LockContent {
                 anchors.fill: parent

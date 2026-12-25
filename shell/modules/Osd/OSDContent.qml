@@ -35,7 +35,6 @@ Item {
             rightMargin: Theme.radius
         }
         height: 1
-        radius: 1
         color: Theme.foreground
         opacity: 0.06
     }

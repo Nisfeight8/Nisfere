@@ -90,7 +90,7 @@ Item {
 
                     delegate: ColumnLayout {
                         required property int index
-                        readonly property string hex: root.shared["color" + index] ?? "#000000"
+                        readonly property string hex: root.shared["color" + index] ?? "#000000" // style-check: ok a missing color, not a style
 
                         spacing: 4 * root.uiScale
 
@@ -100,7 +100,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             radius: Theme.radius / 2
                             color: parent.hex
-                            border.width: 1
+                            border.width: Theme.widgetBorderWidth
                             border.color: Theme.borderColor
                         }
                         Text {
@@ -132,7 +132,7 @@ Item {
 
                     delegate: ColumnLayout {
                         required property var modelData
-                        readonly property string hex: root.shared[modelData.key] ?? "#000000"
+                        readonly property string hex: root.shared[modelData.key] ?? "#000000" // style-check: ok a missing color, not a style
 
                         spacing: 4 * root.uiScale
 
@@ -142,7 +142,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             radius: Theme.radius / 2
                             color: parent.hex
-                            border.width: 1
+                            border.width: Theme.widgetBorderWidth
                             border.color: Theme.borderColor
                         }
                         Text {

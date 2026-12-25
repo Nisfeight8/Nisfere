@@ -69,7 +69,7 @@ Tile {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 6
-                    radius: 3
+                    radius: Theme.roundEnds(height)
                     color: Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.12)
 
                     Rectangle {

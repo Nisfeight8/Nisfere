@@ -299,7 +299,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: sourceImage
-                        color: "black"
+                        color: "black" // style-check: ok over a picture
                         radius: imgMask.radius
                         opacity: (isHovered || isCurrent) ? 0.0 : 0.35
                         Behavior on opacity {
@@ -319,13 +319,13 @@ Item {
                         width: 22 * root.uiScale
                         height: 22 * root.uiScale
                         radius: width / 2
-                        color: Qt.rgba(0, 0, 0, 0.6)
+                        color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
 
                         LucideIcon {
                             anchors.centerIn: parent
                             icon: "play"
                             size: 12 * root.uiScale
-                            color: "white"
+                            color: "white" // style-check: ok over a picture
                         }
                     }
 
@@ -343,7 +343,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "✓"
-                            color: "white"
+                            color: "white" // style-check: ok over a picture
                             font.pixelSize: Theme.fontCaption * root.uiScale
                             font.bold: true
                         }
@@ -354,7 +354,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         height: 28 * root.uiScale
-                        color: Qt.rgba(0, 0, 0, 0.6)
+                        color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
                         radius: Theme.radius
                         visible: isHovered || isCurrent
 
@@ -363,7 +363,7 @@ Item {
                             anchors.leftMargin: 8 * root.uiScale
                             anchors.rightMargin: 8 * root.uiScale
                             text: modelData.name
-                            color: "white"
+                            color: "white" // style-check: ok over a picture
                             font.family: Theme.fontName
                             font.pixelSize: Theme.fontCaption * root.uiScale
                             elide: Text.ElideRight

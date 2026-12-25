@@ -69,7 +69,7 @@ Item {
         layer.effect: DropShadow {
             horizontalOffset: 0
             verticalOffset: root.lightBehind ? 0 : 3
-            radius: 18
+            radius: 18 // style-check: ok the shadow's blur, not a corner
             samples: 37
             spread: tone.haloSpread
             color: tone.haloColor
@@ -94,7 +94,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.dividerWidth
             height: 3
-            radius: 1.5
+            radius: height / 2
             color: root.dividerColor
         }
 

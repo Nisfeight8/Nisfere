@@ -108,7 +108,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        color: "black"
+        color: "black" // style-check: ok the lock screen's text is white on any palette
         opacity: 0.5 * root.reveal
     }
 
@@ -126,7 +126,7 @@ Item {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: Qt.formatTime(TimeService.date, "HH:mm")
-                color: "white"
+                color: "white" // style-check: ok over the dimmed wallpaper
                 font.bold: true
                 font.family: Theme.fontName
                 font.pixelSize: 100 * root.uiScale
@@ -134,7 +134,7 @@ Item {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: Qt.formatDate(TimeService.date, "dddd, d MMMM")
-                color: "white"
+                color: "white" // style-check: ok over the dimmed wallpaper
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontHeading * root.uiScale
                 opacity: 0.7
@@ -174,7 +174,7 @@ Item {
                 Rectangle {
                     id: avatarCircleMask
                     anchors.fill: parent
-                    color: "black"
+                    color: "black"  // style-check: ok a mask, only its shape counts
                     radius: width / 2
                     visible: false
                 }
@@ -187,7 +187,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 2
+                    border.width: Theme.strongBorderWidth
                     color: "transparent"
                     radius: width / 2
                     visible: avatarBadge._avatarSource !== ""
@@ -195,7 +195,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 2
+                    border.width: Theme.strongBorderWidth
                     color: Theme.backgroundAlt
                     radius: width / 2
                     visible: avatarBadge._avatarSource === ""
@@ -222,7 +222,7 @@ Item {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: SystemInfo.username
-                color: "white"
+                color: "white" // style-check: ok over the dimmed wallpaper
                 font.bold: true
                 font.family: Theme.fontName
                 font.pixelSize: 24 * root.uiScale
@@ -304,7 +304,7 @@ Item {
                     color: Theme.backgroundAlt
                     radius: Theme.radius
                     border.color: passwordInput.hasError ? Theme.color1 : (passwordInput.activeFocus ? Theme.selected : Theme.borderColor)
-                    border.width: 2
+                    border.width: Theme.strongBorderWidth
 
                     Behavior on border.color {
                         AnimColor {

@@ -63,14 +63,14 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         visible: !parent.parent._cookie
-                        color: "black"
+                        color: "black"  // style-check: ok a mask, only its shape counts
                         radius: width / 2
                     }
                     MaterialShape {
                         anchors.fill: parent
                         visible: parent.parent._cookie
                         shape: "cookie12"
-                        color: "black"
+                        color: "black"  // style-check: ok a mask, only its shape counts
                     }
                 }
                 OpacityMask {
@@ -82,7 +82,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 2
+                    border.width: Theme.strongBorderWidth
                     color: "transparent"
                     radius: width / 2
                     visible: root._avatarSource !== "" && !parent._cookie

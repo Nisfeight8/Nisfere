@@ -105,7 +105,7 @@ Item {
                 Rectangle {
                     id: circleMask
                     anchors.fill: parent
-                    color: "black"
+                    color: "black"  // style-check: ok a mask, only its shape counts
                     radius: width / 2
                     visible: false
                 }
@@ -118,7 +118,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 3
+                    border.width: Theme.strongBorderWidth
                     color: "transparent"
                     radius: width / 2
                     visible: MediaService.albumArt !== ""
@@ -126,7 +126,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     border.color: Theme.borderColor
-                    border.width: 3
+                    border.width: Theme.strongBorderWidth
                     color: Theme.background
                     radius: width / 2
                     visible: MediaService.albumArt === ""

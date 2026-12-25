@@ -93,8 +93,8 @@ Item {
                                         required property int modelData
                                         width: 12 * root.uiScale
                                         height: 12 * root.uiScale
-                                        radius: 2 * root.uiScale
-                                        color: swatchBox.parent.modelData.colors["color" + modelData] ?? "#888888"
+                                        radius: Theme.radiusSmall / 2
+                                        color: swatchBox.parent.modelData.colors["color" + modelData] ?? "#888888" // style-check: ok a missing color, not a style
                                     }
                                 }
                             }

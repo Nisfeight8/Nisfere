@@ -81,7 +81,7 @@ Card {
                         height: width
                         radius: width / 2
                         color: row.modelData.unpushed ? Theme.background : Theme.selected
-                        border.width: 2 * root.uiScale
+                        border.width: Theme.strongBorderWidth
                         border.color: row.modelData.unpushed ? Theme.color3 : Theme.selected
                     }
                 }

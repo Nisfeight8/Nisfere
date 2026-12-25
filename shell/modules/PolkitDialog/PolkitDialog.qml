@@ -126,7 +126,7 @@ Scope {
             // Same dimming as the power menu, so the card stands out on any wallpaper.
             Rectangle {
                 anchors.fill: parent
-                color: Theme.mode === "light" ? "white" : "black"
+                color: Theme.scrim
                 opacity: 0.4
             }
         }
@@ -318,7 +318,7 @@ Scope {
                     background: Rectangle {
                         color: Theme.backgroundAlt
                         radius: Theme.radius
-                        border.width: 2
+                        border.width: Theme.strongBorderWidth
                         border.color: win.wrong ? Theme.color1 : field.activeFocus ? Theme.selected : Theme.borderColor
 
                         Behavior on border.color {

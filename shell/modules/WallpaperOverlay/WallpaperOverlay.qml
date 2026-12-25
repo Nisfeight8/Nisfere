@@ -51,7 +51,7 @@ Item {
     // ── Arranging: a dim screen, the widgets, and a bar on top ────
     Rectangle {
         anchors.fill: parent
-        color: "black"
+        color: Theme.scrim
         opacity: root.editing ? 0.35 : 0
         visible: opacity > 0
         Behavior on opacity {

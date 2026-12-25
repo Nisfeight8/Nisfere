@@ -75,7 +75,7 @@ Item {
         visible: root.editing && loader.item !== null
         radius: Theme.radius + 6
         color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, area_.containsMouse || root._dragging ? 0.18 : 0.08)
-        border.width: 2
+        border.width: Theme.strongBorderWidth
         border.color: Theme.selected
         opacity: root._dragging ? 1 : 0.8
     }

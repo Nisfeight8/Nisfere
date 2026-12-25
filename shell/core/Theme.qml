@@ -184,6 +184,14 @@ QtObject {
         return style.hoverOutline ? accent : foreground;
     }
     readonly property int hoverBorderWidth: style.hoverOutline ? style.lineWidth : widgetBorderWidth
+    // An outline that has to show in every style, even those without
+    // outlines: a field with the keys, what is picked, an avatar's ring.
+    readonly property int strongBorderWidth: Math.max(2, style.lineWidth)
+
+    // Laid over the desktop behind a dialog or an overview, so what is on
+    // top stands out on any wallpaper: darker in dark themes, lighter in
+    // light ones. Used with an opacity.
+    readonly property color scrim: mode === "light" ? "white" : "black"
 
     // ── Full palette → from Colors.qml ─────────────────────────────
     property color color0: Colors.color0

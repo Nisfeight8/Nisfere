@@ -63,7 +63,7 @@ Item {
     // ── Scrim Background ──────────────────────────────────────────────────
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.4)
+        color: Qt.rgba(Theme.scrim.r, Theme.scrim.g, Theme.scrim.b, 0.4)
 
         MouseArea {
             anchors.fill: parent
@@ -140,7 +140,7 @@ Item {
             anchors.fill: parent
             radius: Theme.radius
             color: "transparent"
-            border.width: 1
+            border.width: Theme.widgetBorderWidth
             border.color: Theme.borderColor
         }
 

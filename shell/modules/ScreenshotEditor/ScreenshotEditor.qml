@@ -93,7 +93,7 @@ Variants {
 
         // ── Marks ─────────────────────────────────────────────────
         property string tool: "select"
-        readonly property var colors: [Theme.color1.toString(), Theme.color3.toString(), Theme.color2.toString(), Theme.color4.toString(), Theme.color5.toString(), "#ffffff", "#000000"]
+        readonly property var colors: [Theme.color1.toString(), Theme.color3.toString(), Theme.color2.toString(), Theme.color4.toString(), Theme.color5.toString(), "#ffffff", "#000000"] // style-check: ok pen colors to draw with
         property string color: Theme.color1.toString()
         property int sizeIndex: 1
         // Line widths on screen; marks scale them to image pixels.
@@ -251,7 +251,7 @@ Variants {
         Rectangle {
             anchors.fill: parent
             visible: !ed.frozen
-            color: Qt.rgba(0, 0, 0, 0.7)
+            color: Qt.rgba(0, 0, 0, 0.7) // style-check: ok dark around a picture
         }
 
         // The image and the marks, in image pixels, scaled to fit.
@@ -355,11 +355,11 @@ Variants {
         }
 
         // Dim outside the area.
-        readonly property color _dim: Qt.rgba(0, 0, 0, 0.45)
+        readonly property color _dim: Qt.rgba(0, 0, 0, 0.45) // style-check: ok dark over the picture
         Rectangle {
             visible: !ed.hasSel
             anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.3)
+            color: Qt.rgba(0, 0, 0, 0.3) // style-check: ok dark over the picture
         }
         Rectangle {
             visible: ed.hasSel
@@ -402,7 +402,7 @@ Variants {
             width: ed.selOnScreen.width + 2
             height: ed.selOnScreen.height + 2
             color: "transparent"
-            border.width: 2
+            border.width: Theme.strongBorderWidth
             border.color: Theme.selected
         }
         Repeater {
@@ -415,7 +415,7 @@ Variants {
                 x: ed.selOnScreen.x + ed.selOnScreen.width * modelData[0] - 5
                 y: ed.selOnScreen.y + ed.selOnScreen.height * modelData[1] - 5
                 color: Theme.background
-                border.width: 2
+                border.width: Theme.strongBorderWidth
                 border.color: Theme.selected
             }
         }

@@ -162,7 +162,7 @@ Item {
                         height: 20 * root.uiScale
                         radius: Theme.radius
                         color: modelData.done ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.9) : "transparent"
-                        border.width: 1.5
+                        border.width: Theme.strongBorderWidth
                         border.color: modelData.done ? Theme.selected : Theme.borderColor
                         Behavior on color {
                             AnimColor {

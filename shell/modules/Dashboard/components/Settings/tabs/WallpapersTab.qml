@@ -194,13 +194,13 @@ Item {
                                 width: 18 * root.uiScale
                                 height: 18 * root.uiScale
                                 radius: width / 2
-                                color: Qt.rgba(0, 0, 0, 0.6)
+                                color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
 
                                 LucideIcon {
                                     anchors.centerIn: parent
                                     icon: "play"
                                     size: 10 * root.uiScale
-                                    color: "white"
+                                    color: "white" // style-check: ok over a picture
                                 }
                             }
                             Rectangle {

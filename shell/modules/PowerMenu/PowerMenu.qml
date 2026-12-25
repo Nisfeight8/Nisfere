@@ -110,11 +110,9 @@ PanelWindow {
     TileBackground {
         anchors.fill: parent
         strength: 0.65 // the desktop stays visible in every style
-        // Pushes the desktop toward the theme's background, so that its text
-        // stands out on any wallpaper: darker in dark themes, lighter in light ones.
         Rectangle {
             anchors.fill: parent
-            color: Theme.mode === "light" ? "white" : "black"
+            color: Theme.scrim
             opacity: 0.4
         }
     }
