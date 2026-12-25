@@ -269,7 +269,7 @@ Rectangle {
                         height: parent.height * 0.6
                         values: meter._cpu ? DockerService.cpuHistory : DockerService.memHistory
                         lineColor: meter.tone
-                        lineWidth: 1.5 * root.uiScale
+                        uiScale: root.uiScale
                         visible: root.details?.status === "running"
                     }
                     Row {

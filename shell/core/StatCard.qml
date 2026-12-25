@@ -41,7 +41,7 @@ Card {
         visible: root._hasHistory
         values: root.history
         lineColor: root.tone
-        lineWidth: 1.5 * root.uiScale
+        uiScale: root.uiScale
     }
 
     // Centered when it is only the figure; at the top over a history.
