@@ -5,9 +5,7 @@ import qs.services
 
 // One device on the Bluetooth page, a card of its own like a Wi-Fi
 // network: its kind, name, state and battery, Forget for a paired one under
-// the pointer, and connect or disconnect. The accent is kept for the
-// connected device and the buttons; hover only strengthens the outline, or
-// lightens the card where the style has none.
+// the pointer, and connect or disconnect. Hover is Card's hoverable.
 Card {
     id: root
 
@@ -15,7 +13,6 @@ Card {
     property real uiScale: 1.0
 
     readonly property string displayName: device.name !== "" ? device.name : device.deviceName
-    readonly property bool _hovered: hover.hovered
     readonly property bool _busy: _pending || device.pairing
 
     // device.pairing is only the first pairing's handshake: a reconnect to
@@ -26,29 +23,7 @@ Card {
 
     implicitHeight: 52 * uiScale
     active: device.connected
-    color: {
-        if (active)
-            return Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28);
-        if (_hovered && !Theme.enableWidgetBorders)
-            return Qt.tint(Theme.cardColor, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05));
-        return Theme.cardColor;
-    }
-    border.color: active ? tone : _hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4) : Theme.borderColor
-
-    Behavior on color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
-    Behavior on border.color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
-
-    HoverHandler {
-        id: hover
-    }
+    hoverable: true
 
     Connections {
         target: root.device
@@ -129,7 +104,7 @@ Card {
         // but keeps its place so the name doesn't shift.
         RowAction {
             visible: root.device.paired
-            opacity: root._hovered ? 1 : 0
+            opacity: root.hovered ? 1 : 0
             enabled: opacity > 0 && !root._busy
             uiScale: root.uiScale
             size: 30 * root.uiScale

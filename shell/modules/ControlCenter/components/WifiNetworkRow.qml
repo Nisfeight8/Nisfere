@@ -7,9 +7,7 @@ import qs.services
 // One network on the Wi-Fi page, a card of its own: its signal, name and
 // state on one line, and while expanded a password field under them. A
 // failed connection shows its reason in place of the state for a while.
-// The accent is kept for the connected network and the buttons; hover and
-// an open prompt only strengthen the outline, or lighten the card where
-// the style has none.
+// Hover and an open prompt are Card's hoverable and highlighted.
 Card {
     id: root
 
@@ -23,34 +21,16 @@ Card {
     property bool _showPassword: false
     readonly property bool hasError: error !== ""
     readonly property bool _busy: network.stateChanging
-    readonly property bool _hovered: hover.hovered
-    readonly property bool _lit: _hovered || expanded
 
     implicitHeight: (expanded ? 94 : 52) * uiScale
     clip: true
     active: network.connected
-    color: {
-        if (active)
-            return Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28);
-        if (_lit && !Theme.enableWidgetBorders)
-            return Qt.tint(Theme.cardColor, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05));
-        return Theme.cardColor;
-    }
-    border.color: active ? tone : _lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4) : Theme.borderColor
+    hoverable: true
+    highlighted: expanded
 
     Behavior on implicitHeight {
         Anim {
             type: Anim.FastToggle
-        }
-    }
-    Behavior on color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
-    Behavior on border.color {
-        AnimColor {
-            type: Anim.FastEffects
         }
     }
 
@@ -66,10 +46,6 @@ Card {
             password.text = "";
             _showPassword = false;
         }
-    }
-
-    HoverHandler {
-        id: hover
     }
 
     Connections {
@@ -166,7 +142,7 @@ Card {
         // pointer only, but keeps its place so the name doesn't shift.
         RowAction {
             visible: root.network.known && !root.expanded
-            opacity: root._hovered ? 1 : 0
+            opacity: root.hovered ? 1 : 0
             enabled: opacity > 0 && !root._busy
             uiScale: root.uiScale
             size: 30 * root.uiScale

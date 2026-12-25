@@ -5,8 +5,7 @@ import qs.services
 
 // A sound device to pick on the Sound page, a card of its own like a Wi-Fi
 // network: the current one is in the accent with a check and can't be
-// picked again; the rest only strengthen their outline under the pointer,
-// or lighten where the style has none.
+// picked again; the rest light up under the pointer (Card's hoverable).
 Card {
     id: root
 
@@ -16,30 +15,12 @@ Card {
     property string icon: "speaker"
     signal picked
 
-    readonly property bool _hovered: hover.hovered && !current
-
     implicitHeight: 44 * uiScale
     active: current
-    color: {
-        if (active)
-            return Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28);
-        if (_hovered && !Theme.enableWidgetBorders)
-            return Qt.tint(Theme.cardColor, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05));
-        return Theme.cardColor;
-    }
-    border.color: active ? tone : _hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4) : Theme.borderColor
+    hoverable: !current
+    cursorShape: Qt.PointingHandCursor
     scale: tap.pressed ? 0.98 : 1
 
-    Behavior on color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
-    Behavior on border.color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
     Behavior on scale {
         Anim {
             type: Anim.Press
@@ -77,11 +58,6 @@ Card {
         }
     }
 
-    HoverHandler {
-        id: hover
-        enabled: !root.current
-        cursorShape: Qt.PointingHandCursor
-    }
     TapHandler {
         id: tap
         enabled: !root.current
