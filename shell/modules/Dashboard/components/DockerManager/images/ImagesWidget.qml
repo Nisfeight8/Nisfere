@@ -71,58 +71,23 @@ Rectangle {
         anchors.fill: parent
         spacing: 6 * root.uiScale
 
-        // 1. Header — same shape as ContainerListPage's
-        Rectangle {
+        // 1. Header
+        TitleCard {
             Layout.fillWidth: true
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            color: Theme.cardColor
-            height: 54 * root.uiScale
-            radius: Math.max(0, Theme.radius - 2)
+            uiScale: root.uiScale
+            icon: "layers"
+            title: "Images"
+            subtitle: root._groups.length + " repositories · " + DockerService.dockerImages.length + " tags · " + root._total
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14 * root.uiScale
-                anchors.rightMargin: 12 * root.uiScale
-                spacing: 10 * root.uiScale
-
-                LucideIcon {
-                    icon: "layers"
-                    size: 22 * root.uiScale
-                    color: Theme.selected
-                }
-                Column {
-                    spacing: 1 * root.uiScale
-
-                    Text {
-                        color: Theme.foreground
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontTitle * root.uiScale
-                        text: "Images"
-                    }
-                    Text {
-                        color: Theme.foregroundAlt
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: root._groups.length + " repositories · " + DockerService.dockerImages.length + " tags · " + root._total
-
-                    }
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                TextButton {
-                    compact: false
-                    icon: "sparkles"
-                    label: root.pruning ? "Cleaning up..." : "Clean Up"
-                    loading: root.pruning
-                    uiScale: root.uiScale
-                    Layout.preferredWidth: 150 * root.uiScale
-                    Layout.preferredHeight: 36 * root.uiScale
-                    onTapped: DockerService.askConfirm("Clean up images?", "Removes dangling images: the untagged ones no container uses.", "Clean up", "image", "prune", "")
-                }
+            TextButton {
+                compact: false
+                icon: "sparkles"
+                label: root.pruning ? "Cleaning up..." : "Clean Up"
+                loading: root.pruning
+                uiScale: root.uiScale
+                Layout.preferredWidth: 150 * root.uiScale
+                Layout.preferredHeight: 34 * root.uiScale
+                onTapped: DockerService.askConfirm("Clean up images?", "Removes dangling images: the untagged ones no container uses.", "Clean up", "image", "prune", "")
             }
         }
 

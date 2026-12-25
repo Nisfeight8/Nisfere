@@ -7,7 +7,7 @@ import "../../components"
 // A compose project as one card: a stripe in its state's color (all
 // running, some, none), its name, count and folder, start or stop and
 // restart, and a "⋯" menu for the rest; its containers inside.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -65,10 +65,6 @@ Rectangle {
 
     width: parent.width
     implicitHeight: body.implicitHeight
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.color: Theme.borderColor
-    border.width: Theme.widgetBorderWidth
     clip: true
 
     // The state stripe, inside the card's left edge.
@@ -287,17 +283,11 @@ Rectangle {
                             anchors.rightMargin: 6 * root.uiScale
                             spacing: 8 * root.uiScale
 
-                            Rectangle {
-                                Layout.preferredWidth: 24 * root.uiScale
-                                Layout.preferredHeight: 24 * root.uiScale
-                                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-                                color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.18)
-                                LucideIcon {
-                                    anchors.centerIn: parent
-                                    icon: "file-text"
-                                    size: 13 * root.uiScale
-                                    color: stackItem.tone
-                                }
+                            IconDisc {
+                                uiScale: root.uiScale
+                                size: 24 * root.uiScale
+                                icon: "file-text"
+                                tone: stackItem.tone
                             }
                             Text {
                                 Layout.maximumWidth: Math.ceil(implicitWidth)

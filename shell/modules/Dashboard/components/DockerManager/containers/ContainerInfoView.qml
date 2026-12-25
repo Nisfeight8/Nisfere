@@ -98,7 +98,7 @@ CustomScrollView {
 
             Repeater {
                 model: ["Ports", "Networks", "Mounts"]
-                delegate: Rectangle {
+                delegate: Card {
                     id: card
                     required property string modelData
                     readonly property var lines: modelData === "Networks" ? root._networks.map(n => n.name + (n.ip ? "  ·  " + n.ip : "")) : modelData === "Mounts" ? root._mounts.map(m => m.type + "  ·  " + m.source + "  →  " + m.destination + (m.rw ? "" : "  (read-only)")) : []
@@ -106,10 +106,6 @@ CustomScrollView {
                     // Mounts are long: a full row. The others share one.
                     width: modelData === "Mounts" ? parent.width : (parent.width - 8 * root.uiScale) / 2
                     height: cardBody.implicitHeight + 20 * root.uiScale
-                    radius: Theme.radius
-                    color: Theme.cardColor
-                    border.color: Theme.borderColor
-                    border.width: Theme.widgetBorderWidth
 
                     Column {
                         id: cardBody

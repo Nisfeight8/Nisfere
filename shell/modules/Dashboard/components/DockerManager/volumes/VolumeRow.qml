@@ -6,7 +6,7 @@ import "../components"
 
 // One volume: its name, which containers use it (or that none does, so a
 // clean up removes it) and where it lives; delete under the pointer.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -29,14 +29,7 @@ Rectangle {
 
     width: parent.width
     height: 54 * root.uiScale
-    radius: Theme.radius
-    color: hover.hovered ? Theme.hoverFill(Theme.selected, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.04)) : Theme.cardColor
-    border.color: Theme.borderColor
-    border.width: Theme.widgetBorderWidth
-
-    HoverHandler {
-        id: hover
-    }
+    hoverable: true
 
     RowLayout {
         anchors.fill: parent
@@ -44,18 +37,10 @@ Rectangle {
         anchors.rightMargin: 8 * root.uiScale
         spacing: 10 * root.uiScale
 
-        Rectangle {
-            Layout.preferredWidth: 28 * root.uiScale
-            Layout.preferredHeight: 28 * root.uiScale
-            radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-            readonly property color tone: root.usedBy.length > 0 ? Theme.color5 : Theme.foregroundAlt
-            color: Qt.rgba(tone.r, tone.g, tone.b, 0.16)
-            LucideIcon {
-                anchors.centerIn: parent
-                icon: "database"
-                size: 14 * root.uiScale
-                color: parent.tone
-            }
+        IconDisc {
+            uiScale: root.uiScale
+            icon: "database"
+            tone: root.usedBy.length > 0 ? Theme.color5 : Theme.foregroundAlt
         }
 
         Column {
@@ -100,7 +85,7 @@ Rectangle {
             uiScale: root.uiScale
             icon: "trash-2"
             accent: Theme.color1
-            visible: hover.hovered || root.deleting
+            visible: root.hovered || root.deleting
             spinning: root.deleting
             enabled: !root.deleting
             tooltipText: "Delete"

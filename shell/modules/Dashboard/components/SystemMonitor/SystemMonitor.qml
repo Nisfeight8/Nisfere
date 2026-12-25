@@ -278,45 +278,13 @@ Item {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            Card {
+            TitleCard {
                 id: titleCard
                 Layout.fillWidth: true
-                Layout.preferredHeight: 48 * root.uiScale
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10 * root.uiScale
-                    anchors.rightMargin: 12 * root.uiScale
-                    spacing: 10 * root.uiScale
-
-                    Rectangle {
-                        Layout.preferredWidth: 30 * root.uiScale
-                        Layout.preferredHeight: 30 * root.uiScale
-                        radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-                        color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.16)
-                        LucideIcon {
-                            anchors.centerIn: parent
-                            icon: "activity"
-                            size: 16 * root.uiScale
-                            color: Theme.selected
-                        }
-                    }
-                    Text {
-                        color: Theme.foreground
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontTitle * root.uiScale
-                        text: "System Monitor"
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        color: Theme.foregroundAlt
-                        elide: Text.ElideRight
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: SystemInfo.osName + " · " + SystemInfo.uptime.replace(/^up /, "up ")
-                    }
-                }
+                uiScale: root.uiScale
+                icon: "activity"
+                title: "System Monitor"
+                subtitle: SystemInfo.osName + " · " + SystemInfo.uptime.replace(/^up /, "up ")
             }
             IconButton {
                 icon: "x"

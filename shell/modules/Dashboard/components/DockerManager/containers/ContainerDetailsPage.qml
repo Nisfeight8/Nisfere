@@ -74,36 +74,16 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 10 * root.uiScale
 
-            // Back button — was root.StackView.view.pop(StackView.
-            // Immediate), which relied on being inside a StackView.
-            // ContainersWidget now swaps list/details via AnimLoader
-            // driven directly by DockerService.isViewingDetails, so
-            // going back is just clearing that flag — no view/stack
-            // reference needed at all. Also: raw Nerd Font glyph ->
-            // LucideIcon, MouseArea -> TapHandler+HoverHandler.
-            Rectangle {
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
-                color: backHover.hovered ? Theme.hoverFill(Theme.selected, Theme.backgroundAlt) : Theme.buttonFill(Theme.selected, "transparent")
-                height: 32 * root.uiScale
-                radius: Theme.radius
-                width: 32 * root.uiScale
-
-                LucideIcon {
-                    anchors.centerIn: parent
-                    icon: "arrow-left"
-                    size: 16 * root.uiScale
-                    color: Theme.foreground
-                }
-                HoverHandler {
-                    id: backHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: {
-                        DockerService.isViewingDetails = false;
-                        DockerService.activeContainerDetails = null;
-                    }
+            // Back to the list: the details show while isViewingDetails
+            // is set.
+            IconButton {
+                icon: "arrow-left"
+                size: 32 * root.uiScale
+                variant: IconButton.Filled
+                tooltipText: "Back"
+                onTapped: {
+                    DockerService.isViewingDetails = false;
+                    DockerService.activeContainerDetails = null;
                 }
             }
 
@@ -248,17 +228,13 @@ Rectangle {
             Repeater {
                 // Fixed, so the cards stay; what changes is read inside.
                 model: ["cpu", "memory"]
-                delegate: Rectangle {
+                delegate: Card {
                     id: meter
                     required property string modelData
                     readonly property bool _cpu: modelData === "cpu"
                     readonly property color tone: _cpu ? Theme.color10 : Theme.color4
                     Layout.fillWidth: true
                     Layout.preferredHeight: 64 * root.uiScale
-                    radius: Theme.radius
-                    color: Theme.cardColor
-                    border.color: Theme.borderColor
-                    border.width: Theme.widgetBorderWidth
                     clip: true
 
                     Sparkline {

@@ -6,7 +6,7 @@ import "../components"
 
 // One repository as a card: its size, whether a container uses it, and its
 // tags as chips. A chip's × deletes that tag only (after asking).
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -49,10 +49,6 @@ Rectangle {
 
     width: parent.width
     implicitHeight: body.implicitHeight + 20 * uiScale
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.color: Theme.borderColor
-    border.width: Theme.widgetBorderWidth
 
     ColumnLayout {
         id: body
@@ -65,18 +61,10 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 10 * root.uiScale
 
-            Rectangle {
-                Layout.preferredWidth: 28 * root.uiScale
-                Layout.preferredHeight: 28 * root.uiScale
-                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-                readonly property color tone: root.untagged ? Theme.color3 : Theme.color4
-                color: Qt.rgba(tone.r, tone.g, tone.b, 0.16)
-                LucideIcon {
-                    anchors.centerIn: parent
-                    icon: "layers"
-                    size: 14 * root.uiScale
-                    color: parent.tone
-                }
+            IconDisc {
+                uiScale: root.uiScale
+                icon: "layers"
+                tone: root.untagged ? Theme.color3 : Theme.color4
             }
             Text {
                 Layout.fillWidth: true

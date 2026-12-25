@@ -53,18 +53,11 @@ Card {
         y: root._hasHistory ? 10 * root.uiScale : (root.height - height) / 2
         spacing: 10 * root.uiScale
 
-        Rectangle {
-            Layout.preferredWidth: (root._hasHistory ? 28 : 30) * root.uiScale
-            Layout.preferredHeight: Layout.preferredWidth
-            radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-            color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.16)
-
-            LucideIcon {
-                anchors.centerIn: parent
-                icon: root.icon
-                size: (root._hasHistory ? 15 : 16) * root.uiScale
-                color: root.tone
-            }
+        IconDisc {
+            uiScale: root.uiScale
+            size: (root._hasHistory ? 28 : 30) * root.uiScale
+            icon: root.icon
+            tone: root.tone
         }
         Column {
             Layout.fillWidth: true

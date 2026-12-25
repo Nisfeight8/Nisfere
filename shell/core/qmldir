@@ -82,5 +82,7 @@ PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml
 Avatar 1.0 Avatar.qml
+IconDisc 1.0 IconDisc.qml
+TitleCard 1.0 TitleCard.qml
 StatCard 1.0 StatCard.qml
 ChoiceButtons 1.0 ChoiceButtons.qml

@@ -247,67 +247,36 @@ Item {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
 
-            Card {
+            TitleCard {
                 id: titleCard
                 Layout.fillWidth: true
-                Layout.preferredHeight: 48 * root.uiScale
+                uiScale: root.uiScale
+                icon: root._searching ? "search" : (root.currentTab?.icon ?? "settings")
+                title: root._searching ? "Search" : (root.currentTab?.title ?? "Settings")
+                subtitle: root._searching ? root._results.length + (root._results.length === 1 ? " match" : " matches") : "Settings · " + (root.currentTab?.group ?? "")
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10 * root.uiScale
-                    anchors.rightMargin: 8 * root.uiScale
-                    spacing: 10 * root.uiScale
-
-                    Rectangle {
-                        Layout.preferredWidth: 30 * root.uiScale
-                        Layout.preferredHeight: 30 * root.uiScale
-                        radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
-                        color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.16)
-                        LucideIcon {
-                            anchors.centerIn: parent
-                            icon: root._searching ? "search" : (root.currentTab?.icon ?? "settings")
-                            size: 16 * root.uiScale
-                            color: Theme.selected
+                SearchBar {
+                    id: search
+                    Layout.preferredWidth: 240 * root.uiScale
+                    Layout.preferredHeight: 34 * root.uiScale
+                    placeholderText: "Find a setting…"
+                    uiScale: root.uiScale
+                    onAccepted: root._open(root._results[root._selected])
+                    onKeyPressed: event => {
+                        if (event.key === Qt.Key_Escape) {
+                            if (search.text !== "")
+                                search.text = "";
+                            root.forceActiveFocus();
+                        } else if (event.key === Qt.Key_Down && root._results.length > 0) {
+                            root._selected = Math.min(root._results.length - 1, root._selected + 1);
+                            resultList.positionViewAtIndex(root._selected, ListView.Contain);
+                        } else if (event.key === Qt.Key_Up && root._results.length > 0) {
+                            root._selected = Math.max(0, root._selected - 1);
+                            resultList.positionViewAtIndex(root._selected, ListView.Contain);
+                        } else {
+                            return;
                         }
-                    }
-                    Text {
-                        color: Theme.foreground
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontTitle * root.uiScale
-                        text: root._searching ? "Search" : (root.currentTab?.title ?? "Settings")
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        color: Theme.foregroundAlt
-                        elide: Text.ElideRight
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: root._searching ? root._results.length + (root._results.length === 1 ? " match" : " matches") : "Settings · " + (root.currentTab?.group ?? "")
-                    }
-                    SearchBar {
-                        id: search
-                        Layout.preferredWidth: 240 * root.uiScale
-                        Layout.preferredHeight: 34 * root.uiScale
-                        placeholderText: "Find a setting…"
-                        uiScale: root.uiScale
-                        onAccepted: root._open(root._results[root._selected])
-                        onKeyPressed: event => {
-                            if (event.key === Qt.Key_Escape) {
-                                if (search.text !== "")
-                                    search.text = "";
-                                root.forceActiveFocus();
-                            } else if (event.key === Qt.Key_Down && root._results.length > 0) {
-                                root._selected = Math.min(root._results.length - 1, root._selected + 1);
-                                resultList.positionViewAtIndex(root._selected, ListView.Contain);
-                            } else if (event.key === Qt.Key_Up && root._results.length > 0) {
-                                root._selected = Math.max(0, root._selected - 1);
-                                resultList.positionViewAtIndex(root._selected, ListView.Contain);
-                            } else {
-                                return;
-                            }
-                            event.accepted = true;
-                        }
+                        event.accepted = true;
                     }
                 }
             }
