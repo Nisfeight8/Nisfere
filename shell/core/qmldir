@@ -71,6 +71,7 @@ RowAction 1.0 RowAction.qml
 FieldFrame 1.0 FieldFrame.qml
 InputField 1.0 InputField.qml
 MenuEntry 1.0 MenuEntry.qml
+MenuSeparator 1.0 MenuSeparator.qml
 PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml

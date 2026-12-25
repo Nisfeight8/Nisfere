@@ -228,79 +228,28 @@ BarWidget {
             // Content of PopupContainer's WrapperItem: it sizes this from
             // the implicit size, so no width/height of its own here.
             implicitWidth: 220
-            spacing: 4
+            spacing: 2
 
             // The app's window, for apps that have one besides the menu.
-            Rectangle {
+            MenuEntry {
                 visible: trayWidget.menuStack.length === 1 && trayWidget.menuOwner !== null && trayWidget.canOpen(trayWidget.menuOwner)
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                radius: Theme.radiusSmall
-                color: openHover.hovered ? Theme.backgroundAlt : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-                    LucideIcon {
-                        icon: "app-window"
-                        size: 16
-                        color: Theme.selected
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: trayWidget.menuOwner ? "Open " + trayWidget.nameOf(trayWidget.menuOwner) : ""
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody
-                        font.bold: true
-                    }
-                }
-                HoverHandler {
-                    id: openHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: trayWidget.openOwner()
-                }
+                icon: "app-window"
+                label: trayWidget.menuOwner ? "Open " + trayWidget.nameOf(trayWidget.menuOwner) : ""
+                onTapped: trayWidget.openOwner()
             }
 
             // Back out of a submenu.
-            Rectangle {
+            MenuEntry {
                 visible: trayWidget.menuStack.length > 1
                 Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                radius: Theme.radiusSmall
-                color: backHover.hovered ? Theme.backgroundAlt : "transparent"
+                icon: "chevron-left"
+                label: "Back"
+                onTapped: trayWidget.menuStack = trayWidget.menuStack.slice(0, -1)
+            }
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-                    LucideIcon {
-                        icon: "chevron-left"
-                        size: 16
-                        color: Theme.foreground
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: "Back"
-                        color: Theme.foreground
-                        opacity: 0.7
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody
-                    }
-                }
-                HoverHandler {
-                    id: backHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: trayWidget.menuStack = trayWidget.menuStack.slice(0, -1)
-                }
+            MenuSeparator {
+                visible: menuList.count > 0 && ((trayWidget.menuStack.length === 1 && trayWidget.menuOwner !== null && trayWidget.canOpen(trayWidget.menuOwner)) || trayWidget.menuStack.length > 1)
             }
 
             ListView {
@@ -310,78 +259,35 @@ BarWidget {
                 implicitHeight: contentHeight
                 interactive: false
                 model: trayWidget._openEntries
-                spacing: 4
+                spacing: 2
 
-                delegate: Rectangle {
+                delegate: Item {
                     id: menuDelegate
                     required property var modelData
-                    readonly property bool isHovered: itemHover.hovered
-                    readonly property bool usable: !modelData.isSeparator && modelData.enabled
                     // QsMenuButtonType: 1 a check box, 2 a radio button.
                     readonly property int buttonType: modelData.buttonType ?? 0
                     readonly property bool checked: modelData.checkState === Qt.Checked
 
-                    color: modelData.isSeparator ? Theme.borderColor : (isHovered && usable ? Theme.backgroundAlt : "transparent")
-                    height: modelData.isSeparator ? 1 : 30
-                    radius: modelData.isSeparator ? 0 : Theme.radiusSmall
                     width: menuList.width
+                    height: modelData.isSeparator ? separator.implicitHeight : entry.implicitHeight
 
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
+                    MenuSeparator {
+                        id: separator
+                        visible: menuDelegate.modelData.isSeparator
+                        width: parent.width
                     }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
+                    MenuEntry {
+                        id: entry
                         visible: !menuDelegate.modelData.isSeparator
-                        opacity: menuDelegate.modelData.enabled ? 1 : 0.4
-
+                        enabled: !menuDelegate.modelData.isSeparator && menuDelegate.modelData.enabled
+                        width: parent.width
                         // A check box or radio button, else the entry's icon.
-                        LucideIcon {
-                            visible: menuDelegate.buttonType !== 0
-                            Layout.preferredWidth: 16
-                            icon: menuDelegate.buttonType === 2 ? (menuDelegate.checked ? "circle-dot" : "circle") : (menuDelegate.checked ? "square-check" : "square")
-                            size: 16
-                            color: menuDelegate.checked ? Theme.selected : Theme.foreground
-                        }
-                        Image {
-                            visible: menuDelegate.buttonType === 0
-                            Layout.preferredHeight: 16
-                            Layout.preferredWidth: 16
-                            sourceSize.width: 32
-                            sourceSize.height: 32
-                            opacity: (menuDelegate.modelData.icon ?? "") !== "" ? 1 : 0
-                            source: menuDelegate.modelData.icon || ""
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            color: Theme.foreground
-                            elide: Text.ElideRight
-                            font.family: Theme.fontName
-                            font.pixelSize: Theme.fontBody
-                            // DBus menus mark the mnemonic with "_".
-                            text: (menuDelegate.modelData.text || "").replace(/_(?!_)/g, "").replace(/__/g, "_")
-                        }
-                        LucideIcon {
-                            visible: menuDelegate.modelData.hasChildren
-                            icon: "chevron-right"
-                            size: 14
-                            color: Theme.foreground
-                            opacity: 0.6
-                        }
-                    }
-
-                    HoverHandler {
-                        id: itemHover
-                        enabled: menuDelegate.usable
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        enabled: menuDelegate.usable
+                        icon: menuDelegate.buttonType === 2 ? (menuDelegate.checked ? "circle-dot" : "circle") : menuDelegate.buttonType === 1 ? (menuDelegate.checked ? "square-check" : "square") : ""
+                        imageSource: menuDelegate.buttonType === 0 ? (menuDelegate.modelData.icon || "") : ""
+                        reserveIcon: true
+                        // DBus menus mark the mnemonic with "_".
+                        label: (menuDelegate.modelData.text || "").replace(/_(?!_)/g, "").replace(/__/g, "_")
+                        trailingIcon: menuDelegate.modelData.hasChildren ? "chevron-right" : ""
                         onTapped: trayWidget.picked(menuDelegate.modelData)
                     }
                 }

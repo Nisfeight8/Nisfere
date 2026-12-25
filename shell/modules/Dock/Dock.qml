@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Hyprland
 import qs.core
@@ -168,8 +167,12 @@ BaseDrawer {
                 property var targetItem: null
                 property Item anchorItem: null
 
-                readonly property real _rowH: 34 * Theme.scaleFor(dockRoot.screen)
-                readonly property real _sepH: 9 * Theme.scaleFor(dockRoot.screen)
+                readonly property real _rowH: 32 * dockRoot._s
+                readonly property real _titleH: 28 * dockRoot._s
+                readonly property real _sepH: 9 * dockRoot._s
+                readonly property real _spacing: 2 * dockRoot._s
+                // The rows' corners follow the box's, as in PopupBox.
+                readonly property real _pad: Math.max(4 * dockRoot._s, Theme.radius - Theme.radiusMedium)
 
                 // The app, what it can start, its windows, pinning, closing.
                 readonly property var _rows: {
@@ -205,7 +208,8 @@ BaseDrawer {
                             rows.push({
                                 type: "window",
                                 text: win.title || item.name,
-                                icon: win.focusHistoryID === 0 ? "app-window" : "",
+                                icon: "app-window",
+                                focused: win.focusHistoryID === 0,
                                 window: win
                             });
                     }
@@ -244,9 +248,9 @@ BaseDrawer {
 
                 width: 230 * Theme.scaleFor(dockRoot.screen)
                 height: {
-                    let h = 0;
+                    let h = _pad * 2 + Math.max(0, _rows.length - 1) * _spacing;
                     for (const r of _rows)
-                        h += (r.type === "separator" ? _sepH : _rowH);
+                        h += r.type === "separator" ? _sepH : r.type === "title" ? _titleH : _rowH;
                     return h;
                 }
 
@@ -330,96 +334,58 @@ BaseDrawer {
                     id: popupBg
                     anchors.fill: parent
                     radius: Theme.radius
-                    color: Theme.backgroundAlt
+                    color: Theme.popupColor
                     border.width: Theme.widgetBorderWidth
                     border.color: Theme.borderColor
                 }
 
-                Item {
-                    id: maskedRows
+                Column {
                     anchors.fill: parent
-                    layer.enabled: true
-                    layer.effect: OpacityMask {
-                        maskSource: popupMaskShape
-                    }
+                    anchors.margins: pinPopup._pad
+                    spacing: pinPopup._spacing
 
-                    Column {
-                        anchors.fill: parent
+                    Repeater {
+                        model: pinPopup._rows
 
-                        Repeater {
-                            model: pinPopup._rows
+                        delegate: Item {
+                            id: rowRoot
+                            required property var modelData
+                            readonly property string type: modelData.type
 
-                            delegate: Item {
-                                id: rowRoot
-                                required property var modelData
-                                required property int index
-                                width: pinPopup.width
-                                height: rowRoot.modelData.type === "separator" ? pinPopup._sepH : pinPopup._rowH
+                            width: parent.width
+                            height: type === "separator" ? pinPopup._sepH : type === "title" ? pinPopup._titleH : pinPopup._rowH
 
-                                Rectangle {
-                                    visible: rowRoot.modelData.type === "separator"
-                                    anchors.centerIn: parent
-                                    width: parent.width - 16 * Theme.scaleFor(dockRoot.screen)
-                                    height: 1
-                                    color: Theme.dividerColor
-                                    opacity: 0.4
-                                }
-
-                                Rectangle {
-                                    visible: rowRoot.modelData.type !== "separator"
-                                    anchors.fill: parent
-                                    color: rowHover.hovered && rowRoot.modelData.type !== "title" ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.10) : "transparent"
-
-                                    Behavior on color {
-                                        AnimColor {
-                                            type: Anim.FastEffects
-                                        }
-                                    }
-
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 10 * dockRoot._s
-                                        anchors.rightMargin: 10 * dockRoot._s
-                                        spacing: 8 * dockRoot._s
-
-                                        LucideIcon {
-                                            visible: rowRoot.modelData.type !== "title"
-                                            Layout.preferredWidth: 16 * dockRoot._s
-                                            icon: rowRoot.modelData.icon || "app-window"
-                                            opacity: (rowRoot.modelData.icon ?? "") !== "" ? 1 : 0
-                                            size: 16 * dockRoot._s
-                                            color: rowRoot.modelData.type === "close" ? Theme.color1 : Theme.selected
-                                        }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                            text: rowRoot.modelData.text ?? ""
-                                            color: rowRoot.modelData.type === "close" ? Theme.color1 : Theme.foreground
-                                            opacity: rowRoot.modelData.type === "title" ? 0.6 : 1
-                                            font.family: Theme.fontName
-                                            font.pixelSize: (rowRoot.modelData.type === "title" ? Theme.fontCaption : Theme.fontBody) * dockRoot._s
-                                            font.bold: rowRoot.modelData.type === "title"
-                                        }
-                                    }
-                                    HoverHandler {
-                                        id: rowHover
-                                        enabled: rowRoot.modelData.type !== "title"
-                                        cursorShape: Qt.PointingHandCursor
-                                    }
-                                    TapHandler {
-                                        enabled: rowRoot.modelData.type !== "title"
-                                        onTapped: pinPopup.pick(rowRoot.modelData)
-                                    }
-                                }
+                            MenuSeparator {
+                                visible: rowRoot.type === "separator"
+                                width: parent.width
+                                uiScale: dockRoot._s
+                            }
+                            Text {
+                                visible: rowRoot.type === "title"
+                                anchors.fill: parent
+                                anchors.leftMargin: 10 * dockRoot._s
+                                anchors.rightMargin: 10 * dockRoot._s
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                text: rowRoot.modelData.text ?? ""
+                                color: Theme.foregroundAlt
+                                font.family: Theme.fontName
+                                font.pixelSize: Theme.fontCaption * dockRoot._s
+                                font.bold: true
+                            }
+                            MenuEntry {
+                                visible: rowRoot.type !== "separator" && rowRoot.type !== "title"
+                                anchors.fill: parent
+                                uiScale: dockRoot._s
+                                icon: rowRoot.modelData.icon ?? ""
+                                label: rowRoot.modelData.text ?? ""
+                                // The window that has the focus.
+                                checked: rowRoot.modelData.focused ?? false
+                                danger: rowRoot.type === "close"
+                                onTapped: pinPopup.pick(rowRoot.modelData)
                             }
                         }
                     }
-                }
-                Rectangle {
-                    id: popupMaskShape
-                    anchors.fill: parent
-                    radius: Theme.radius
-                    visible: false
                 }
             }
 

@@ -73,64 +73,23 @@ BarWidget {
             }
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4 * kbPopup.uiScale
+                spacing: 2 * kbPopup.uiScale
 
                 Repeater {
                     model: KeyboardService.availableLayouts
 
-                    delegate: Rectangle {
-                        id: layoutDelegate
-
-                        readonly property bool isCurrent: KeyboardService.getShort(KeyboardService.currentLayout) === KeyboardService.getShort(modelData.toLowerCase())
-                        readonly property bool isHovered: itemHover.hovered
+                    delegate: MenuEntry {
+                        required property var modelData
+                        required property int index
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 32 * kbPopup.uiScale
-                        color: isHovered ? Theme.backgroundAlt : "transparent"
-                        radius: Theme.radiusSmall * kbPopup.uiScale
-
-                        Behavior on color {
-                            AnimColor {
-                                type: Anim.FastEffects
-                            }
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 8 * kbPopup.uiScale
-                            spacing: 10 * kbPopup.uiScale
-
-                            Text {
-                                Layout.fillWidth: true
-                                color: layoutDelegate.isCurrent ? Theme.selected : Theme.foreground
-                                font.bold: layoutDelegate.isCurrent
-                                font.family: Theme.fontName
-                                font.pixelSize: Theme.fontBody * kbPopup.uiScale
-                                text: KeyboardService.getFull(modelData)
-
-                                Behavior on color {
-                                    AnimColor {
-                                        type: Anim.FastEffects
-                                    }
-                                }
-                            }
-                            LucideIcon {
-                                color: Theme.selected
-                                size: 14 * kbPopup.uiScale
-                                icon: "check"
-                                visible: layoutDelegate.isCurrent
-                            }
-                        }
-
-                        HoverHandler {
-                            id: itemHover
-                            cursorShape: Qt.PointingHandCursor
-                        }
-                        TapHandler {
-                            onTapped: {
-                                KeyboardService.changeLayout(index);
-                                kbWidget.popupOpened = false;
-                            }
+                        uiScale: kbPopup.uiScale
+                        label: KeyboardService.getFull(modelData)
+                        checked: KeyboardService.getShort(KeyboardService.currentLayout) === KeyboardService.getShort(modelData.toLowerCase())
+                        trailingIcon: checked ? "check" : ""
+                        onTapped: {
+                            KeyboardService.changeLayout(index);
+                            kbWidget.popupOpened = false;
                         }
                     }
                 }

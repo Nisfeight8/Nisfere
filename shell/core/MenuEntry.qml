@@ -2,12 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-// One line of a PopupBox: icon, words, and on the right a note or a mark.
+// One line of a menu: icon, words, and on the right a note or a mark.
 Rectangle {
     id: root
 
     property real uiScale: 1.0
     property string icon: ""
+    // A picture in the icon's place, for menus that bring their own.
+    property string imageSource: ""
+    // Keeps the icon's room when there is none, so the words line up.
+    property bool reserveIcon: false
+    // On the right: a check for the chosen one, a chevron for a submenu.
+    property string trailingIcon: ""
     property string label: ""
     property string note: ""
     property bool danger: false
@@ -28,11 +34,26 @@ Rectangle {
         anchors.rightMargin: 10 * root.uiScale
         spacing: 10 * root.uiScale
 
-        LucideIcon {
-            visible: root.icon !== ""
-            icon: root.icon
-            size: 15 * root.uiScale
-            color: root.checked ? Theme.selected : root.tone
+        Item {
+            visible: root.icon !== "" || root.imageSource !== "" || root.reserveIcon
+            implicitWidth: 15 * root.uiScale
+            implicitHeight: 15 * root.uiScale
+
+            LucideIcon {
+                anchors.centerIn: parent
+                visible: root.icon !== "" && root.imageSource === ""
+                icon: root.icon
+                size: 15 * root.uiScale
+                color: root.checked ? Theme.selected : root.tone
+            }
+            Image {
+                anchors.fill: parent
+                visible: root.imageSource !== ""
+                source: root.imageSource
+                sourceSize.width: 32
+                sourceSize.height: 32
+                fillMode: Image.PreserveAspectFit
+            }
         }
         Text {
             Layout.fillWidth: true
@@ -49,6 +70,12 @@ Rectangle {
             font.family: Theme.fontName
             font.pixelSize: Theme.fontCaption * 0.9 * root.uiScale
             text: root.note
+        }
+        LucideIcon {
+            visible: root.trailingIcon !== ""
+            icon: root.trailingIcon
+            size: 14 * root.uiScale
+            color: root.checked ? Theme.selected : Theme.foregroundAlt
         }
     }
     HoverHandler {
