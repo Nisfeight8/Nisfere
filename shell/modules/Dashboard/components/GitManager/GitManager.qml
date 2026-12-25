@@ -33,7 +33,56 @@ Item {
     readonly property var status: GitService.statusFor(repoPath)
     readonly property var currentError: GitService.errorFor(repoPath)
 
-    Component.onCompleted: GitService.requestStatus(repoPath)
+    readonly property bool _busy: GitService.isRepoBusy(repoPath)
+    // No upstream yet: Push becomes Publish, which sets one.
+    readonly property bool _unpublished: !!status && !status.upstream && !status.unborn && (status.remotes ?? []).length > 0
+    readonly property bool _noRemote: !!status && (status.remotes ?? []).length === 0
+
+    function _open() {
+        GitService.requestStatus(repoPath);
+        // Behind counts are only as fresh as the last fetch.
+        GitService.fetch(repoPath, true);
+        const draft = GitService.draftFor(repoPath);
+        commitMessageField.text = draft.summary;
+    }
+    Component.onCompleted: _open()
+    onRepoPathChanged: _open()
+
+    // Files change outside the panel (the editor, a terminal): read the
+    // status again while it is open, and fetch now and then.
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!root._busy)
+                GitService.requestStatus(root.repoPath);
+        }
+    }
+    Timer {
+        interval: 5 * 60 * 1000
+        running: true
+        repeat: true
+        onTriggered: GitService.fetch(root.repoPath, true)
+    }
+    function _fetchedText() {
+        const at = root.status?.fetchedAt ?? 0;
+        if (!at)
+            return "never fetched";
+        const minutes = Math.floor((Date.now() / 1000 - at) / 60);
+        if (minutes < 1)
+            return "fetched just now";
+        if (minutes < 60)
+            return "fetched " + minutes + " min ago";
+        const hours = Math.floor(minutes / 60);
+        return hours < 24 ? "fetched " + hours + " h ago" : "fetched " + Math.floor(hours / 24) + " d ago";
+    }
+    function _pushOrPublish() {
+        if (root._unpublished)
+            GitService.publish(root.repoPath);
+        else
+            GitService.push(root.repoPath);
+    }
     // Keys: Up/Down/Home/End move over every file, through all the
     // sections, and Enter or Space runs the file's action (stage,
     // unstage, resolve). Enter in the commit message commits. The
@@ -180,10 +229,18 @@ Item {
                         if (!root.status)
                             return root.repoPath;
                         let s = root.status.branch || "(detached)";
+                        if (root.status.upstream)
+                            s += " → " + root.status.upstream;
+                        else if (root._unpublished)
+                            s += "  · not published";
+                        else if (root._noRemote)
+                            s += "  · no remote";
                         if (root.status.ahead > 0)
                             s += "  ↑" + root.status.ahead;
                         if (root.status.behind > 0)
                             s += "  ↓" + root.status.behind;
+                        if (!root._noRemote)
+                            s += "  · " + root._fetchedText();
                         return s;
                     }
                     color: Theme.foreground
@@ -203,40 +260,83 @@ Item {
                 // repo would just race it. isPending/isRepoBusy are
                 // per-repo now (see GitService) — a request for a
                 // DIFFERENT repo no longer affects this button at all.
-                enabled: !GitService.isRepoBusy(root.repoPath)
-                tooltipText: GitService.isPending(root.repoPath, "status") ? "Refreshing..." : "Refresh"
-                onTapped: GitService.requestStatus(root.repoPath)
+                // Fetch: the status alone already refreshes by itself.
+                enabled: !root._busy && !root._noRemote
+                spinning: GitService.isPending(root.repoPath, "fetch")
+                tooltipText: "Fetch from the remote"
+                onTapped: GitService.fetch(root.repoPath, false)
             }
         }
 
         // ── Error banner ───────────────────────────────────────────
+        // The short line; what git said in full opens under it.
         Rectangle {
+            id: errorBanner
+            property bool expanded: false
+            readonly property string detail: root.currentError?.detail ?? ""
             Layout.fillWidth: true
             visible: root.currentError !== null
-            implicitHeight: errorText.implicitHeight + 16 * root.uiScale
-            radius: Theme.radius
+            onVisibleChanged: expanded = false
+            implicitHeight: errorColumn.implicitHeight + 12 * root.uiScale
+            radius: Theme.radiusMedium * root.uiScale
             color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
-            border.width: 1
-            border.color: Theme.color1
+            border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
+            border.color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.40)
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 8 * root.uiScale
-                spacing: 8 * root.uiScale
+            ColumnLayout {
+                id: errorColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 12 * root.uiScale
+                anchors.rightMargin: 6 * root.uiScale
+                spacing: 4 * root.uiScale
 
-                LucideIcon {
-                    icon: "triangle-alert"
-                    size: 16 * root.uiScale
-                    color: Theme.color1
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6 * root.uiScale
+                    LucideIcon {
+                        icon: "triangle-alert"
+                        size: 13 * root.uiScale
+                        color: Theme.color1
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.currentError ? root.currentError.action + ": " + root.currentError.message : ""
+                        color: Theme.color1
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
+                    }
+                    IconButton {
+                        visible: errorBanner.detail !== ""
+                        icon: errorBanner.expanded ? "chevron-up" : "chevron-down"
+                        size: 20 * root.uiScale
+                        iconColor: Theme.color1
+                        tooltipText: errorBanner.expanded ? "Hide details" : "What git said"
+                        onTapped: errorBanner.expanded = !errorBanner.expanded
+                    }
+                    IconButton {
+                        icon: "x"
+                        size: 20 * root.uiScale
+                        iconColor: Theme.color1
+                        tooltipText: "Dismiss"
+                        onTapped: GitService.dismissError(root.repoPath)
+                    }
                 }
                 Text {
-                    id: errorText
                     Layout.fillWidth: true
-                    text: root.currentError ? ("(" + root.currentError.action + ") " + root.currentError.message) : ""
+                    Layout.bottomMargin: 4 * root.uiScale
+                    visible: errorBanner.expanded
+                    text: errorBanner.detail
                     color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    wrapMode: Text.WordWrap
+                    opacity: 0.8
+                    font.family: "monospace"
+                    font.pixelSize: Theme.fontCaption * root.uiScale
+                    wrapMode: Text.WrapAnywhere
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -352,7 +452,10 @@ Item {
                 uiScale: root.uiScale
                 placeholderText: "Commit message..."
                 text: root.commitMessage
-                onTextChanged: root.commitMessage = text
+                onTextChanged: {
+                    root.commitMessage = text;
+                    GitService.setDraft(root.repoPath, text, "");
+                }
                 onAccepted: root._commit()
                 // The list's arrows, from inside the message too.
                 onKeyPressed: event => {
@@ -378,20 +481,20 @@ Item {
                 iconSize: 16 * root.uiScale
                 variant: IconButton.Filled
                 tooltipText: "Pull"
-                enabled: !GitService.isRepoBusy(root.repoPath)
+                enabled: !root._busy && !!root.status?.upstream
                 spinning: GitService.isPending(root.repoPath, "pull")
                 onTapped: GitService.pull(root.repoPath)
             }
 
             IconButton {
-                icon: "arrow-up"
                 size: 36 * root.uiScale
                 iconSize: 16 * root.uiScale
                 variant: IconButton.Filled
-                tooltipText: "Push"
-                enabled: !GitService.isRepoBusy(root.repoPath)
-                spinning: GitService.isPending(root.repoPath, "push")
-                onTapped: GitService.push(root.repoPath)
+                icon: root._unpublished ? "cloud-upload" : "arrow-up"
+                tooltipText: root._unpublished ? "Publish this branch" : "Push"
+                enabled: !root._busy && !root._noRemote && !(root.status?.unborn ?? false)
+                spinning: GitService.isPending(root.repoPath, "push") || GitService.isPending(root.repoPath, "publish")
+                onTapped: root._pushOrPublish()
             }
         }
     }

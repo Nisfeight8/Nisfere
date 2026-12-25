@@ -46,7 +46,10 @@ Singleton {
         //      INTO it afterward — previously find kept scanning every
         //      repo's internal .git object store for nothing, wasted
         //      work that only grows with repo history size.
-        root._searchProc.command = ["sh", "-c", "find ~/ -maxdepth 6 \\( -path '*/.cache' -o -path '*/node_modules' -o -path '*/.local/share/Trash' \\) -prune -o -name '.git' -prune -print 2>/dev/null"];
+        // Hidden folders in home (~/.icons, ~/.nvm, ~/.local: clones of
+        // themes and tools, not the user's work) are skipped, except
+        // ~/.config, where dotfiles repos live.
+        root._searchProc.command = ["sh", "-c", "find ~/ -maxdepth 6 \\( -path \"$HOME/.*\" ! -path \"$HOME/.config\" -o -path '*/.cache' -o -path '*/node_modules' \\) -prune -o -name '.git' -prune -print 2>/dev/null"];
         root._searchProc.running = true;
     }
 
