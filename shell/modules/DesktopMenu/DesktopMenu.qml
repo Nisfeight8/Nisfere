@@ -139,7 +139,7 @@ Item {
 
     anchors.fill: parent
 
-    GlassCard {
+    Tile {
         id: card
 
         readonly property real _margin: 8 * root.uiScale
@@ -156,7 +156,7 @@ Item {
         height: rows.implicitHeight + _pad * 2
         radius: Theme.radius
         // Solid, to read over any wallpaper; and only a solid card has
-        // the style's edge and shadow (see GlassBackground).
+        // the style's edge and shadow (see TileBackground).
         strength: 1
 
         opacity: root._open ? 1 : 0

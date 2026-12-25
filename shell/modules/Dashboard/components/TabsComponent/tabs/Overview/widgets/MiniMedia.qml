@@ -5,7 +5,7 @@ import Quickshell.Widgets
 import qs.core
 import qs.services
 
-GlassCard {
+Tile {
     id: miniMedia
     property real uiScale: 1.0
 

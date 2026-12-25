@@ -1,6 +1,10 @@
 import QtQuick
 import qs.core
 
+// A raised tile: the style's own card, with its glow, shadow, tint or
+// gradient where the style has them (TileBackground). For what stands on
+// its own: the dashboard's and desktop's widgets, the control toggles.
+// Inside a panel, Card is the flat surface instead.
 Item {
     id: root
 
@@ -12,7 +16,7 @@ Item {
     property alias tintStrength: glass.tintStrength
     property alias strength: glass.strength
 
-    GlassBackground {
+    TileBackground {
         id: glass
     }
     Item {

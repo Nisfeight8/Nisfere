@@ -5,7 +5,7 @@ import qs.services
 
 // What is playing. Small: cover, title and play/pause. Large: also where in
 // the track it is, and the previous and next track.
-GlassCard {
+Tile {
     id: root
 
     property bool large: false

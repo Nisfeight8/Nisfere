@@ -24,7 +24,7 @@ Item {
         spacing: 16 * root.uiScale
 
         // ── 1. OVERVIEW GAUGES ───────────────────
-        GlassCard {
+        Tile {
             Layout.fillWidth: true
             Layout.preferredHeight: 160 * root.uiScale
 

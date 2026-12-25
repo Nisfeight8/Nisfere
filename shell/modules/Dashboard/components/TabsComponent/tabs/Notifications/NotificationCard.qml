@@ -4,7 +4,7 @@ import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
-GlassCard {
+Tile {
     id: card
 
     required property var notif

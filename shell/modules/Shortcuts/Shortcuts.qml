@@ -51,7 +51,7 @@ PanelWindow {
         return cols;
     }
 
-    GlassBackground {
+    TileBackground {
         anchors.fill: parent
         strength: 0.65
         Rectangle {

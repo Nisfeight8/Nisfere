@@ -5,7 +5,7 @@ import Quickshell
 import qs.core
 import qs.services
 
-GlassCard {
+Tile {
     id: miniClockCard
 
     property real uiScale: 1.0

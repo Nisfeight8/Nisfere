@@ -36,7 +36,7 @@ Item {
             ColumnLayout {
                 spacing: 10 * root.uiScale
 
-                GlassCard {
+                Tile {
                     id: mainWeatherCard
 
                     Layout.alignment: Qt.AlignHCenter
@@ -93,7 +93,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 10 * root.uiScale
 
-                GlassCard {
+                Tile {
                     id: feelsLikeCard
 
                     Layout.fillHeight: true
@@ -124,7 +124,7 @@ Item {
                         }
                     }
                 }
-                GlassCard {
+                Tile {
                     id: humidityCard
 
                     Layout.fillHeight: true
@@ -155,7 +155,7 @@ Item {
                         }
                     }
                 }
-                GlassCard {
+                Tile {
                     id: windCard
 
                     Layout.fillHeight: true
@@ -189,7 +189,7 @@ Item {
             }
         }
 
-        GlassCard {
+        Tile {
             Layout.fillWidth: true
             implicitHeight: forecastTitleText.implicitHeight + (24 * root.uiScale)
 
@@ -216,7 +216,7 @@ Item {
             Repeater {
                 model: WeatherService.dailyForecast
 
-                delegate: GlassCard {
+                delegate: Tile {
                     id: dayCard
 
                     readonly property var dayVisuals: Icons.getWeatherInfo(modelData.weatherCode, true)

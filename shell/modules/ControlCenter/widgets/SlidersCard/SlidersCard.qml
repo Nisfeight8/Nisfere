@@ -6,7 +6,7 @@ import qs.core
 import qs.services
 import "widgets"
 
-GlassCard {
+Tile {
     id: root
     property real uiScale: 1.0
     Layout.fillWidth: true

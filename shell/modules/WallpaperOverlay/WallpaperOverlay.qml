@@ -166,7 +166,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         active: root.editing
         sourceComponent: Component {
-            GlassCard {
+            Tile {
                 implicitWidth: toolbar.implicitWidth + 24
                 implicitHeight: toolbar.implicitHeight + 20
                 radius: Theme.radius

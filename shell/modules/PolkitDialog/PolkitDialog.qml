@@ -120,7 +120,7 @@ Scope {
             onActivated: win.cancel()
         }
 
-        GlassBackground {
+        TileBackground {
             anchors.fill: parent
             strength: 0.65
             // Same dimming as the power menu, so the card stands out on any wallpaper.

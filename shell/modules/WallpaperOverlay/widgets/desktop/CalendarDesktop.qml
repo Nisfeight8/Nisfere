@@ -6,7 +6,7 @@ import qs.services
 
 // Today. Large: the whole month around it. Nothing to click: it follows the
 // date, so it is never left on another month.
-GlassCard {
+Tile {
     id: root
 
     property bool large: false

@@ -4,7 +4,7 @@ import qs.core
 import qs.services
 
 // The weather now. Large: also how it feels and the next days.
-GlassCard {
+Tile {
     id: root
 
     property bool large: false

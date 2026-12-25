@@ -8,7 +8,7 @@ BarTooltip 1.0 BarTooltip.qml
 
 CustomSlider 1.0 CustomSlider.qml
 ControlSlider 1.0 ControlSlider.qml
-GlassBackground 1.0 GlassBackground.qml
+TileBackground 1.0 TileBackground.qml
 HardShadow 1.0 HardShadow.qml
 Glow 1.0 Glow.qml
 AccentGradient 1.0 AccentGradient.qml
@@ -17,7 +17,7 @@ CircularGauge 1.0 CircularGauge.qml
 MediaSlider 1.0 MediaSlider.qml
 SliderRow 1.0 SliderRow.qml
 
-GlassCard 1.0 GlassCard.qml
+Tile 1.0 Tile.qml
 LucideIcon 1.0 icons/LucideIcon.qml
 NavTabs 1.0 NavTabs.qml
 SideMenu 1.0 SideMenu.qml

@@ -5,7 +5,7 @@ import qs.services
 
 // How busy the computer is. Small: bars. Large: gauges, temperature and the
 // network. The daemon sends these every few seconds anyway, for the bar.
-GlassCard {
+Tile {
     id: root
 
     property bool large: false

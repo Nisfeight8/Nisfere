@@ -174,7 +174,7 @@ QtObject {
     function hoverFill(accent, other) {
         return style.solidButtons ? tint(backgroundAlt, accent, style.hoverTint) : other;
     }
-    // Plain cards and rows that don't use GlassBackground. Only the styles
+    // Plain cards and rows that don't use TileBackground. Only the styles
     // with faint flat cards change them.
     readonly property color cardColor: style.cardGradient ? backgroundAlt : Qt.rgba(backgroundAlt.r, backgroundAlt.g, backgroundAlt.b, backgroundAlt.a * style.cardOpacity)
 

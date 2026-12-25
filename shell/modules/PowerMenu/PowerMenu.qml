@@ -107,7 +107,7 @@ PanelWindow {
         onActivated: powerMenu._activateCurrent()
     }
 
-    GlassBackground {
+    TileBackground {
         anchors.fill: parent
         strength: 0.65 // the desktop stays visible in every style
         // Pushes the desktop toward the theme's background, so that its text

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.core
 import qs.services
 
-GlassCard {
+Tile {
     id: systemInfoDetailsMini
     property real uiScale: 1.0
 

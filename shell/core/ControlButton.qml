@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-GlassCard {
+Tile {
     id: root
 
     property bool hasMore: false
