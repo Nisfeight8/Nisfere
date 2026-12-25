@@ -48,7 +48,9 @@ Item {
 
     Rectangle {
         id: box
-        readonly property real _pad: 4 * root.uiScale
+        // The entries' corners follow the box's: the gap around them is
+        // what the box's radius has over theirs.
+        readonly property real _pad: Math.max(4 * root.uiScale, Theme.radius - Theme.radiusMedium)
         width: 230 * root.uiScale
         height: column.implicitHeight + _pad * 2
         x: Math.max(0, Math.min(root.width - width, root._ax - width))

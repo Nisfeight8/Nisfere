@@ -6,6 +6,7 @@ import signal
 logger = logging.getLogger(__name__)
 
 # Long output (hooks, big conflicts) goes to an error banner, keep the end.
+_MAX_UNTRACKED_LISTED = 1000
 _MAX_MESSAGE_CHARS = 1500
 
 
@@ -138,7 +139,16 @@ class GitService:
             # command the user runs in a terminal. -z: names come as they
             # are, instead of quoted when they have non-ASCII characters.
             repo,
-            ["--no-optional-locks", "status", "--porcelain=v2", "-b", "-z"],
+            # Every untracked file, not only its folder: a new folder of 13
+            # files is 13 files to stage, see and commit one by one.
+            [
+                "--no-optional-locks",
+                "status",
+                "--porcelain=v2",
+                "-b",
+                "-z",
+                "--untracked-files=all",
+            ],
         )
         if code != 0:
             message = err.strip() or "git status failed"
@@ -157,6 +167,7 @@ class GitService:
         staged: list[str] = []
         unstaged: list[str] = []
         untracked: list[str] = []
+        untracked_total = 0
         conflicted: list[str] = []
         renames: dict[str, str] = {}
 
@@ -206,6 +217,11 @@ class GitService:
                     {"path": path, "index": "U", "worktree": "U", "orig": ""}
                 )
             elif entry.startswith("? "):
+                # A folder that should have been ignored (a build, a venv)
+                # can hold thousands: the total stays right, the list short.
+                untracked_total += 1
+                if untracked_total > _MAX_UNTRACKED_LISTED:
+                    continue
                 untracked.append(entry[2:])
                 changes.append(
                     {"path": entry[2:], "index": "?", "worktree": "?", "orig": ""}
@@ -236,6 +252,7 @@ class GitService:
             "staged": staged,
             "unstaged": unstaged,
             "untracked": untracked,
+            "untrackedTotal": untracked_total,
             "conflicted": conflicted,
             "changes": changes,
             **extras,
