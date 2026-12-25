@@ -58,19 +58,25 @@ class DockerService:
         compose_projects: dict = {}
         standalone_containers: list = []
         running_count = 0
-        containers = client.containers.list(all=True)
+        # The plain list endpoint, which already carries everything shown.
+        # containers.list() would inspect every container on top of it, one
+        # API call each, on every poll.
+        containers = client.api.containers(all=True)
 
         for c in containers:
-            if c.status == "running":
+            state = c.get("State", "")
+            if state == "running":
                 running_count += 1
 
-            labels = c.labels
+            labels = c.get("Labels") or {}
             project_name = labels.get("com.docker.compose.project")
+            names = c.get("Names") or []
 
             container_info = {
-                "id": c.short_id,
-                "name": c.name,
-                "status": c.status,
+                "id": c["Id"][:12],
+                "name": names[0].lstrip("/") if names else c["Id"][:12],
+                "status": state,
+                "statusText": c.get("Status", ""),
                 "service": labels.get("com.docker.compose.service", "N/A"),
             }
 
@@ -97,6 +103,10 @@ class DockerService:
             else:
                 standalone_containers.append(container_info)
 
+        # The API gives no stable order: sort so rows don't jump between polls.
+        for project in compose_projects.values():
+            project["containers"].sort(key=lambda c: c["name"])
+        standalone_containers.sort(key=lambda c: c["name"])
         return compose_projects, standalone_containers, running_count, len(containers)
 
     def _fetch_images(self, client) -> list[dict]:
@@ -112,11 +122,15 @@ class DockerService:
             # older daemons that only report that one.
             size_bytes = img.attrs.get("Size", img.attrs.get("VirtualSize", 0))
             size_mb = round(size_bytes / (1024 * 1024), 1)
+            short_id = img.short_id.replace("sha256:", "")
             for tag in tags:
-                name, t = tag.split(":", 1) if ":" in tag else (tag, "latest")
+                name, t = tag.rsplit(":", 1) if ":" in tag else (tag, "latest")
                 result.append(
                     {
-                        "id": img.short_id.replace("sha256:", ""),
+                        "id": short_id,
+                        # What a delete removes: this tag only, or the image
+                        # itself when it has no tag.
+                        "ref": tag if img.tags else short_id,
                         "name": name,
                         "tag": t,
                         "size": f"{size_mb} MB",
@@ -145,24 +159,27 @@ class DockerService:
 
     # ── Public API ────────────────────────────────────────────────
 
-    def get_docker_status(self) -> dict:
+    def get_docker_status(self, include=("images", "volumes")) -> dict:
+        """Containers always; images and volumes only when named in include,
+        since they cost more and are shown only on their own tabs. A payload
+        without them leaves what the client already has."""
         try:
             client = self._client()
             compose_projects, standalone, running, total = self._fetch_containers(
                 client
             )
-            return {
-                "type": "docker_stats",
-                "payload": {
-                    "runningCount": running,
-                    "totalCount": total,
-                    "composeProjects": compose_projects,
-                    "standaloneContainers": standalone,
-                    "images": self._fetch_images(client),
-                    "volumes": self._fetch_volumes(client),
-                    "error": "",
-                },
+            payload = {
+                "runningCount": running,
+                "totalCount": total,
+                "composeProjects": compose_projects,
+                "standaloneContainers": standalone,
+                "error": "",
             }
+            if "images" in include:
+                payload["images"] = self._fetch_images(client)
+            if "volumes" in include:
+                payload["volumes"] = self._fetch_volumes(client)
+            return {"type": "docker_stats", "payload": payload}
         except Exception as e:
             logger.error("get_docker_status failed: %s", e)
             return {
@@ -170,32 +187,41 @@ class DockerService:
                 "payload": {"runningCount": -1, "error": str(e)},
             }
 
-    def get_container_details(self, container_id: str) -> dict:
+    def get_container_details(self, container_id: str, with_logs=True) -> dict:
+        """with_logs=False for a refresh while the live log stream already
+        delivers them."""
         try:
             client = self._client()
             c = client.containers.get(container_id)
             attrs = c.attrs
-            logs = c.logs(tail=50, stdout=True, stderr=True).decode(
-                "utf-8", errors="ignore"
-            )
-            return {
-                "type": "container_details",
-                "payload": {
-                    "id": c.short_id,
-                    "name": c.name,
-                    "status": c.status,
-                    "image": attrs["Config"]["Image"],
-                    "created": attrs["Created"],
-                    "env": attrs["Config"].get("Env", []),
-                    "ports": attrs["NetworkSettings"]["Ports"],
-                    "logs": logs,
-                },
+            payload = {
+                "id": c.short_id,
+                "name": c.name,
+                "status": c.status,
+                "image": attrs["Config"]["Image"],
+                "created": attrs["Created"],
+                "env": attrs["Config"].get("Env", []),
+                "ports": attrs["NetworkSettings"]["Ports"],
             }
+            if with_logs:
+                payload["logs"] = c.logs(tail=50, stdout=True, stderr=True).decode(
+                    "utf-8", errors="ignore"
+                )
+            return {"type": "container_details", "payload": payload}
         except Exception as e:
             logger.error("get_container_details failed for %s: %s", container_id, e)
-            return {"type": "error", "payload": f"Could not fetch details: {e}"}
+            return {
+                "type": "docker_error",
+                "payload": {
+                    "action": "inspect",
+                    "target": container_id,
+                    "error": error_text(e),
+                },
+            }
 
-    def docker_action(self, action: str, target: str, action_type: str) -> bool:
+    def docker_action(self, action: str, target: str, action_type: str) -> str:
+        """Runs one container, image or volume action. Returns "" when it
+        worked, otherwise what went wrong, in words to show."""
         try:
             client = self._client()
             match action_type:
@@ -213,69 +239,96 @@ class DockerService:
                                 c.stop()
                             c.remove(v=True, force=True)
                         case _:
-                            logger.warning("Unknown container action: %s", action)
-                            return False
+                            return f"Unknown container action: {action}"
                 case "image":
                     if action == "delete":
-                        client.images.remove(target, force=True)
+                        # target is a name:tag or, for an untagged image,
+                        # its id. Without force, a tag the image shares with
+                        # others is only untagged, and an image a container
+                        # still uses is refused with a reason.
+                        client.images.remove(target)
                     elif action == "prune":
-                        # Dangling only (untagged <none>:<none> images)
-                        # — same scope as plain `docker image prune` on
-                        # the CLI, deliberately NOT the more aggressive
-                        # `-a` (which also removes any image not
-                        # currently used by a container, even ones you
-                        # might want to reuse without re-pulling).
-                        # `target` is unused/irrelevant for a bulk
-                        # prune.
+                        # Dangling only (untagged <none>:<none> images), as
+                        # plain `docker image prune`, not `-a`.
                         client.images.prune()
                     else:
-                        logger.warning("Unknown image action: %s", action)
-                        return False
+                        return f"Unknown image action: {action}"
                 case "volume":
                     if action == "delete":
-                        client.volumes.get(target).remove(force=True)
+                        client.volumes.get(target).remove()
                     elif action == "prune":
-                        # Removes volumes not attached to any
-                        # container — same scope as plain `docker
-                        # volume prune`, no extra flags.
+                        # Volumes no container uses, as plain
+                        # `docker volume prune`.
                         client.volumes.prune()
                     else:
-                        logger.warning("Unknown volume action: %s", action)
-                        return False
-            return True
+                        return f"Unknown volume action: {action}"
+                case _:
+                    return f"Unknown action type: {action_type}"
+            return ""
         except Exception as e:
             logger.error(
                 "docker_action [%s %s %s] failed: %s", action, action_type, target, e
             )
-            return False
+            return error_text(e)
+
+    # What a compose project may be asked to do. Anything else, such as
+    # exec or run, is refused rather than handed to docker compose.
+    COMPOSE_ACTIONS = {
+        "up": ["up", "-d"],
+        "start": ["start"],
+        "stop": ["stop"],
+        "restart": ["restart"],
+        "down": ["down"],
+        "pull": ["pull"],
+    }
 
     async def docker_action_async(
         self, action: str, target_obj: dict, action_type: str
-    ) -> bool:
-        """Runs a docker compose command."""
+    ) -> str:
+        """Runs a docker compose command. Returns "" or the error."""
+        args = self.COMPOSE_ACTIONS.get(action)
+        if args is None:
+            return f"Unknown compose action: {action}"
+        if not isinstance(target_obj, dict):
+            return "No compose project given"
         try:
-            working_dir = target_obj.get("working_dir")
+            working_dir = target_obj.get("working_dir") or None
             config_files: list[str] = target_obj.get("config_files", [])
 
             cmd = ["docker", "compose"]
             for f in config_files:
                 cmd.extend(["-f", f])
-            cmd.append(action)
-            if action == "up":
-                cmd.append("-d")
+            cmd.extend(args)
 
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
                 cwd=working_dir,
-                stdout=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.PIPE,
             )
             _, stderr = await proc.communicate()
 
             if proc.returncode != 0:
-                logger.error("compose %s failed: %s", action, stderr.decode())
-                return False
-            return True
+                text = stderr.decode("utf-8", errors="replace")
+                logger.error("compose %s failed: %s", action, text)
+                return _last_line(text) or f"docker compose {action} failed"
+            return ""
         except Exception as e:
             logger.error("docker_action_async [%s] failed: %s", action, e)
-            return False
+            return error_text(e)
+
+
+def _last_line(text: str) -> str:
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    return lines[-1] if lines else ""
+
+
+def error_text(e: Exception) -> str:
+    """The reason behind an exception, without the request URL that
+    docker-py's APIError puts in front of it."""
+    explanation = getattr(e, "explanation", None)
+    if explanation:
+        if isinstance(explanation, bytes):
+            explanation = explanation.decode("utf-8", errors="replace")
+        return str(explanation).strip()
+    return str(e).strip() or type(e).__name__

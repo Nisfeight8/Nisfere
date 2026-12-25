@@ -65,7 +65,6 @@ Column {
             uiScale: root.uiScale
             listPage: root.listPage
             cd: modelData
-            isStandalone: true
         }
     }
 }

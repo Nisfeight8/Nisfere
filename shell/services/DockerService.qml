@@ -34,6 +34,17 @@ Singleton {
     // fine — exactly the asymmetric bug this caused.
     signal actionResult(string actionType, string action, var target, bool success)
 
+    // Asks DockerManager's dialog to confirm an action that can't be
+    // undone, then runs it. Plain data rather than a callback: the rows
+    // that ask are rebuilt on every poll and may be gone by the answer.
+    signal confirmRequested(string title, string text, string confirmLabel, string actionType, string action, var target)
+    function askConfirm(title, text, confirmLabel, actionType, action, target) {
+        root.confirmRequested(title, text, confirmLabel, actionType, action, target);
+    }
+
+    // An action was just sent; rows light their own button from it.
+    signal actionStarted(string actionType, string action, var target)
+
     // ==========================================
     // GLOBAL STATE PROPERTIES
     // ==========================================
@@ -70,14 +81,27 @@ Singleton {
     // this flag just answers "is *something* pending right now".
     property bool actionPending: false
 
-    // A specific action (start/stop/restart/delete/...) failed — the
-    // daemon's generic {"type": "error", "payload": {"action", "error"}}
-    // message. Kept for the error BANNER text (still useful even though
-    // actionPending/actionResult no longer depend on it) — cleared
-    // automatically the next time a docker_stats arrives (a fresh
-    // successful stats fetch means whatever failed is now stale news).
+    // The last Docker action that failed, with the daemon's reason, for the
+    // error banner. Only Docker's own answers set it (action_result and
+    // docker_error); it clears when the next action starts, on dismiss, or
+    // after _errorShownMs.
     property string lastActionError: ""
     property string lastActionErrorAction: ""
+    readonly property int _errorShownMs: 12000
+    property Timer _errorTimer: Timer {
+        interval: root._errorShownMs
+        onTriggered: root.clearActionError()
+    }
+    function clearActionError() {
+        root._errorTimer.stop();
+        root.lastActionError = "";
+        root.lastActionErrorAction = "";
+    }
+    function _showActionError(action, error) {
+        root.lastActionErrorAction = action;
+        root.lastActionError = error || "failed";
+        root._errorTimer.restart();
+    }
 
     // Client-side safety net — mirrors GitService's own timeout. The
     // daemon already always responds to get_stats (even the failure
@@ -95,15 +119,14 @@ Singleton {
         }
     }
 
-    // Same safety-net idea, but for actionPending — the daemon now
-    // ALWAYS sends an action_result for every action (success path AND
-    // the exception path, see docker_manager.py), so this only matters
-    // if the socket itself drops mid-action. Its own separate timer:
-    // an action and a periodic stats poll can legitimately be in flight
-    // at the same time and shouldn't reset each other's deadline.
-    readonly property int _actionTimeoutMs: 10000
+    // Same safety-net idea, but for actionPending — the daemon always
+    // sends an action_result, so this only matters if the socket drops.
+    // Generous, because real actions are slow: stopping a container that
+    // ignores SIGTERM takes Docker's 10 s grace period, and a compose up
+    // may pull or build for minutes.
+    readonly property int _actionTimeoutMs: 60000
+    readonly property int _composeTimeoutMs: 600000
     property Timer _actionTimeoutTimer: Timer {
-        interval: root._actionTimeoutMs
         onTriggered: {
             root.actionPending = false;
         }
@@ -122,6 +145,10 @@ Singleton {
     // overwrite activeContainerDetails with stale data for the wrong
     // container.
     property string _expectedDetailsContainerId: ""
+    // The status the shown details were fetched with: a refresh brings the
+    // last log lines again only when it changed (the live stream carries
+    // them otherwise).
+    property string _detailsStatus: ""
 
     // ==========================================
     // LIVE STREAMING STATE
@@ -160,15 +187,20 @@ Singleton {
                 root.composeProjects = payload.composeProjects ?? {};
                 root.standaloneContainers = payload.standaloneContainers ?? [];
 
-                // 2. Update new tabs data (Images & Volumes)
-                root.dockerImages = payload.images ?? [];
-                root.dockerVolumes = payload.volumes ?? [];
+                // 2. Images and volumes come only when asked for (or after an
+                // action); a payload without them keeps the last ones.
+                if (payload.images !== undefined)
+                    root.dockerImages = payload.images;
+                if (payload.volumes !== undefined)
+                    root.dockerVolumes = payload.volumes;
 
                 root.errorMessage = payload.error ?? "";
 
                 // 3. Auto-refresh details if the user is actively viewing a container
                 if (root.activeContainerDetails && root.isViewingDetails) {
-                    root.inspectContainer(root.activeContainerDetails.id);
+                    const id = root.activeContainerDetails.id;
+                    const listed = root._listedStatus(id);
+                    root.inspectContainer(id, listed !== root._detailsStatus);
                 }
 
                 root.dataRefreshed();
@@ -178,10 +210,16 @@ Singleton {
                 // this can't be inferred from docker_stats/error alone.
                 root._actionTimeoutTimer.stop();
                 root.actionPending = false;
+                if (!(payload.success ?? false))
+                    root._showActionError(payload.action ?? "", payload.error ?? "");
                 root.actionResult(payload.action_type ?? "", payload.action ?? "", payload.target ?? "", payload.success ?? false);
             } else if (type === "container_details") {
                 if (payload.id !== root._expectedDetailsContainerId)
                     return; // stale — superseded by a newer inspectContainer() call
+                // A refresh without logs keeps the ones fetched before.
+                if (payload.logs === undefined && root.activeContainerDetails?.id === payload.id)
+                    payload.logs = root.activeContainerDetails.logs;
+                root._detailsStatus = payload.status;
                 root.activeContainerDetails = payload;
                 root.dataRefreshed();
             } else if (type === "stream_log") {
@@ -190,14 +228,17 @@ Singleton {
             } else if (type === "stream_stat") {
                 root.liveCpu = payload.CPUPerc;
                 root.liveRam = payload.MemUsage;
-            } else if (type === "error") {
-                // Purely for the error banner's text now — actionPending
-                // is no longer cleared here (that's action_result's job,
-                // see above), since a generic "error" for an unrelated
-                // module/request could otherwise clear a completely
-                // different action's pending state by accident.
-                root.lastActionError = payload.error ?? "Docker action failed";
-                root.lastActionErrorAction = payload.action ?? "";
+            } else if (type === "docker_error") {
+                // Docker's own failures outside an action (details of a
+                // container that is gone, say). Other modules' "error"
+                // messages are not ours and are left alone.
+                if (payload.action === "inspect") {
+                    if (payload.target !== root._expectedDetailsContainerId)
+                        return;
+                    root.isViewingDetails = false;
+                    root.activeContainerDetails = null;
+                }
+                root._showActionError(payload.action ?? "", payload.error ?? "");
             }
         }
 
@@ -224,11 +265,21 @@ Singleton {
         // socket itself drops), never by an unrelated periodic
         // docker_stats.
         root.actionPending = true;
+        root.clearActionError();
+        root._actionTimeoutTimer.interval = actionType === "compose" ? root._composeTimeoutMs : root._actionTimeoutMs;
         root._actionTimeoutTimer.restart();
         SocketService.sendCommand("docker", action, {
             "action_type": actionType,
             "target": target
         });
+        root.actionStarted(actionType, action, target);
+    }
+
+    function runAction(actionType, action, target) {
+        if (actionType === "container")
+            root.containerAction(action, target);
+        else
+            root._dockerAction(actionType, action, target);
     }
 
     function composeAction(action, workingDir) {
@@ -246,8 +297,9 @@ Singleton {
         root._dockerAction("container", action, containerId);
     }
 
-    function imageAction(action, imageId) {
-        root._dockerAction("image", action, imageId);
+    // imageRef is the row's ref: name:tag, or the id of an untagged image.
+    function imageAction(action, imageRef) {
+        root._dockerAction("image", action, imageRef);
     }
 
     // Removes dangling (<none>:<none>) images — daemon-side scope
@@ -272,18 +324,31 @@ Singleton {
     // NAVIGATION & DETAILS
     // ==========================================
 
-    function inspectContainer(containerId) {
+    function inspectContainer(containerId, withLogs) {
         root._expectedDetailsContainerId = containerId;
-        const payload = {
+        SocketService.sendCommand("docker", "inspect_container", {
             "action_type": "container",
-            "target": containerId
-        };
-        SocketService.sendCommand("docker", "inspect_container", payload);
+            "target": containerId,
+            "with_logs": withLogs !== false
+        });
+    }
+
+    // A container's status in the last list, or "" when it isn't there.
+    function _listedStatus(id) {
+        for (const name in root.composeProjects)
+            for (const c of root.composeProjects[name].containers ?? [])
+                if (c.id === id)
+                    return c.status;
+        for (const c of root.standaloneContainers)
+            if (c.id === id)
+                return c.status;
+        return "";
     }
 
     function requestAndNavigate(containerId) {
         root.isViewingDetails = true;
-        root.inspectContainer(containerId);
+        root._detailsStatus = "";
+        root.inspectContainer(containerId, true);
         root.navigateToDetails();
     }
 
@@ -327,9 +392,13 @@ Singleton {
         root._sendStreamCommand();
     }
 
-    function requestDockerStats() {
+    // Containers always; include names what else to bring ("images",
+    // "volumes"), for the tab that shows them.
+    function requestDockerStats(include) {
         root.loading = true;
         root._requestTimeoutTimer.restart();
-        SocketService.sendCommand("docker", "get_stats", {});
+        SocketService.sendCommand("docker", "get_stats", {
+            "include": include ?? []
+        });
     }
 }

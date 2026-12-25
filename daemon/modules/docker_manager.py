@@ -109,20 +109,37 @@ async def _stream_logs(proc, sock) -> None:
 # ── Command handler ───────────────────────────────────────────────────────────
 
 
+# Polls and stream commands come every few seconds; only actions that
+# change something are worth an info line.
+_QUIET = {"get_stats", "inspect_container", "start_stream", "stop_stream"}
+
+
+def _result_target(target, action_type):
+    # A compose target is the whole project the client sent; working_dir is
+    # the part that names it.
+    if action_type == "compose" and isinstance(target, dict):
+        return {"working_dir": target.get("working_dir", "")}
+    return target
+
+
 async def handle_command(action: str, payload: dict, sock) -> None:
     target = payload.get("target")
     action_type = payload.get("action_type", "container")
-    logger.info("Docker · %s · %s → %s", action_type, action, target)
+    log = logger.debug if action in _QUIET else logger.info
+    log("Docker · %s · %s → %s", action_type, action, _result_target(target, action_type))
 
     try:
         match action:
             case "get_stats":
-                stats = await asyncio.to_thread(docker_svc.get_docker_status)
+                include = payload.get("include") or ()
+                stats = await asyncio.to_thread(docker_svc.get_docker_status, include)
                 await sock.send(stats)
 
             case "inspect_container":
                 details = await asyncio.to_thread(
-                    docker_svc.get_container_details, target
+                    docker_svc.get_container_details,
+                    target,
+                    payload.get("with_logs", True),
                 )
                 await sock.send(details)
 
@@ -135,81 +152,43 @@ async def handle_command(action: str, payload: dict, sock) -> None:
             case _:
                 # Container / image / volume / compose actions
                 if action_type == "compose":
-                    success = await docker_svc.docker_action_async(
+                    error = await docker_svc.docker_action_async(
                         action, target, action_type
                     )
                 else:
-                    success = await asyncio.to_thread(
+                    error = await asyncio.to_thread(
                         docker_svc.docker_action, action, target, action_type
                     )
-
-                # Explicit, correlated "this specific action just finished"
-                # message — sent BEFORE the generic stats refresh below, and
-                # deliberately separate from it. The client can't reliably
-                # infer "my action is done" from the next docker_stats that
-                # happens to arrive, because the client also polls get_stats
-                # on its own independent timer — an unrelated periodic poll
-                # response could arrive WHILE this action is still running
-                # and would look identical to a real completion. Carrying
-                # action_type/action/target here lets the client match this
-                # response to the specific action that triggered it, with
-                # no ambiguity, regardless of what else is in flight.
-                #
-                # For compose, `target` is the whole project object the
-                # client sent (working_dir, config_files, a snapshot of its
-                # containers, ...) — only working_dir is a stable
-                # correlation key, so that's all we echo back here rather
-                # than the full (and potentially large/stale) object.
-                result_target = target
-                if action_type == "compose" and isinstance(target, dict):
-                    result_target = {"working_dir": target.get("working_dir", "")}
-
-                await sock.send(
-                    {
-                        "type": "action_result",
-                        "payload": {
-                            "action_type": action_type,
-                            "action": action,
-                            "target": result_target,
-                            "success": success,
-                        },
-                    }
-                )
-
-                if success:
-                    await sock.send(
-                        await asyncio.to_thread(docker_svc.get_docker_status)
-                    )
-                else:
-                    await sock.send(
-                        {
-                            "type": "error",
-                            "payload": {
-                                "action": action,
-                                "error": "Docker action failed",
-                            },
-                        }
-                    )
+                await _send_result(sock, action, target, action_type, error)
+                # Even a failed action may have changed something, such as a
+                # compose up that started half its services.
+                await sock.send(await asyncio.to_thread(docker_svc.get_docker_status))
 
     except Exception as e:
         logger.error("Docker command error [%s]: %s", action, e)
-        exc_target = target
-        if action_type == "compose" and isinstance(target, dict):
-            exc_target = {"working_dir": target.get("working_dir", "")}
-        await sock.send(
-            {
-                "type": "action_result",
-                "payload": {
-                    "action_type": action_type,
-                    "action": action,
-                    "target": exc_target,
-                    "success": False,
-                },
-            }
-        )
-        await sock.send(
-            {
-                "type": "error",
-                "payload": {"action": action, "error": str(e)},
-            }
-        )
+        if action in _QUIET:
+            await sock.send(
+                {
+                    "type": "docker_error",
+                    "payload": {"action": action, "target": "", "error": str(e)},
+                }
+            )
+        else:
+            await _send_result(sock, action, target, action_type, str(e) or "failed")
+
+
+async def _send_result(sock, action, target, action_type, error: str) -> None:
+    """The one answer to an action: the client matches it to the button that
+    asked by action_type, action and target. error is "" on success."""
+    await sock.send(
+        {
+            "type": "action_result",
+            "payload": {
+                "action_type": action_type,
+                "action": action,
+                "target": _result_target(target, action_type),
+                "success": not error,
+                "error": error,
+            },
+        }
+    )

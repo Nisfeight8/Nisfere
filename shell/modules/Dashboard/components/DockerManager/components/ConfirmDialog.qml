@@ -3,59 +3,76 @@ import QtQuick.Layouts
 import qs.core
 import qs.services
 
-// Generalized from a container-only modal — itemKind picks which
-// DockerService action to call and what label to show, so
-// containers/images/volumes all share this one component instead of
-// three near-identical copies. Lives in shared/ for exactly that
-// reason.
+// Asks before something that can't be undone. Opened by
+// DockerService.askConfirm() from any row; Enter confirms, Esc cancels
+// (DockerManager routes the keys here while it is open).
 Rectangle {
     id: root
 
     property real uiScale: 1.0
-
-    property string itemId: ""
-    property string itemName: ""
-    property string itemKind: "container" // "container" | "image" | "volume"
     property bool isOpen: false
+    property string title: ""
+    property string text: ""
+    property string confirmLabel: "Delete"
+    // What Confirm runs: [actionType, action, target].
+    property var _action: null
 
-    function close() {
-        isOpen = false;
+    function cancel() {
+        root.isOpen = false;
+        root._action = null;
     }
-    function open() {
-        isOpen = true;
+    function confirm() {
+        const a = root._action;
+        root.cancel();
+        if (a)
+            DockerService.runAction(a[0], a[1], a[2]);
     }
 
-    readonly property string _kindLabel: itemKind === "image" ? "image" : itemKind === "volume" ? "volume" : "container"
-
-    function _confirmDelete() {
-        if (itemKind === "image")
-            DockerService.imageAction("delete", itemId);
-        else if (itemKind === "volume")
-            DockerService.volumeAction("delete", itemId);
-        else
-            DockerService.containerAction("delete", itemId);
-        root.close();
+    Connections {
+        target: DockerService
+        function onConfirmRequested(title, text, confirmLabel, actionType, action, target) {
+            root.title = title;
+            root.text = text;
+            root.confirmLabel = confirmLabel || "Delete";
+            root._action = [actionType, action, target];
+            root.isOpen = true;
+        }
     }
 
     anchors.fill: parent
-    border.color: Theme.borderColor
-    border.width: Theme.widgetBorderWidth
-    color: Theme.popupColor
-    radius: Math.max(0, Theme.radius - 2)
+    color: Qt.rgba(0, 0, 0, 0.35)
+    radius: Theme.radius
     visible: isOpen
+    z: 100
+
+    // Takes the pointer, so the list under the dialog can't be used; a
+    // click beside the box cancels.
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+        onClicked: root.cancel()
+        onWheel: wheel => wheel.accepted = true
+    }
 
     Rectangle {
-        id: modalBox
-
         anchors.centerIn: parent
         border.color: Theme.borderColor
         border.width: Theme.widgetBorderWidth
         color: Theme.background
-        height: 180 * root.uiScale
-        radius: Math.max(0, Theme.radius - 2)
-        width: 340 * root.uiScale
+        implicitHeight: box.implicitHeight + 32 * root.uiScale
+        radius: Theme.radius
+        width: 380 * root.uiScale
+
+        // Clicks inside the box don't reach the backdrop's cancel.
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+        }
 
         ColumnLayout {
+            id: box
             anchors.fill: parent
             anchors.margins: 16 * root.uiScale
             spacing: 12 * root.uiScale
@@ -63,26 +80,25 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 color: Theme.color1
+                elide: Text.ElideRight
                 font.bold: true
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontTitle * root.uiScale
-                text: "Delete " + root._kindLabel + "?"
+                text: root.title
             }
             Text {
                 Layout.fillWidth: true
                 color: Theme.foreground
                 font.family: Theme.fontName
                 font.pixelSize: Theme.fontCaption * root.uiScale
-                text: "Are you sure you want to delete\n<b>" + root.itemName + "</b>?"
-                textFormat: Text.RichText
-                wrapMode: Text.WordWrap
-            }
-            Item {
-                Layout.fillHeight: true
+                text: root.text
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
             }
 
             RowLayout {
                 Layout.fillWidth: true
+                Layout.topMargin: 4 * root.uiScale
                 spacing: 8 * root.uiScale
 
                 Rectangle {
@@ -112,14 +128,14 @@ Rectangle {
                         cursorShape: Qt.PointingHandCursor
                     }
                     TapHandler {
-                        onTapped: root.close()
+                        onTapped: root.cancel()
                     }
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     border.color: Theme.color1
                     border.width: Theme.hoverBorderWidth
-                    color: deleteHover.hovered ? Theme.hoverFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.28)) : Theme.buttonFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.15))
+                    color: confirmHover.hovered ? Theme.hoverFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.28)) : Theme.buttonFill(Theme.color1, Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.15))
                     height: 36 * root.uiScale
                     radius: Theme.radiusButton
 
@@ -135,14 +151,14 @@ Rectangle {
                         font.bold: true
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: "Delete"
+                        text: root.confirmLabel
                     }
                     HoverHandler {
-                        id: deleteHover
+                        id: confirmHover
                         cursorShape: Qt.PointingHandCursor
                     }
                     TapHandler {
-                        onTapped: root._confirmDelete()
+                        onTapped: root.confirm()
                     }
                 }
             }

@@ -73,8 +73,7 @@ Rectangle {
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            // Standalone rows do not open by click either.
-            if (at >= 0 && !(DockerService.standaloneContainers ?? []).some(c => c.id === currentId))
+            if (at >= 0)
                 DockerService.requestAndNavigate(currentId);
             return true;
         default:
@@ -173,43 +172,8 @@ Rectangle {
             }
         }
 
-        // 2. Error banner — shows either a structural/connection-level
-        // issue (errorMessage, from the docker_stats payload itself)
-        // or the most recent failed ACTION (lastActionError — e.g. a
-        // stop/restart that failed), whichever is present.
-        // lastActionError clears automatically on the next successful
-        // docker_stats (every 3s via the refresh timer), so this is
-        // self-clearing without needing an explicit dismiss button.
-        Rectangle {
-            Layout.fillWidth: true
-            border.color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.40)
-            border.width: 1
-            color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
-            height: 30 * root.uiScale
-            radius: Theme.radiusMedium * root.uiScale
-            visible: DockerService.errorMessage !== "" || DockerService.lastActionError !== ""
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12 * root.uiScale
-                anchors.rightMargin: 12 * root.uiScale
-                spacing: 6 * root.uiScale
-
-                LucideIcon {
-                    icon: "triangle-alert"
-                    size: 13 * root.uiScale
-                    color: Theme.color1
-                }
-                Text {
-                    Layout.fillWidth: true
-                    color: Theme.color1
-                    elide: Text.ElideRight
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    text: DockerService.errorMessage !== "" ? DockerService.errorMessage : (DockerService.lastActionErrorAction + ": " + DockerService.lastActionError)
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
+        ErrorBanner {
+            uiScale: root.uiScale
         }
 
         EmptyState {

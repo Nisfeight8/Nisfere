@@ -44,12 +44,12 @@ Rectangle {
         if (details.status === "running") {
             DockerService.startStream(details.id, details.logs);
         } else {
+            // A stopped container's last lines, also after it stopped while
+            // shown (the details are fetched again with logs then).
             DockerService.stopStream();
-            if (DockerService.liveLogs === "") {
-                DockerService.liveLogs = details.logs || "No logs available";
-                DockerService.liveCpu = "0%";
-                DockerService.liveRam = "0B";
-            }
+            DockerService.liveLogs = details.logs || "No logs available";
+            DockerService.liveCpu = "0%";
+            DockerService.liveRam = "0B";
         }
     }
 
@@ -112,12 +112,14 @@ Rectangle {
                 Text {
                     color: Theme.foreground
                     font.bold: true
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontHeading * root.uiScale
                     text: root.details ? root.details.name : ""
                 }
                 Text {
                     color: Theme.foregroundAlt
                     elide: Text.ElideRight
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontCaption * root.uiScale
                     text: "Image: " + (root.details ? root.details.image : "")
                     width: parent.width
@@ -190,6 +192,7 @@ Rectangle {
 
                 Text {
                     color: Theme.color4
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: "Status: " + (root.details ? root.details.status : "")
                 }
@@ -204,6 +207,7 @@ Rectangle {
                 Text {
                     color: Theme.color10
                     font.bold: true
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: "CPU: " + DockerService.liveCpu
                 }
@@ -215,6 +219,7 @@ Rectangle {
                 Text {
                     color: Theme.color11
                     font.bold: true
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: "RAM: " + DockerService.liveRam
                 }
@@ -239,6 +244,23 @@ Rectangle {
                 id: logScroll
                 uiScale: root.uiScale
 
+                // Follows new lines only while already at the end, so
+                // reading further up isn't pulled back down.
+                property bool following: true
+                property bool _pinning: false
+                function _pin() {
+                    _pinning = true;
+                    contentY = Math.max(0, contentHeight - height);
+                    _pinning = false;
+                }
+                // Any scroll but our own (wheel, drag, scrollbar) decides.
+                onContentYChanged: if (!_pinning)
+                    following = contentY >= contentHeight - height - 4
+                onContentHeightChanged: if (following)
+                    _pin()
+                onHeightChanged: if (following)
+                    _pin()
+
                 anchors.fill: parent
                 anchors.margins: 10 * root.uiScale
                 clip: true
@@ -254,13 +276,6 @@ Rectangle {
                     text: DockerService.liveLogs
                     width: parent.width
                     wrapMode: Text.WrapAnywhere
-
-                    onTextChanged: {
-                        logText.cursorPosition = logText.text.length;
-                        if (logScroll.ScrollBar.vertical.size < 1.0) {
-                            logScroll.ScrollBar.vertical.position = 1.0 - logScroll.ScrollBar.vertical.size;
-                        }
-                    }
                 }
             }
         }

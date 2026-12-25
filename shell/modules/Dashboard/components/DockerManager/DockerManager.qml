@@ -5,6 +5,7 @@ import qs.services
 import "containers"
 import "images"
 import "volumes"
+import "components"
 
 Rectangle {
     id: root
@@ -29,6 +30,15 @@ Rectangle {
     }
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier;
+        if (confirmDialog.isOpen) {
+            // The dialog owns the keys while it asks.
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                confirmDialog.confirm();
+            else if (event.key === Qt.Key_Escape)
+                confirmDialog.cancel();
+            event.accepted = true;
+            return;
+        }
         if (event.key === Qt.Key_Escape) {
             if (currentTab === 0 && DockerService.isViewingDetails) {
                 DockerService.isViewingDetails = false;
@@ -49,24 +59,34 @@ Rectangle {
             imagesLoaded = true;
         if (currentTab === 2)
             volumesLoaded = true;
+        _refresh();
+    }
+
+    // Containers on every poll; images or volumes only while their tab is
+    // open, since fetching them costs far more than the container list.
+    function _refresh() {
+        DockerService.requestDockerStats(currentTab === 1 ? ["images"] : currentTab === 2 ? ["volumes"] : []);
     }
 
     color: "transparent"
 
-    Component.onCompleted: DockerService.requestDockerStats()
+    Component.onCompleted: _refresh()
 
     Timer {
         id: dockerRefreshTimer
         interval: 3000
         running: true
         repeat: true
-        onTriggered: DockerService.requestDockerStats()
+        onTriggered: root._refresh()
     }
     Component.onDestruction: dockerRefreshTimer.stop()
 
     ColumnLayout {
         id: mainColumn
         anchors.fill: parent
+        // Off while the dialog asks: a TapHandler under it would otherwise
+        // take the same click (a row opening its details, say).
+        enabled: !confirmDialog.isOpen
         spacing: 10 * root.uiScale
 
         RowLayout {
@@ -145,7 +165,7 @@ Rectangle {
                 active: imagesLoaded
                 sourceComponent: Component {
                     ImagesWidget {
-                        // uiScale: root.uiScale
+                        uiScale: root.uiScale
                     }
                 }
             }
@@ -156,10 +176,15 @@ Rectangle {
                 active: volumesLoaded
                 sourceComponent: Component {
                     VolumesWidget {
-                        // uiScale: root.uiScale
+                        uiScale: root.uiScale
                     }
                 }
             }
         }
+    }
+
+    ConfirmDialog {
+        id: confirmDialog
+        uiScale: root.uiScale
     }
 }

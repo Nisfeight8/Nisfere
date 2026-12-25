@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     property real uiScale: 1.0
-    required property var img // {id, name, tag, size}
+    required property var img // {id, ref, name, tag, size}
 
     // True while THIS row's own delete is in flight. Cleared via the
     // explicit actionResult signal (see DockerService.qml), matched
@@ -19,9 +19,13 @@ Rectangle {
     Connections {
         target: DockerService
         function onActionResult(actionType, action, target, success) {
-            if (actionType === "image" && action === "delete" && target === root.img.id) {
+            if (actionType === "image" && action === "delete" && target === root.img.ref) {
                 root.deleting = false;
             }
+        }
+        function onActionStarted(actionType, action, target) {
+            if (actionType === "image" && action === "delete" && target === root.img.ref)
+                root.deleting = true;
         }
     }
 
@@ -73,13 +77,9 @@ Rectangle {
             tooltipText: "Delete"
             spinning: root.deleting
             enabled: !root.deleting
-            // No confirm dialog — deletes immediately on tap, spinner
-            // on this button covers the whole round trip (see the
-            // Connections block above for when it clears).
-            onTapped: {
-                root.deleting = true;
-                DockerService.imageAction("delete", root.img.id);
-            }
+            // Removes this tag only; the image goes when its last tag does.
+            // Docker refuses an image a container still uses.
+            onTapped: DockerService.askConfirm("Delete image?", root.img.tag === "<none>" ? "The untagged image " + root.img.id + " is removed." : root.img.ref + " is removed. Other tags of the same image stay.", "Delete", "image", "delete", root.img.ref)
         }
     }
 }

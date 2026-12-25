@@ -14,7 +14,6 @@ Rectangle {
     // repoPath and SearchResultRow's modelData elsewhere in this
     // shell.
     required property var cd
-    property bool isStandalone: false
     // The list page that keeps the highlighted row; keys and the
     // pointer light the same one.
     property var listPage: null
@@ -59,6 +58,10 @@ Rectangle {
             if (actionType === "container" && target === root.cd.id) {
                 root.pendingAction = "";
             }
+        }
+        function onActionStarted(actionType, action, target) {
+            if (actionType === "container" && target === root.cd.id)
+                root.pendingAction = action;
         }
     }
 
@@ -168,7 +171,6 @@ Rectangle {
 
             HoverHandler {
                 id: rowHover
-                enabled: !root.isStandalone
                 cursorShape: Qt.PointingHandCursor
                 onHoveredChanged: {
                     if (!root.listPage)
@@ -180,7 +182,6 @@ Rectangle {
                 }
             }
             TapHandler {
-                enabled: !root.isStandalone
                 onTapped: DockerService.requestAndNavigate(root.cd.id)
             }
         }
@@ -243,12 +244,7 @@ Rectangle {
                 enabled: root.pendingAction === ""
                 spinning: root.pendingAction === "delete"
                 tooltipText: "Delete"
-                // No confirm dialog and no bubbled-up signal anymore —
-                // deletes immediately on tap, same as Volumes/Images.
-                onTapped: {
-                    root.pendingAction = "delete";
-                    DockerService.containerAction("delete", cd.id);
-                }
+                onTapped: DockerService.askConfirm("Delete container?", root.cd.name + " is stopped if it runs, then removed with its anonymous volumes.", "Delete", "container", "delete", root.cd.id)
             }
         }
     }

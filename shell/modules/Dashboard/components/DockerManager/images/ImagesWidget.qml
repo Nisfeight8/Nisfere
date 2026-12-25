@@ -29,6 +29,10 @@ Rectangle {
                 root.pruning = false;
             }
         }
+        function onActionStarted(actionType, action, target) {
+            if (actionType === "image" && action === "prune")
+                root.pruning = true;
+        }
     }
 
     color: "transparent"
@@ -85,45 +89,13 @@ Rectangle {
                     uiScale: root.uiScale
                     Layout.preferredWidth: 150 * root.uiScale
                     Layout.preferredHeight: 36 * root.uiScale
-                    onTapped: {
-                        root.pruning = true;
-                        DockerService.pruneImages();
-                    }
+                    onTapped: DockerService.askConfirm("Clean up images?", "Removes dangling images: the untagged ones no container uses.", "Clean up", "image", "prune", "")
                 }
             }
         }
 
-        // 2. Error banner — same pattern as ContainerListPage
-        Rectangle {
-            Layout.fillWidth: true
-            border.color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.40)
-            border.width: 1
-            color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
-            height: 30 * root.uiScale
-            radius: Theme.radiusMedium * root.uiScale
-            visible: DockerService.errorMessage !== "" || DockerService.lastActionError !== ""
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12 * root.uiScale
-                anchors.rightMargin: 12 * root.uiScale
-                spacing: 6 * root.uiScale
-
-                LucideIcon {
-                    icon: "triangle-alert"
-                    size: 13 * root.uiScale
-                    color: Theme.color1
-                }
-                Text {
-                    Layout.fillWidth: true
-                    color: Theme.color1
-                    elide: Text.ElideRight
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    text: DockerService.errorMessage !== "" ? DockerService.errorMessage : (DockerService.lastActionErrorAction + ": " + DockerService.lastActionError)
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
+        ErrorBanner {
+            uiScale: root.uiScale
         }
 
         EmptyState {

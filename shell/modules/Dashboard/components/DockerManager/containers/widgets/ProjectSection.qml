@@ -40,6 +40,10 @@ Column {
                 root.pendingAction = "";
             }
         }
+        function onActionStarted(actionType, action, target) {
+            if (actionType === "compose" && target && target.working_dir === root.proj.working_dir)
+                root.pendingAction = action;
+        }
     }
 
     spacing: 2 * root.uiScale
@@ -97,12 +101,14 @@ Column {
                 Text {
                     color: Theme.color4
                     font.bold: true
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: root.proj.name
                 }
                 Text {
                     color: Theme.foregroundAlt
                     elide: Text.ElideMiddle
+                    font.family: Theme.fontName
                     font.pixelSize: Theme.fontCaption * root.uiScale
                     text: root.proj.working_dir || "—"
                     width: 170 * root.uiScale
@@ -111,6 +117,7 @@ Column {
             Text {
                 color: root.projRunning === root.proj.containers.length ? Theme.color10 : root.projRunning === 0 ? Theme.foregroundAlt : Theme.color3
                 font.bold: true
+                font.family: Theme.fontName
                 font.pixelSize: Theme.fontCaption * root.uiScale
                 text: root.projRunning + "/" + root.proj.containers.length
             }
@@ -174,10 +181,7 @@ Column {
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "down"
                     tooltipText: "Tear down project"
-                    onTapped: {
-                        root.pendingAction = "down";
-                        DockerService.composeAction("down", root.proj);
-                    }
+                    onTapped: DockerService.askConfirm("Tear down " + root.proj.name + "?", "docker compose down stops and removes the project's containers and networks. Named volumes are kept.", "Tear down", "compose", "down", root.proj)
                 }
             }
         }
@@ -201,7 +205,6 @@ Column {
                 cd: modelData
                 width: parent.width - 10 * root.uiScale
                 x: 10 * root.uiScale
-                isStandalone: false
             }
         }
     }

@@ -23,6 +23,10 @@ Rectangle {
                 root.deleting = false;
             }
         }
+        function onActionStarted(actionType, action, target) {
+            if (actionType === "volume" && action === "delete" && target === root.vol.name)
+                root.deleting = true;
+        }
     }
 
     border.color: Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.40)
@@ -75,13 +79,7 @@ Rectangle {
             tooltipText: "Delete"
             spinning: root.deleting
             enabled: !root.deleting
-            // No confirm dialog — deletes immediately on tap, spinner
-            // on this button covers the whole round trip (see the
-            // Connections block above for when it clears).
-            onTapped: {
-                root.deleting = true;
-                DockerService.volumeAction("delete", root.vol.name);
-            }
+            onTapped: DockerService.askConfirm("Delete volume?", root.vol.name + " and all the data in it are removed. Docker refuses a volume a container still uses.", "Delete", "volume", "delete", root.vol.name)
         }
     }
 }
