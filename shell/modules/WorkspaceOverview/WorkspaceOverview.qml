@@ -33,8 +33,45 @@ Item {
     readonly property bool livePreviews: ShellState.overviewLivePreviews
     property real tileGap: 12
 
-    property int draggingTargetWorkspace: -1
-    property int draggingFromWorkspace: -1
+    // What a dragged window would go to, and where it came from, as
+    // Hyprland names workspaces ("3", "special:magic"); "" for none.
+    property string draggingTarget: ""
+    property string draggingFrom: ""
+    readonly property alias dragLayer: dragLayer
+
+    // A window's workspace, as WorkspaceTile.target names it.
+    function keyOf(win) {
+        const ws = win?.workspace;
+        if (!ws)
+            return "";
+        return (ws.name ?? "").startsWith("special:") ? ws.name : String(ws.id);
+    }
+
+    // The tiles a window can be dropped on.
+    property var _tiles: []
+    function registerTile(tile) {
+        _tiles = _tiles.concat([tile]);
+    }
+    function unregisterTile(tile) {
+        _tiles = _tiles.filter(t => t !== tile);
+    }
+    function targetAt(globalX, globalY) {
+        for (const t of _tiles) {
+            const p = t.mapFromItem(null, globalX, globalY);
+            if (p.x >= 0 && p.y >= 0 && p.x <= t.width && p.y <= t.height)
+                return t.target;
+        }
+        return "";
+    }
+
+    // The scratchpad (SUPER+S) always, so a window can be dropped in it,
+    // and any other special workspace that has windows.
+    readonly property string scratchpad: "special:magic"
+    readonly property var specialWorkspaces: {
+        const names = HyprlandData.windowList.map(w => w.workspace?.name ?? "").filter(n => n.startsWith("special:") && n !== root.scratchpad);
+        return [root.scratchpad].concat([...new Set(names)].sort());
+    }
+    readonly property string activeSpecial: HyprlandData.monitorSpecialWorkspaceByName[root.screenName] ?? ""
 
     // ── Monitor Context ────────────────────────────────────────────────────
     readonly property HyprlandMonitor monitor: {
@@ -128,8 +165,8 @@ Item {
             topMargin: 20
             horizontalCenter: parent.horizontalCenter
         }
-        implicitWidth: grid.implicitWidth + 32
-        implicitHeight: grid.implicitHeight + 32
+        implicitWidth: column.implicitWidth + 32
+        implicitHeight: column.implicitHeight + 32
 
         Surface {
             anchors.fill: parent
@@ -149,137 +186,87 @@ Item {
             opacity: 0.4
         }
 
-        GridLayout {
-            id: grid
+        ColumnLayout {
+            id: column
             anchors.centerIn: parent
-            columns: root.columns
-            rowSpacing: root.tileGap
-            columnSpacing: root.tileGap
+            spacing: root.tileGap
 
-            Repeater {
-                // Not rows * columns: the last row can be shorter.
-                model: root.workspacesShown
+            GridLayout {
+                id: grid
+                columns: root.columns
+                rowSpacing: root.tileGap
+                columnSpacing: root.tileGap
 
-                Rectangle {
-                    id: wsTile
-                    required property int index
-                    readonly property int workspaceId: root.baseWorkspaceId + index
-                    readonly property bool isActive: (root.monitor?.activeWorkspace?.id ?? -1) === workspaceId
+                Repeater {
+                    // Not rows * columns: the last row can be shorter.
+                    model: root.workspacesShown
 
-                    Layout.preferredWidth: root.tileWidth
-                    Layout.preferredHeight: root.tileHeight
-                    radius: Theme.radius
-                    color: Theme.backgroundAlt
-                    border.width: Theme.widgetBorderWidth + (isActive ? 1 : 0)
-                    border.color: (root.draggingTargetWorkspace === wsTile.workspaceId) ? Theme.selected : isActive ? Theme.selected : Theme.borderColor
-                    clip: true
+                    WorkspaceTile {
+                        required property int index
+                        readonly property int workspaceId: root.baseWorkspaceId + index
 
-                    Behavior on border.color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    readonly property int windowCount: HyprlandData.windowList.filter(w => (w.workspace?.id ?? -1) === wsTile.workspaceId).length
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: wsTile.windowCount === 0
-                        text: wsTile.workspaceId
-                        color: Theme.foreground
-                        opacity: 0.35
-                        font.family: Theme.fontName
-                        font.pixelSize: Math.min(root.tileWidth, root.tileHeight) * 0.4
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
+                        Layout.preferredWidth: root.tileWidth
+                        Layout.preferredHeight: root.tileHeight
+                        overview: root
+                        target: String(workspaceId)
+                        isActive: (root.monitor?.activeWorkspace?.id ?? -1) === workspaceId
+                        onActivated: {
                             ShellState.overviewOpen = false;
-                            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${wsTile.workspaceId}" })`);
+                            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspaceId}" })`);
                         }
                     }
+                }
+            }
 
-                    Repeater {
-                        model: ScriptModel {
-                            values: ToplevelManager.toplevels.values.filter(t => {
-                                const addr = `0x${t.HyprlandToplevel.address}`;
-                                const win = HyprlandData.windowByAddress[addr];
-                                return (win?.workspace?.id ?? -1) === wsTile.workspaceId;
-                            }).sort((a, b) => {
-                                const winA = HyprlandData.windowByAddress[`0x${a.HyprlandToplevel.address}`];
-                                const winB = HyprlandData.windowByAddress[`0x${b.HyprlandToplevel.address}`];
-                                const floatA = winA?.floating ?? false;
-                                const floatB = winB?.floating ?? false;
-                                if (floatA !== floatB)
-                                    return floatA ? 1 : -1;
-                                return 0;
-                            })
+            InfoDivider {}
+
+            SectionLabel {
+                text: "Special"
+            }
+
+            GridLayout {
+                columns: root.columns
+                rowSpacing: root.tileGap
+                columnSpacing: root.tileGap
+
+                Repeater {
+                    model: root.specialWorkspaces
+
+                    // The name under the tile, where it hides no window.
+                    ColumnLayout {
+                        id: specialItem
+                        required property string modelData
+                        readonly property string _name: modelData.slice("special:".length)
+                        readonly property bool _active: root.activeSpecial === modelData
+
+                        spacing: 4
+
+                        WorkspaceTile {
+                            Layout.preferredWidth: root.tileWidth
+                            // Only the scratchpad, empty: a strip to drop on.
+                            Layout.preferredHeight: root.specialWorkspaces.length === 1 && windowCount === 0 ? root.tileHeight * 0.4 : root.tileHeight
+                            overview: root
+                            target: specialItem.modelData
+                            label: specialItem.modelData === root.scratchpad ? "Scratchpad" : specialItem._name
+                            special: true
+                            isActive: specialItem._active
+                            onActivated: {
+                                ShellState.overviewOpen = false;
+                                Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${specialItem._name}")`);
+                            }
                         }
-
-                        delegate: WorkspaceOverviewWindow {
-                            id: winTile
-                            required property var modelData
-                            readonly property string address: `0x${modelData.HyprlandToplevel.address}`
-
-                            toplevel: modelData
-                            windowData: HyprlandData.windowByAddress[address]
-                            tileScale: root.tileScale
-
-                            xOffset: (-root.reserved[0] - (root.monitorData?.x ?? 0)) * root.tileScale
-                            yOffset: (-root.reserved[1] - (root.monitorData?.y ?? 0)) * root.tileScale
-                            previewsEnabled: root.previewsEnabled
-                            live: root.livePreviews
-
-                            property Item homeParent: null
-                            Component.onCompleted: homeParent = winTile.parent
-
-                            onPressedAt: (gx, gy) => {
-                                root.draggingFromWorkspace = wsTile.workspaceId;
-                                const mapped = winTile.mapToItem(dragLayer, 0, 0);
-                                winTile.parent = dragLayer;
-                                winTile.x = mapped.x;
-                                winTile.y = mapped.y;
-                            }
-
-                            onReleased: {
-                                const target = root.draggingTargetWorkspace;
-                                const from = root.draggingFromWorkspace;
-                                root.draggingTargetWorkspace = -1;
-                                root.draggingFromWorkspace = -1;
-
-                                winTile.parent = winTile.homeParent;
-
-                                if (target !== -1 && target !== from) {
-                                    Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${target}", follow = false, window = "address:${winTile.address}" })`);
-                                } else {
-                                    winTile.x = winTile.initX;
-                                    winTile.y = winTile.initY;
-                                }
-                            }
-                            onDraggedTo: (gx, gy) => {
-                                const pt = grid.mapFromItem(null, gx, gy);
-                                const cellW = root.tileWidth + root.tileGap;
-                                const cellH = root.tileHeight + root.tileGap;
-
-                                const col = Math.floor(pt.x / cellW);
-                                const row = Math.floor(pt.y / cellH);
-
-                                if (row < 0 || row >= root.rows || col < 0 || col >= root.columns || row * root.columns + col >= root.workspacesShown) {
-                                    root.draggingTargetWorkspace = -1;
-                                    return;
-                                }
-
-                                const withinX = pt.x - col * cellW;
-                                const withinY = pt.y - row * cellH;
-                                if (withinX > root.tileWidth || withinY > root.tileHeight) {
-                                    root.draggingTargetWorkspace = -1;
-                                    return;
-                                }
-
-                                root.draggingTargetWorkspace = root.baseWorkspaceId + (row * root.columns) + col;
-                            }
+                        Text {
+                            Layout.preferredWidth: root.tileWidth
+                            // An empty tile already shows its name.
+                            visible: HyprlandData.windowList.some(w => root.keyOf(w) === specialItem.modelData)
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            text: specialItem.modelData === root.scratchpad ? "Scratchpad" : specialItem._name
+                            color: specialItem._active ? Theme.selected : Theme.foreground
+                            opacity: specialItem._active ? 1 : 0.6
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption
+                            font.bold: specialItem._active
                         }
                     }
                 }
