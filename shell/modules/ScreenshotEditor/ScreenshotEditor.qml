@@ -411,7 +411,7 @@ Variants {
                 required property var modelData
                 width: 10
                 height: 10
-                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall / 2
+                radius: Theme.roundEnds(width)
                 x: ed.selOnScreen.x + ed.selOnScreen.width * modelData[0] - 5
                 y: ed.selOnScreen.y + ed.selOnScreen.height * modelData[1] - 5
                 color: Theme.background
@@ -427,7 +427,7 @@ Variants {
             y: ed.selOnScreen.y > 34 ? ed.selOnScreen.y - 30 : ed.selOnScreen.y + 6
             width: sizeText.implicitWidth + 16
             height: 24
-            radius: Theme.style.pillButtons ? 12 : Theme.radiusSmall
+            radius: Theme.roundEnds(height)
             color: Theme.background
             Text {
                 id: sizeText
@@ -669,7 +669,7 @@ Variants {
             anchors.centerIn: parent
             width: hint.implicitWidth + 36
             height: hint.implicitHeight + 22
-            radius: Theme.style.pillButtons ? height / 2 : Theme.radius
+            radius: Theme.roundEnds(height)
             color: Theme.background
             border.width: Theme.widgetBorderWidth
             border.color: Theme.borderColor
@@ -694,7 +694,7 @@ Variants {
             y: fitsBelow ? ed.selOnScreen.y + ed.selOnScreen.height + gap : fitsAbove ? ed.selOnScreen.y - gap - height : ed.selOnScreen.y + ed.selOnScreen.height - height - gap
             width: bar.implicitWidth + 16
             height: bar.implicitHeight + 12
-            radius: Theme.style.pillButtons ? height / 2 : Theme.radius
+            radius: Theme.roundEnds(height)
             color: Theme.background
             border.width: Theme.widgetBorderWidth
             border.color: Theme.borderColor
@@ -774,34 +774,16 @@ Variants {
                 // Colors.
                 Repeater {
                     model: ed.colors
-                    Item {
+                    ColorSwatch {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 26
-                        height: 34
-                        Rectangle {
-                            anchors.centerIn: parent
-                            readonly property bool on: ed.color === parent.modelData
-                            width: on ? 22 : 18
-                            height: width
-                            radius: width / 2
-                            color: parent.modelData
-                            border.width: on ? Theme.strongBorderWidth : Theme.widgetBorderWidth
-                            border.color: on ? Theme.foreground : Theme.borderColor
-                            Behavior on width {
-                                NumberAnimation {
-                                    duration: 120
-                                }
-                            }
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                ed.color = parent.modelData;
-                                if (ed.typing)
-                                    textInput.forceActiveFocus();
-                            }
+                        size: 26
+                        swatch: modelData
+                        selected: ed.color === modelData
+                        onTapped: {
+                            ed.color = modelData;
+                            if (ed.typing)
+                                textInput.forceActiveFocus();
                         }
                     }
                 }
@@ -813,7 +795,7 @@ Variants {
                     height: 34
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
+                        radius: Theme.roundEnds(width)
                         color: sizeArea.containsMouse ? Qt.alpha(Theme.selected, 0.15) : "transparent"
                     }
                     Rectangle {

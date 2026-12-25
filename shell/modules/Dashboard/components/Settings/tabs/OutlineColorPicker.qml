@@ -38,58 +38,16 @@ RowLayout {
     Repeater {
         model: root._names
 
-        // The ring shows the selected one, so it stays visible whatever
-        // the color inside it.
-        Rectangle {
-            id: swatch
+        ColorSwatch {
             required property string modelData
             readonly property bool isAuto: modelData === "auto"
-            readonly property bool isSelected: StyleSettings.outlineColor === modelData
 
-            Layout.preferredWidth: 28 * root.uiScale
-            Layout.preferredHeight: 28 * root.uiScale
-            radius: width / 2
-            color: "transparent"
-            border.width: Theme.strongBorderWidth
-            border.color: isSelected ? Theme.foreground : "transparent"
-            scale: tap.pressed ? 0.9 : hover.hovered ? 1.1 : 1
-
-            Behavior on scale {
-                Anim {
-                    type: Anim.Press
-                }
-            }
-
-            Rectangle {
-                anchors.centerIn: parent
-                width: 18 * root.uiScale
-                height: width
-                radius: width / 2
-                color: swatch.isAuto ? "transparent" : Theme[swatch.modelData]
-                border.width: swatch.isAuto ? 1 : 0
-                border.color: Theme.foregroundAlt
-
-                LucideIcon {
-                    anchors.centerIn: parent
-                    visible: swatch.isAuto
-                    icon: "sparkles"
-                    size: 10 * root.uiScale
-                    color: Theme.foreground
-                }
-            }
-
-            HoverHandler {
-                id: hover
-                cursorShape: Qt.PointingHandCursor
-            }
-            TapHandler {
-                id: tap
-                onTapped: ThemeActions.setOutlineColor(swatch.modelData)
-            }
-            StyledToolTip {
-                visible: hover.hovered
-                text: swatch.isAuto ? "From the theme" : swatch.modelData === "selected" ? "Accent" : swatch.modelData === "foreground" ? "Text" : "Color " + swatch.modelData.slice(5)
-            }
+            uiScale: root.uiScale
+            swatch: isAuto ? "transparent" : Theme[modelData]
+            icon: isAuto ? "sparkles" : ""
+            selected: StyleSettings.outlineColor === modelData
+            tooltipText: isAuto ? "From the theme" : modelData === "selected" ? "Accent" : modelData === "foreground" ? "Text" : "Color " + modelData.slice(5)
+            onTapped: ThemeActions.setOutlineColor(modelData)
         }
     }
 }

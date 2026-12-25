@@ -67,6 +67,7 @@ MaterialShape 1.0 MaterialShape.qml
 GridNav 1.0 GridNav.js
 Calc 1.0 Calc.js
 Card 1.0 Card.qml
+ColorSwatch 1.0 ColorSwatch.qml
 Tag 1.0 Tag.qml
 RowAction 1.0 RowAction.qml
 FieldFrame 1.0 FieldFrame.qml
@@ -86,6 +87,7 @@ Avatar 1.0 Avatar.qml
 RoundImage 1.0 RoundImage.qml
 NotificationIcon 1.0 NotificationIcon.qml
 IconDisc 1.0 IconDisc.qml
+LevelBar 1.0 LevelBar.qml
 TitleCard 1.0 TitleCard.qml
 StatCard 1.0 StatCard.qml
 ChoiceButtons 1.0 ChoiceButtons.qml

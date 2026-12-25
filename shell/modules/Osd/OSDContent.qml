@@ -48,33 +48,13 @@ Item {
         spacing: 14 * content.uiScale
 
         // ── Icon badge (or countdown number) ──────────────────────────
-        Rectangle {
+        IconDisc {
             Layout.alignment: Qt.AlignVCenter
-            width: 42 * content.uiScale
-            height: 42 * content.uiScale
-            radius: Theme.roundEnds(width)
-            color: Theme.backgroundAlt
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-
-            LucideIcon {
-                anchors.centerIn: parent
-                icon: content.osdIconName
-                size: 20 * content.uiScale
-                color: content.osdMutedFlag ? Theme.foreground : Theme.selected
-                opacity: content.osdMutedFlag ? 0.5 : 1.0
-                visible: !content.showCountdownFlag
-            }
-
-            Text {
-                anchors.centerIn: parent
-                visible: content.showCountdownFlag
-                text: Math.round(content.osdValueNum)
-                color: Theme.selected
-                font.family: Theme.fontName
-                font.pixelSize: 26 * content.uiScale
-                font.bold: true
-            }
+            uiScale: content.uiScale
+            size: 42 * content.uiScale
+            icon: content.osdIconName
+            text: content.showCountdownFlag ? Math.round(content.osdValueNum) : ""
+            tone: content.osdMutedFlag ? Theme.foregroundAlt : Theme.selected
         }
 
         // ── Title + bar / subtitle ─────────────────────────────────────
@@ -107,74 +87,14 @@ Item {
                 }
             }
 
-            Item {
+            LevelBar {
                 Layout.fillWidth: true
-                Layout.preferredHeight: (Theme.style.thickSliders ? 20 : 6) * content.uiScale
+                Layout.preferredHeight: (thick ? 20 : 6) * content.uiScale
                 visible: content.showBarFlag
-
-                SliderTrack {
-                    anchors.fill: parent
-                    visible: Theme.style.thickSliders
-                    position: content.osdMutedFlag ? 0 : Math.max(0, Math.min(1, content.osdValueNum))
-                    uiScale: content.uiScale
-                    accent: content.osdMutedFlag ? Theme.foregroundAlt : Theme.selected
-
-                    Behavior on position {
-                        Anim {
-                            type: Anim.FastToggle
-                        }
-                    }
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    visible: !Theme.style.thickSliders
-                    radius: Theme.roundEnds(height)
-                    color: Theme.foreground
-                    opacity: 0.12
-                }
-
-                Rectangle {
-                    id: barFill
-                    visible: !Theme.style.thickSliders
-                    anchors {
-                        left: parent.left
-                        top: parent.top
-                        bottom: parent.bottom
-                    }
-                    radius: Theme.roundEnds(height)
-                    color: content.osdMutedFlag ? Theme.foreground : Theme.selected
-                    opacity: content.osdMutedFlag ? 0.35 : 1.0
-                    width: Math.max(height, parent.width * (content.osdMutedFlag ? 0.0 : content.osdValueNum))
-
-                    Behavior on width {
-                        Anim {
-                            type: Anim.FastToggle
-                        }
-                    }
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-                    Behavior on opacity {
-                        Anim {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    Rectangle {
-                        anchors {
-                            top: parent.top
-                            left: parent.left
-                            right: parent.right
-                        }
-                        height: parent.height / 2
-                        radius: parent.radius
-                        color: Theme.foreground
-                        opacity: 0.12
-                    }
-                }
+                uiScale: content.uiScale
+                value: content.osdMutedFlag ? 0 : content.osdValueNum
+                muted: content.osdMutedFlag
+                animated: true
             }
 
             Text {

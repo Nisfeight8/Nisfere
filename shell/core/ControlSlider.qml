@@ -18,42 +18,24 @@ Slider {
     to: 1
 
     readonly property bool _thick: Theme.style.thickSliders
-    readonly property color _mutedColor: Theme.style.solidButtons ? Theme.tint(Theme.backgroundAlt, Theme.foreground, 0.35) : Theme.dividerColor
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor
     }
 
-    background: Rectangle {
-        color: control._thick ? "transparent" : control.trackColor
+    background: LevelBar {
+        id: track
         height: (control._thick ? 40 : 24) * control.uiScale
-        radius: Theme.roundEnds(height)
         width: control.availableWidth
         x: control.leftPadding
         y: control.topPadding + control.availableHeight / 2 - height / 2
-
-        Rectangle {
-            color: control.isMuted ? control._mutedColor : control.progressColor
-            gradient: Theme.style.twoTone && !control.isMuted && Qt.colorEqual(control.progressColor, Theme.selected) ? accentFill : null
-
-            AccentGradient {
-                id: accentFill
-            }
-            height: parent.height
-            radius: parent.radius
-            width: control.visualPosition * parent.width
-            visible: !control._thick
-        }
-        SliderTrack {
-            id: track
-            anchors.fill: parent
-            visible: control._thick
-            position: control.visualPosition
-            uiScale: control.uiScale
-            thickness: 26 * control.uiScale
-            accent: control.isMuted ? control._mutedColor : control.progressColor
-            pressed: control.pressed
-        }
+        value: control.visualPosition
+        muted: control.isMuted
+        uiScale: control.uiScale
+        progressColor: control.progressColor
+        trackColor: control.trackColor
+        thick: control._thick
+        pressed: control.pressed
     }
     handle: Rectangle {
         border.color: Theme.background
