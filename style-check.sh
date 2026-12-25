@@ -13,6 +13,10 @@
 #   radius: 6   border.width: 2   strokeWidth: 2   a number, with or
 #   without uiScale, also as one side of a condition (x ? 0 : 2)
 #   "#1e1e2e"   "white"   Qt.rgba(0, 0, 0, 0.6)   a color not from the Theme
+#   Theme.style.x   Theme.enableWidgetBorders   Theme.filledControls
+#                   a module asking the style itself; the Theme has a value
+#                   for it (Theme.wash, strongBorderWidth...) or a core
+#                   component does it
 #
 # --all lists every line that styles something, Theme or not (corners,
 # outlines, fills, hover colors, Theme.style), as a help to spot code that
@@ -41,7 +45,7 @@ cd "$REPO_DIR"
 NUM='[0-9]+(\.[0-9]+)?([[:space:]]*\*[[:space:]]*[[:alnum:]_.]*uiScale)?[[:space:]]*(//.*)?$'
 # A number as one side of a condition: "? 0 : 2", "? 5 : Theme.radius".
 COND='[?:][[:space:]]*[1-9][0-9.]*([[:space:]]*\*[[:space:]]*[[:alnum:]_.]*uiScale)?[[:space:]]*($|:|//)'
-HARDCODED="(^|[^.[:alnum:]_])radius:[[:space:]]*$NUM|(border\.width|strokeWidth):[[:space:]]*$NUM|((^|[^.[:alnum:]_])radius|border\.width|strokeWidth):[^/]*\?.*$COND|\"#[0-9a-fA-F]{3,8}\"|:[[:space:]]*\"(white|black|red|green|blue|gray|grey|yellow|orange|purple)\"|Qt\.rgba\([[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+"
+HARDCODED="(^|[^.[:alnum:]_])radius:[[:space:]]*$NUM|(border\.width|strokeWidth):[[:space:]]*$NUM|((^|[^.[:alnum:]_])radius|border\.width|strokeWidth):[^/]*\?.*$COND|\"#[0-9a-fA-F]{3,8}\"|:[[:space:]]*\"(white|black|red|green|blue|gray|grey|yellow|orange|purple)\"|Qt\.rgba\([[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+|Theme\.style\.|Theme\.(enableWidgetBorders|filledControls)([^[:alnum:]_]|$)"
 ALL='(^|[^.[:alnum:]_])radius:|border\.(width|color)[[:space:]]*:|Theme\.style\.|Theme\.(tint|hoverFill|buttonFill|hoverText)\(|Qt\.tint\(|Theme\.(widgetBorderWidth|enableWidgetBorders|hoverBorderWidth|borderColor|cardColor)'
 MARKER='^[[:space:]]*//[[:space:]]*style-check:[[:space:]]*draws'
 LINE_OK='//[[:space:]]*style-check:[[:space:]]*ok'

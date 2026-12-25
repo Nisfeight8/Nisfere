@@ -17,7 +17,7 @@ Item {
     readonly property color _color: (BatteryService.percentage <= 20 && !BatteryService.isCharging) ? Theme.color1 : Theme.selected
     // In Material, the whole card fills up like a tank, with a wave on
     // its edge that flows while it charges, instead of a line.
-    readonly property bool _tank: Theme.style.meter === "wavy"
+    readonly property bool _tank: Theme.style.meter === "wavy" // style-check: ok which drawing, not how it looks
 
     Item {
         id: tank

@@ -69,6 +69,12 @@ QtObject {
     function roundEnds(size) {
         return style.squareControls ? Math.min(radius, size / 2) : size / 2;
     }
+    // A see-through tint of a color, for what is picked or lit (an active
+    // card, a tag). Without outlines the fill alone has to show it, so it
+    // is stronger there.
+    function wash(c, strength) {
+        return Qt.rgba(c.r, c.g, c.b, enableWidgetBorders ? strength : strength * 1.6);
+    }
     // Behind a see-through card the light and the shadow would show through.
     readonly property int glow: StyleSettings.widgetOpacity < 1 ? 0 : style.glow
     readonly property int softShadow: StyleSettings.widgetOpacity < 1 ? 0 : style.softShadow

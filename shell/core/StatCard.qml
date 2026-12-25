@@ -23,7 +23,7 @@ Card {
 
     implicitHeight: (_hasHistory ? 64 : 52) * uiScale
     clip: true
-    color: active ? Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28) : _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.08)) : Theme.cardColor
+    color: active ? Theme.wash(tone, 0.16) : _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.08)) : Theme.cardColor
     border.color: active || _hovered ? tone : Theme.borderColor
 
     Behavior on color {

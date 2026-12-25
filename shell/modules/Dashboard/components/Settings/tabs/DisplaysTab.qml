@@ -93,7 +93,7 @@ Item {
                 Layout.preferredHeight: 190 * root.uiScale
                 radius: Theme.radiusMedium
                 color: Theme.backgroundAlt
-                border.width: Theme.style.lineWidth
+                border.width: Theme.style.lineWidth // style-check: ok the screens' board shows in every style
                 border.color: Theme.borderColor
 
                 // The placed screens with their size on the desktop, and

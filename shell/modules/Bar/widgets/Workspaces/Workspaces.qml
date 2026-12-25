@@ -73,14 +73,14 @@ BarWidget {
             width: root.vertical ? parent.width : _length
             height: root.vertical ? _length : parent.height
             radius: Theme.radius
-            color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.filledControls ? 0.28 : 0.15)
-            gradient: Theme.style.twoTone ? accentFill : null
+            color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.filledControls ? 0.28 : 0.15) // style-check: ok a control, drawn as the style's
+            gradient: Theme.style.twoTone ? accentFill : null // style-check: ok a control, drawn as the style's
 
             AccentGradient {
                 id: accentFill
-                alpha: Theme.filledControls ? 0.28 : 0.15
+                alpha: Theme.filledControls ? 0.28 : 0.15 // style-check: ok a control, drawn as the style's
             }
-            border.width: Theme.filledControls ? Theme.widgetBorderWidth : Theme.style.lineWidth
+            border.width: Theme.filledControls ? Theme.widgetBorderWidth : Theme.style.lineWidth // style-check: ok a control, drawn as the style's
             border.color: Theme.selected
             opacity: focusedButton ? 1 : 0
             visible: opacity > 0

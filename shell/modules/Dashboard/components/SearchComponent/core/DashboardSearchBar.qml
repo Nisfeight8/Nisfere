@@ -97,37 +97,19 @@ Item {
             onAccepted: root.accepted()
         }
 
-        Rectangle {
+        IconButton {
             id: providerBtn
-            width: 40 * root.uiScale
-            height: 40 * root.uiScale
-            radius: Theme.radius
-            color: pickerHover.hovered || root._pickerPanelOpen ? Theme.hoverFill(Theme.selected, Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.15)) : Theme.buttonFill(Theme.selected, Theme.backgroundAlt)
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
-            Behavior on color {
-                AnimColor {
-                    type: Anim.FastEffects
-                }
-            }
-
-            LucideIcon {
-                anchors.centerIn: parent
-                icon: root.activeProvider ? root.activeProvider.icon : "layout-grid"
-                size: 17 * root.uiScale
-                color: root._pickerPanelOpen ? Theme.selected : Theme.foreground
-            }
-            HoverHandler {
-                id: pickerHover
-                cursorShape: Qt.PointingHandCursor
-            }
-            TapHandler {
-                onTapped: {
-                    if (root._pickerPanelOpen)
-                        ShellState.closeSearchDrilldown();
-                    else
-                        ShellState.openSearchDrilldown("providerPicker", ShellState.dashboardSearchProviderId);
-                }
+            size: 40 * root.uiScale
+            iconSize: 17 * root.uiScale
+            variant: IconButton.Filled
+            icon: root.activeProvider ? root.activeProvider.icon : "layout-grid"
+            isActive: root._pickerPanelOpen
+            tooltipText: "Search in"
+            onTapped: {
+                if (root._pickerPanelOpen)
+                    ShellState.closeSearchDrilldown();
+                else
+                    ShellState.openSearchDrilldown("providerPicker", ShellState.dashboardSearchProviderId);
             }
         }
     }

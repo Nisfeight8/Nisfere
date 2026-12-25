@@ -28,7 +28,7 @@ Rectangle {
     radius: Theme.radius
     color: {
         if (active)
-            return Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28);
+            return Theme.wash(tone, 0.16);
         if (flat)
             return _lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05) : "transparent";
         if (_lit && !Theme.enableWidgetBorders)

@@ -31,7 +31,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radius
         color: Theme.backgroundAlt
-        border.width: root.entry.isCritical ? Theme.style.lineWidth : Theme.widgetBorderWidth
+        border.width: root.entry.isCritical ? Theme.strongBorderWidth : Theme.widgetBorderWidth
         border.color: root.entry.isCritical ? root.accent : Theme.borderColor
         opacity: root.compact ? 1 : 0
         Behavior on opacity {

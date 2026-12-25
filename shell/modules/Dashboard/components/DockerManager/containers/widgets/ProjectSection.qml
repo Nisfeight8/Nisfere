@@ -273,7 +273,7 @@ Card {
                         width: parent.width
                         height: 38 * root.uiScale
                         radius: Theme.radiusMedium
-                        color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, Theme.enableWidgetBorders ? 0.09 : 0.14)
+                        color: Theme.wash(stackItem.tone, 0.09)
                         border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
                         border.color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.22)
 

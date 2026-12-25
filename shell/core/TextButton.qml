@@ -58,9 +58,9 @@ Rectangle {
         if (_solid)
             return _hovered ? Qt.lighter(tone, 1.12) : tone;
         if (checked)
-            return Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.20 : 0.30);
+            return Theme.wash(tone, 0.2);
         if (_tinted)
-            return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.28)) : Theme.buttonFill(tone, Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.14 : 0.22));
+            return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.28)) : Theme.buttonFill(tone, Theme.wash(tone, 0.14));
         return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.10)) : Theme.buttonFill(Theme.selected, Theme.buttonColor);
     }
     border.width: _solid || _tinted || _hovered ? Theme.hoverBorderWidth : Theme.widgetBorderWidth

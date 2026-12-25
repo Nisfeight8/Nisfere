@@ -112,7 +112,7 @@ Card {
                     implicitHeight: 26 * root.uiScale
                     radius: Theme.roundEnds(height)
                     opacity: busy ? 0.45 : 1
-                    color: lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.08 : 0.12) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.04 : 0.07)
+                    color: lit ? Theme.wash(Theme.foreground, 0.08) : Theme.wash(Theme.foreground, 0.04)
                     border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
                     border.color: Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.8)
 

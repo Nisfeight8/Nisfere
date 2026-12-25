@@ -860,11 +860,10 @@ Variants {
         anchors.verticalCenter: parent.verticalCenter
         width: 11
         height: 22
-        Rectangle {
+        InfoDivider {
             anchors.centerIn: parent
-            width: Math.max(1, Theme.style.lineWidth)
+            vertical: true
             height: parent.height
-            color: Theme.borderColor
         }
     }
 }

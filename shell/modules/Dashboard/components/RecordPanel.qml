@@ -168,13 +168,12 @@ FocusScope {
                     required property int index
 
                     // Between the modes and the settings.
-                    Rectangle {
+                    InfoDivider {
                         visible: index === root._modes.length
-                        Layout.preferredWidth: Math.max(1, Theme.style.lineWidth)
+                        vertical: true
                         Layout.preferredHeight: 44 * root.uiScale
                         Layout.alignment: Qt.AlignTop
                         Layout.topMargin: 4 * root.uiScale
-                        color: Theme.borderColor
                     }
                     CircularActionButton {
                         icon: modelData.icon
