@@ -1,45 +1,67 @@
 #!/usr/bin/env bash
 #
-# style-check.sh: lists where the shell's modules style things themselves.
+# style-check.sh: finds styling in the shell's modules that doesn't follow
+# the Theme.
 #
-# The rule: a component's look (corners, outlines, fills, hover colors, what
-# each shell style changes) lives in shell/core, and modules only use core
-# components. So in shell/modules none of these should appear:
+# The rule: every corner, outline and color comes from the Theme (and so
+# from the shell style and the palette), never a number or a color written
+# in place. A module may style things itself where the code isn't worth
+# reusing; what is repeated belongs in a component in shell/core.
 #
-#   radius:  border.width/color:  Theme.style.*
-#   Theme.tint/hoverFill/buttonFill/hoverText()  Qt.tint()
-#   Theme.widgetBorderWidth/enableWidgetBorders/hoverBorderWidth
-#   Theme.borderColor/cardColor
+# By default it lists what breaks the rule, in shell/modules:
 #
-# A module that draws something no component could, such as a canvas, a
-# ring or the screen's border, says so near its top with a line like
+#   radius: 6   border.width: 2        a number, with or without uiScale
+#   "#1e1e2e"   "white"   Qt.rgba(0, 0, 0, 0.6)   a color not from the Theme
 #
-#   // style-check: draws <what, and why no core component fits>
+# --all lists every line that styles something, Theme or not (corners,
+# outlines, fills, hover colors, Theme.style), as a help to spot code that
+# repeats and could become a component. It doesn't fail.
 #
-# and is skipped. Comment lines are never counted.
+# Exceptions:
+#   - a module that draws something no component could, such as a canvas,
+#     a ring or the screen's border, says so near its top and is skipped:
+#         // style-check: draws <what>
+#   - one line that has to be as it is (black over a picture, which must
+#     stay dark on any palette) ends with:
+#         // style-check: ok <why>
+# Comment lines are never counted.
 #
 # Usage:
-#   ./style-check.sh            files with styling, most first, and a total
-#   ./style-check.sh -v         the same with each line
-#   ./style-check.sh -v FILE..  only these files or folders
+#   ./style-check.sh [-v] [--all] [FILE or FOLDER...]
+#     -v     each line, not only the counts
 #
-# Exits 1 while anything is left, so it can gate a commit later on.
+# Without --all it exits 1 while anything is left, so it can gate a commit.
 
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO_DIR"
 
-PATTERN='(^|[^.[:alnum:]_])radius:|border\.(width|color)[[:space:]]*:|Theme\.style\.|Theme\.(tint|hoverFill|buttonFill|hoverText)\(|Qt\.tint\(|Theme\.(widgetBorderWidth|enableWidgetBorders|hoverBorderWidth|borderColor|cardColor)'
+NUM='[0-9]+(\.[0-9]+)?([[:space:]]*\*[[:space:]]*[[:alnum:]_.]*uiScale)?[[:space:]]*(//.*)?$'
+HARDCODED="(^|[^.[:alnum:]_])radius:[[:space:]]*$NUM|border\.width:[[:space:]]*$NUM|\"#[0-9a-fA-F]{3,8}\"|:[[:space:]]*\"(white|black|red|green|blue|gray|grey|yellow|orange|purple)\"|Qt\.rgba\([[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+[[:space:]]*,[[:space:]]*[0-9.]+"
+ALL='(^|[^.[:alnum:]_])radius:|border\.(width|color)[[:space:]]*:|Theme\.style\.|Theme\.(tint|hoverFill|buttonFill|hoverText)\(|Qt\.tint\(|Theme\.(widgetBorderWidth|enableWidgetBorders|hoverBorderWidth|borderColor|cardColor)'
 MARKER='^[[:space:]]*//[[:space:]]*style-check:[[:space:]]*draws'
+LINE_OK='//[[:space:]]*style-check:[[:space:]]*ok'
 
 verbose=0
-if [[ "${1:-}" == "-v" ]]; then
-    verbose=1
-    shift
-fi
-targets=("$@")
+all=0
+targets=()
+for arg in "$@"; do
+    case "$arg" in
+    -v) verbose=1 ;;
+    --all) all=1 ;;
+    *) targets+=("$arg") ;;
+    esac
+done
 [[ ${#targets[@]} -eq 0 ]] && targets=(shell/modules)
+
+if [[ $all -eq 1 ]]; then
+    pattern="$ALL"
+    what="styling lines"
+else
+    pattern="$HARDCODED"
+    what="lines not from the Theme"
+fi
 
 total=0
 files=0
@@ -51,16 +73,17 @@ while IFS= read -r -d '' file; do
         skipped+=("$file")
         continue
     fi
-    # Line numbers of matches that aren't comment lines.
-    hits=$(command grep -nE "$PATTERN" "$file" | command grep -vE '^[0-9]+:[[:space:]]*//' || true)
+    # Matches that aren't comment lines or marked as fine.
+    hits=$(command grep -nE "$pattern" "$file" | command grep -vE '^[0-9]+:[[:space:]]*//' | command grep -vE "$LINE_OK" || true)
     [[ -z "$hits" ]] && continue
     count=$(printf '%s\n' "$hits" | wc -l)
     total=$((total + count))
     files=$((files + 1))
-    report+=("$(printf '%5d  %s' "$count" "$file")")
+    entry=$(printf '%5d  %s' "$count" "$file")
     if [[ $verbose -eq 1 ]]; then
-        report[-1]+=$'\n'"$(printf '%s\n' "$hits" | sed 's/^/         /')"
+        entry+=$'\n'"$(printf '%s\n' "$hits" | sed 's/^/         /')"
     fi
+    report+=("$entry")
 done < <(find "${targets[@]}" -name '*.qml' -print0 | sort -z)
 
 if [[ ${#report[@]} -gt 0 ]]; then
@@ -72,9 +95,9 @@ if [[ ${#report[@]} -gt 0 ]]; then
 fi
 
 echo
-echo "$total styling lines in $files files; ${#skipped[@]} files draw their own (style-check: draws)."
+echo "$total $what in $files files; ${#skipped[@]} files draw their own (style-check: draws)."
 for f in "${skipped[@]}"; do
     echo "  skipped  $f"
 done
 
-[[ $total -eq 0 ]]
+[[ $all -eq 1 || $total -eq 0 ]]

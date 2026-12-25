@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
 
+// style-check: draws the music visualizer's wave
+
 // A smooth filled wave through the values: from the bottom up, from the
 // top down, or both ways from the middle. One shape, so it costs about the
 // same however many values there are.

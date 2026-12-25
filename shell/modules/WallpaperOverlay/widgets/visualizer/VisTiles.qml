@@ -1,5 +1,7 @@
 import QtQuick
 
+// style-check: draws the music visualizer's tiles
+
 // Bars made of small tiles: blocks, like a level meter, or dots, like
 // print. Each bar shows as much of a still column of tiles as it reaches,
 // in whole tiles, so the tiles never slide.
