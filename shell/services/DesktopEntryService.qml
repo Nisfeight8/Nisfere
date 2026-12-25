@@ -11,7 +11,7 @@ import qs.services
 //      previously the first thing to trigger it, contributing to the
 //      first-open icon-loading burst).
 //   2. Memoized lookup — WorkspaceButton, OverviewWindow, and
-//      SystemMonitorTool all independently call
+//      SystemMonitor all independently call
 //      DesktopEntries.heuristicLookup() for the same app classes.
 //      Caching by class/appId avoids redoing that matching work
 //      repeatedly across components.

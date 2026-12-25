@@ -7,6 +7,7 @@ import "components"
 import "components/DockerManager"
 import "components/Settings"
 import "components/GitManager"
+import "components/SystemMonitor"
 import "components/TabsComponent"
 import "components/SearchComponent"
 
@@ -90,7 +91,7 @@ Item {
     }
     Component {
         id: sysmonComp
-        SystemMonitorTool {
+        SystemMonitor {
             uiScale: wrapper.uiScale
         }
     }
