@@ -269,12 +269,6 @@ QtObject {
         }
         return "wifi-off";
     }
-    function getWifiActionIcon(isExpanded, isConnected) {
-        if (isExpanded || isConnected)
-            return "x";
-
-        return "check";
-    }
     function getVolumeIcon(volume, muted) {
         if (muted)
             return "volume-x";

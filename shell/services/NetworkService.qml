@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 
 Singleton {
@@ -222,6 +223,26 @@ Singleton {
         function toggle() {
             Networking.wifiEnabled = !Networking.wifiEnabled;
         }
+        // Quickshell.Networking scans on its own while scannerEnabled is
+        // set but has no call for a scan now, so nmcli asks for one.
+        // scanning stays on a few seconds: nmcli returns at once and the
+        // results arrive later.
+        property bool scanning: false
+        property Process _scanProc: Process {
+            command: ["nmcli", "device", "wifi", "rescan"].concat(wifiService.device?.name ? ["ifname", wifiService.device.name] : [])
+        }
+        property Timer _scanTimer: Timer {
+            interval: 4000
+            onTriggered: wifiService.scanning = false
+        }
+        function rescan() {
+            if (!device || scanning)
+                return;
+            scanning = true;
+            _scanProc.running = true;
+            _scanTimer.restart();
+        }
+
         function forgetNetwork(ssid) {
             if (!device?.networks?.values)
                 return;
