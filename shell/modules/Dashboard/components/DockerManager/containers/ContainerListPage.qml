@@ -25,6 +25,7 @@ Rectangle {
                 name: name,
                 working_dir: p.working_dir ?? "",
                 config_files: p.config_files ?? [],
+                stacks: p.stacks ?? [],
                 containers: p.containers ?? []
             }))
 
@@ -90,6 +91,19 @@ Rectangle {
         return true;
     }
 
+    // A project's containers as its card shows them: stack by stack when
+    // it has several compose files, else as they come.
+    function orderedContainers(p) {
+        if ((p.stacks ?? []).length < 2)
+            return p.containers;
+        const out = [];
+        for (const st of p.stacks)
+            for (const c of p.containers)
+                if (c.configFiles === st.key)
+                    out.push(c);
+        return out;
+    }
+
     function isExpanded(name) {
         return expandedProjects.hasOwnProperty(name) ? expandedProjects[name] : true;
     }
@@ -108,7 +122,7 @@ Rectangle {
         const out = [];
         for (const p of shownProjects)
             if (isExpanded(p.name))
-                for (const c of p.containers)
+                for (const c of orderedContainers(p))
                     out.push(c);
         for (const c of shownStandalone)
             out.push(c);

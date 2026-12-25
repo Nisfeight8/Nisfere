@@ -68,7 +68,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 28 * root.uiScale
                 Layout.preferredHeight: 28 * root.uiScale
-                radius: Theme.style.pillButtons ? width / 2 : Math.max(0, Theme.radius - 4)
+                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
                 readonly property color tone: root.untagged ? Theme.color3 : Theme.color4
                 color: Qt.rgba(tone.r, tone.g, tone.b, 0.16)
                 LucideIcon {
@@ -122,10 +122,10 @@ Rectangle {
 
                     implicitWidth: chipRow.implicitWidth + 16 * root.uiScale
                     implicitHeight: 26 * root.uiScale
-                    radius: Theme.radiusButton
+                    radius: Theme.roundEnds(height)
                     opacity: busy ? 0.45 : 1
-                    color: lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.08) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.04)
-                    border.width: 1
+                    color: lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.08 : 0.12) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.04 : 0.07)
+                    border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
                     border.color: Qt.rgba(Theme.borderColor.r, Theme.borderColor.g, Theme.borderColor.b, 0.8)
 
                     MouseArea {
@@ -169,7 +169,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 16 * root.uiScale
                             height: width
-                            radius: width / 2
+                            radius: Theme.roundEnds(width)
                             opacity: chip.lit && !chip.busy ? 1 : 0
                             color: closeArea.containsMouse ? Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.25) : "transparent"
                             LucideIcon {

@@ -47,7 +47,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: 28 * root.uiScale
             Layout.preferredHeight: 28 * root.uiScale
-            radius: Theme.style.pillButtons ? width / 2 : Math.max(0, Theme.radius - 4)
+            radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
             readonly property color tone: root.usedBy.length > 0 ? Theme.color5 : Theme.foregroundAlt
             color: Qt.rgba(tone.r, tone.g, tone.b, 0.16)
             LucideIcon {

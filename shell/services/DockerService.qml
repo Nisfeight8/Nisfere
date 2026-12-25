@@ -474,16 +474,20 @@ Singleton {
         root._inTerminal("docker logs -f --tail 200 " + containerId);
     }
 
-    function _composeBase(proj) {
-        let cmd = "docker compose";
-        for (const f of proj.config_files ?? [])
-            cmd += " -f " + SearchProviders._shellQuote(f);
-        return cmd;
+    // By the project's name: every stack of it, whatever its files.
+    function followComposeLogs(proj) {
+        root._inTerminal("docker compose -p " + SearchProviders._shellQuote(proj.name) + " logs -f --tail 200");
     }
 
-    function followComposeLogs(proj) {
-        const cd = proj.working_dir ? "cd " + SearchProviders._shellQuote(proj.working_dir) + " && " : "";
-        root._inTerminal(cd + root._composeBase(proj) + " logs -f --tail 200");
+    // One stack of a project (one set of compose files): up or stop on its
+    // own. The daemon starts a stack whose files are gone as it is.
+    function stackAction(action, proj, stack) {
+        root._dockerAction("compose", action, {
+            "name": proj.name,
+            "working_dir": proj.working_dir,
+            "files": stack.files,
+            "container_ids": stack.containers
+        });
     }
 
     function openFolder(path) {

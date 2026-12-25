@@ -24,9 +24,9 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 14 * uiScale
     implicitHeight: 18 * uiScale
-    radius: height / 2
-    color: Qt.rgba(tone.r, tone.g, tone.b, 0.14)
-    border.width: 1
+    radius: Theme.roundEnds(height)
+    color: Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.14 : 0.22)
+    border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
     border.color: Qt.rgba(tone.r, tone.g, tone.b, 0.35)
 
     Row {

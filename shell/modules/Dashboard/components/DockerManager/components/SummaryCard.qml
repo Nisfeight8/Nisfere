@@ -18,7 +18,8 @@ Rectangle {
 
     implicitHeight: 52 * uiScale
     radius: Theme.radius
-    color: active ? Qt.rgba(tone.r, tone.g, tone.b, 0.16) : hover.hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.08)) : Theme.cardColor
+    // Without outlines the fill alone marks the active one.
+    color: active ? Qt.rgba(tone.r, tone.g, tone.b, Theme.enableWidgetBorders ? 0.16 : 0.28) : hover.hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.08)) : Theme.cardColor
     border.width: active ? Theme.hoverBorderWidth : Theme.widgetBorderWidth
     border.color: active || hover.hovered ? tone : Theme.borderColor
 
@@ -38,7 +39,7 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: 30 * root.uiScale
             Layout.preferredHeight: 30 * root.uiScale
-            radius: Theme.style.pillButtons ? width / 2 : Math.max(0, Theme.radius - 4)
+            radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
             color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.16)
 
             LucideIcon {

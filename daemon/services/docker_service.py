@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -83,11 +84,17 @@ class DockerService:
                 "image": c.get("Image", ""),
                 "ports": _published_ports(c.get("Ports") or []),
                 "service": labels.get("com.docker.compose.service", "N/A"),
+                # The compose files it was made from, as compose wrote them.
+                "configFiles": labels.get(
+                    "com.docker.compose.project.config_files", ""
+                ),
+                "created": c.get("Created", 0),
             }
 
             if project_name:
                 if project_name not in compose_projects:
                     compose_projects[project_name] = {
+                        "name": project_name,
                         "working_dir": labels.get(
                             "com.docker.compose.project.working_dir", ""
                         ),
@@ -111,6 +118,7 @@ class DockerService:
         # The API gives no stable order: sort so rows don't jump between polls.
         for project in compose_projects.values():
             project["containers"].sort(key=lambda c: c["name"])
+            project["stacks"] = _stacks(project["containers"])
         standalone_containers.sort(key=lambda c: c["name"])
         return compose_projects, standalone_containers, running_count, len(containers)
 
@@ -325,13 +333,16 @@ class DockerService:
 
     # What a compose project may be asked to do. Anything else, such as
     # exec or run, is refused rather than handed to docker compose.
-    # Each is one or more docker compose commands, run in turn.
-    COMPOSE_ACTIONS = {
+    #
+    # A project can be several compose files brought up apart under one
+    # name (infra, apis, ...). Stopping, starting, restarting and tearing
+    # down go by the project's name alone (`-p`), so they act on all of it
+    # and no file can get in the way, even one that is gone. Bringing up
+    # needs the files: each stack (one set of files) is brought up on its
+    # own, in the order it was first made, never merged with the others.
+    _BY_NAME = {"start", "stop", "restart", "down"}
+    _BY_FILES = {
         "up": [["up", "-d"]],
-        "start": [["start"]],
-        "stop": [["stop"]],
-        "restart": [["restart"]],
-        "down": [["down"]],
         "pull": [["pull"]],
         # Newer images, then the containers made again from them.
         "pull_up": [["pull"], ["up", "-d"]],
@@ -340,38 +351,118 @@ class DockerService:
     async def docker_action_async(
         self, action: str, target_obj: dict, action_type: str
     ) -> str:
-        """Runs a docker compose command. Returns "" or the error."""
-        steps = self.COMPOSE_ACTIONS.get(action)
-        if steps is None:
-            return f"Unknown compose action: {action}"
-        if not isinstance(target_obj, dict):
+        """Runs a docker compose action on a project, or on one of its stacks
+        when the target names files. Returns "" or the error."""
+        if not isinstance(target_obj, dict) or not target_obj.get("name"):
             return "No compose project given"
+        name = target_obj["name"]
+        working_dir = target_obj.get("working_dir") or None
+        files = target_obj.get("files")
+
         try:
-            working_dir = target_obj.get("working_dir") or None
-            config_files: list[str] = target_obj.get("config_files", [])
+            if action in self._BY_NAME:
+                if files:
+                    return await self._stack_by_name(action, target_obj)
+                # From / so no compose file in a folder is read along.
+                return await _compose(["-p", name, action], "/")
 
-            base = ["docker", "compose"]
-            for f in config_files:
-                base.extend(["-f", f])
+            steps = self._BY_FILES.get(action)
+            if steps is None:
+                return f"Unknown compose action: {action}"
 
-            for args in steps:
-                proc = await asyncio.create_subprocess_exec(
-                    *base,
-                    *args,
-                    cwd=working_dir,
-                    stdout=asyncio.subprocess.DEVNULL,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-                _, stderr = await proc.communicate()
-
-                if proc.returncode != 0:
-                    text = stderr.decode("utf-8", errors="replace")
-                    logger.error("compose %s failed: %s", " ".join(args), text)
-                    return _last_line(text) or f"docker compose {args[0]} failed"
-            return ""
+            if files:
+                stacks = [(files, target_obj.get("container_ids") or [])]
+            else:
+                stacks = [
+                    (st["files"], st["containers"])
+                    for st in target_obj.get("stacks") or []
+                ] or [(target_obj.get("config_files") or [], [])]
+            errors = []
+            for stack_files, ids in stacks:
+                missing = [f for f in stack_files if not os.path.exists(f)]
+                if missing:
+                    # Without its files a stack can't be made again, but the
+                    # containers it made can still start as they are.
+                    if action == "up" and ids:
+                        error = await self._stack_by_name(
+                            "start", {"container_ids": ids}
+                        )
+                    else:
+                        error = f"{os.path.basename(missing[0])} no longer exists"
+                    if error:
+                        errors.append(error)
+                    continue
+                base = ["-p", name]
+                for f in stack_files:
+                    base.extend(["-f", f])
+                for args in steps:
+                    error = await _compose(base + args, working_dir)
+                    if error:
+                        errors.append(error)
+                        break
+            return "; ".join(errors)
         except Exception as e:
             logger.error("docker_action_async [%s] failed: %s", action, e)
             return error_text(e)
+
+    async def _stack_by_name(self, action: str, target_obj: dict) -> str:
+        """Start, stop or restart one stack: its own containers, by id, so it
+        works when its files are gone. Down is for the whole project."""
+        if action == "down":
+            return "Tear down works on the whole project"
+        ids = target_obj.get("container_ids") or []
+        if not ids:
+            return "No containers in this stack"
+
+        def run():
+            client = self._client()
+            for cid in ids:
+                c = client.containers.get(cid)
+                getattr(c, action)()
+
+        try:
+            await asyncio.to_thread(run)
+            return ""
+        except Exception as e:
+            return error_text(e)
+
+
+async def _compose(args: list[str], cwd) -> str:
+    proc = await asyncio.create_subprocess_exec(
+        "docker",
+        "compose",
+        *args,
+        cwd=cwd,
+        stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    _, stderr = await proc.communicate()
+    if proc.returncode != 0:
+        text = stderr.decode("utf-8", errors="replace")
+        logger.error("docker compose %s failed: %s", " ".join(args), text)
+        return _last_line(text) or f"docker compose {args[-1]} failed"
+    return ""
+
+
+def _stacks(containers: list[dict]) -> list[dict]:
+    """A project's containers by the compose files they came from, oldest
+    first: the order they were brought up in."""
+    by_files: dict[str, dict] = {}
+    for c in containers:
+        key = c.get("configFiles", "")
+        st = by_files.get(key)
+        if st is None:
+            files = [f.strip() for f in key.split(",") if f.strip()]
+            st = by_files[key] = {
+                "key": key,
+                "files": files,
+                "missing": [f for f in files if not os.path.exists(f)],
+                "containers": [],
+                "created": c.get("created", 0),
+            }
+        st["containers"].append(c["id"])
+        st["created"] = min(st["created"], c.get("created", 0))
+    return sorted(by_files.values(), key=lambda st: (st["created"], st["key"]))
 
 
 def _health(status_text: str) -> str:

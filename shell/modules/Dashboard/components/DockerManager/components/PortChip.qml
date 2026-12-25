@@ -13,9 +13,9 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 12 * uiScale
     implicitHeight: 18 * uiScale
-    radius: height / 2
-    color: published && hover.hovered ? Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.28) : Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, published ? 0.12 : 0.05)
-    border.width: 1
+    radius: Theme.roundEnds(height)
+    color: published && hover.hovered ? Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.28) : Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, (published ? 0.12 : 0.05) * (Theme.enableWidgetBorders ? 1 : 1.6))
+    border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
     border.color: Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, published ? 0.45 : 0.2)
 
     Text {

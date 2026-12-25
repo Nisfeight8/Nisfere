@@ -15,7 +15,7 @@ Rectangle {
 
     Layout.fillWidth: true
     border.color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.40)
-    border.width: 1
+    border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
     color: Qt.rgba(Theme.color1.r, Theme.color1.g, Theme.color1.b, 0.12)
     implicitHeight: Math.max(30 * root.uiScale, message.implicitHeight + 12 * root.uiScale)
     radius: Theme.radiusMedium * root.uiScale

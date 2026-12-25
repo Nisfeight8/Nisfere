@@ -117,8 +117,13 @@ _QUIET = {"get_stats", "inspect_container", "start_stream", "stop_stream"}
 def _result_target(target, action_type):
     # A compose target is the whole project the client sent; working_dir is
     # the part that names it.
+    # A stack adds its files, so its own button is told apart from the
+    # project's.
     if action_type == "compose" and isinstance(target, dict):
-        return {"working_dir": target.get("working_dir", "")}
+        out = {"working_dir": target.get("working_dir", "")}
+        if target.get("files"):
+            out["files"] = target["files"]
+        return out
     return target
 
 

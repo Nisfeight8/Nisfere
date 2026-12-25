@@ -20,19 +20,45 @@ Rectangle {
     readonly property int projTotal: (proj.containers ?? []).length
     readonly property color tone: projRunning === 0 ? Theme.foregroundAlt : projRunning === projTotal ? Theme.color10 : Theme.color3
 
+    // Its compose files when there are several sets, each a stack shown
+    // apart; one stack is shown as a plain list.
+    readonly property var stacks: (proj.stacks ?? []).length > 1 ? proj.stacks : []
+    function _stackContainers(stack) {
+        return (proj.containers ?? []).filter(c => c.configFiles === stack.key);
+    }
+
     signal toggleRequested
 
     // Which compose action is in flight, so only that button spins. Compose
     // targets come back as {working_dir}, the project's stable key.
+    // A stack's action comes back with its files: _stackPending keeps it
+    // by those, apart from the project's own.
     property string pendingAction: ""
+    property var _stackPending: ({})
+    function _setStackPending(files, action) {
+        const next = Object.assign({}, _stackPending);
+        if (action)
+            next[files.join(",")] = action;
+        else
+            delete next[files.join(",")];
+        _stackPending = next;
+    }
     Connections {
         target: DockerService
         function onActionResult(actionType, action, target, success) {
-            if (actionType === "compose" && target && target.working_dir === root.proj.working_dir)
+            if (actionType !== "compose" || !target || target.working_dir !== root.proj.working_dir)
+                return;
+            if (target.files)
+                root._setStackPending(target.files, "");
+            else
                 root.pendingAction = "";
         }
         function onActionStarted(actionType, action, target) {
-            if (actionType === "compose" && target && target.working_dir === root.proj.working_dir)
+            if (actionType !== "compose" || !target || target.working_dir !== root.proj.working_dir)
+                return;
+            if (target.files)
+                root._setStackPending(target.files, action);
+            else
                 root.pendingAction = action;
         }
     }
@@ -217,13 +243,128 @@ Rectangle {
             topPadding: 4 * root.uiScale
             spacing: 1
 
+            // One set of compose files: the containers as they come.
             Repeater {
-                model: root.proj.containers
+                model: root.stacks.length > 0 ? [] : root.proj.containers
                 delegate: ContainerRow {
                     required property var modelData
                     uiScale: root.uiScale
                     listPage: root.listPage
                     cd: modelData
+                }
+            }
+
+            // Several: each stack under its file's name, in the order they
+            // were brought up, with its own up or stop.
+            Repeater {
+                model: root.stacks
+                delegate: Column {
+                    id: stackItem
+                    required property var modelData
+                    readonly property var shown: root._stackContainers(modelData)
+                    readonly property int running: shown.filter(c => c.status === "running").length
+                    readonly property bool gone: (modelData.missing ?? []).length > 0
+                    readonly property string pending: root._stackPending[modelData.files.join(",")] ?? ""
+                    readonly property color tone: gone ? Theme.color3 : Theme.selected
+                    width: parent.width
+                    visible: shown.length > 0
+                    topPadding: 6 * root.uiScale
+                    spacing: 2 * root.uiScale
+
+                    // The stack's header: a band in the accent color, so it
+                    // reads as a group and not as one more container.
+                    Rectangle {
+                        width: parent.width
+                        height: 38 * root.uiScale
+                        radius: Theme.radiusMedium
+                        color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, Theme.enableWidgetBorders ? 0.09 : 0.14)
+                        border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
+                        border.color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.22)
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 8 * root.uiScale
+                            anchors.rightMargin: 6 * root.uiScale
+                            spacing: 8 * root.uiScale
+
+                            Rectangle {
+                                Layout.preferredWidth: 24 * root.uiScale
+                                Layout.preferredHeight: 24 * root.uiScale
+                                radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
+                                color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.18)
+                                LucideIcon {
+                                    anchors.centerIn: parent
+                                    icon: "file-text"
+                                    size: 13 * root.uiScale
+                                    color: stackItem.tone
+                                }
+                            }
+                            Text {
+                                Layout.maximumWidth: implicitWidth
+                                Layout.fillWidth: true
+                                color: Theme.foreground
+                                elide: Text.ElideMiddle
+                                font.bold: true
+                                font.family: Theme.fontName
+                                font.pixelSize: Theme.fontBody * root.uiScale
+                                text: stackItem.modelData.files.map(f => f.split("/").pop()).join(" + ") || "no compose file"
+                            }
+                            TagPill {
+                                visible: stackItem.gone
+                                uiScale: root.uiScale
+                                tint: Theme.color3
+                                text: "file missing"
+                            }
+                            TagPill {
+                                uiScale: root.uiScale
+                                tint: stackItem.running === 0 ? Theme.foregroundAlt : stackItem.running === stackItem.shown.length ? Theme.color10 : Theme.color3
+                                text: stackItem.running + "/" + stackItem.shown.length
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                            }
+                            RowAction {
+                                uiScale: root.uiScale
+                                size: 24 * root.uiScale
+                                icon: stackItem.running > 0 ? "square" : "play"
+                                accent: stackItem.running > 0 ? Theme.color1 : Theme.color10
+                                iconColor: stackItem.running > 0 ? Theme.foreground : Theme.color10
+                                enabled: stackItem.pending === "" && root.pendingAction === ""
+                                spinning: stackItem.pending !== ""
+                                tooltipText: stackItem.running > 0 ? "Stop these" : stackItem.gone ? "Start these (their file is gone, so as they are)" : "Bring these up"
+                                onTapped: DockerService.stackAction(stackItem.running > 0 ? "stop" : "up", root.proj, stackItem.modelData)
+                            }
+                        }
+                    }
+                    // Its containers, set in under it with a guide line.
+                    Item {
+                        width: parent.width
+                        height: stackRows.implicitHeight
+
+                        Rectangle {
+                            x: 19 * root.uiScale
+                            width: 2 * root.uiScale
+                            height: parent.height - 6 * root.uiScale
+                            radius: width / 2
+                            color: Qt.rgba(stackItem.tone.r, stackItem.tone.g, stackItem.tone.b, 0.3)
+                        }
+                        Column {
+                            id: stackRows
+                            x: 26 * root.uiScale
+                            width: parent.width - x
+                            spacing: 1
+
+                            Repeater {
+                                model: stackItem.shown
+                                delegate: ContainerRow {
+                                    required property var modelData
+                                    uiScale: root.uiScale
+                                    listPage: root.listPage
+                                    cd: modelData
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

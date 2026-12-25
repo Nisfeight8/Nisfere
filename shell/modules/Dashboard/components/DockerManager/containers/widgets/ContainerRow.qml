@@ -51,7 +51,7 @@ Rectangle {
 
     width: parent.width
     height: 46 * root.uiScale
-    radius: Math.max(0, Theme.radius - 4)
+    radius: Theme.radiusMedium
     color: root._lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.06) : "transparent"
 
     Behavior on color {

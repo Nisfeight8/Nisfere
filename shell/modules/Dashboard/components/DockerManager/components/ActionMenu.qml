@@ -77,7 +77,7 @@ Item {
                     readonly property color tone: modelData.danger ? Theme.color1 : Theme.foreground
                     width: column.width
                     height: 34 * root.uiScale
-                    radius: Math.max(0, Theme.radius - 4)
+                    radius: Theme.radiusMedium
                     color: entryHover.hovered ? Theme.hoverFill(Theme.selected, Qt.rgba(entry.tone.r, entry.tone.g, entry.tone.b, 0.10)) : "transparent"
 
                     RowLayout {
