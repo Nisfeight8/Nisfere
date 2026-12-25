@@ -4,6 +4,8 @@ import qs.core
 import qs.services
 import "visualizer"
 
+// style-check: draws the music visualizer on the wallpaper
+
 // The sound over the wallpaper, drawn the way the shell's style draws
 // things: bars of several kinds, a wave, lightning, blocks or an ink sketch. It
 // grows from the edge it is nearest to (see WallpaperMusic): up from the

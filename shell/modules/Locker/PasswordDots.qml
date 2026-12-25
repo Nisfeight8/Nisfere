@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.core
 
+// style-check: draws the password's dots
+
 // One dot per typed character. New ones pop in with the accent color,
 // deleted ones shrink away, and the rest glide to stay centered. Only
 // knows how many there are, never the characters.

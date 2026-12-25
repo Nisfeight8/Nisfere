@@ -3,6 +3,8 @@ import Quickshell
 import qs.core
 import qs.services
 
+// style-check: draws reads the wallpaper's colors for text on it
+
 // How light the wallpaper is behind an item, so that text on it can take
 // the color that stands out there: no theme color is sure to stand out on
 // any photo. A small copy of the image, cut to the screen the way awww

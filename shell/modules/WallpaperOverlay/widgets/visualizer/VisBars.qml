@@ -1,5 +1,7 @@
 import QtQuick
 
+// style-check: draws the music visualizer's bars
+
 // One bar per value, spread over the width. Most styles draw these, each
 // in its own way: rounded or square, filled or outlined, with a hard
 // shadow or not.

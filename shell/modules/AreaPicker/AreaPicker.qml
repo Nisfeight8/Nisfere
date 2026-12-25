@@ -4,6 +4,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.core
 
+// style-check: draws the selection frame over the screen
+
 Variants {
     model: Quickshell.screens
 

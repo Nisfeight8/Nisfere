@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
 
+// style-check: draws the music visualizer's strokes
+
 // Lightning: sharp zigzags through the values, a wide faint stroke for the
 // glow and a thin bright one for the bolt. A second, weaker bolt crosses
 // the first, and both shake a little, so it crackles even when the sound

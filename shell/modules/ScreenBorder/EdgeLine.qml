@@ -1,6 +1,8 @@
 import QtQuick
 import qs.core
 
+// style-check: draws a line along the screen's edge
+
 // The thin line along one edge of the desktop area. It leaves a gap
 // wherever one of `covers` sits on it: see-through panels don't hide
 // what is behind them.

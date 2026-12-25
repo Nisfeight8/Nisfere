@@ -4,6 +4,8 @@ import Quickshell
 import qs.core
 import qs.services
 
+// style-check: draws the screen's border, its bezels and corners
+
 // Visual border decoration (the 4 bezel lines + rounded corners) and
 // their hover detection. Deliberately knows NOTHING about drawers —
 // just exposes each edge's hover state as a readonly alias, so
