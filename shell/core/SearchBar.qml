@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-Rectangle {
+// A search field: a FieldFrame with an icon, the text, a placeholder and a
+// button that clears it.
+FieldFrame {
     id: root
 
     property alias text: input.text
@@ -17,14 +19,7 @@ Rectangle {
 
     height: 40 * uiScale
     radius: Theme.radius
-    color: Theme.backgroundAlt
-    border.width: input.activeFocus ? Theme.style.lineWidth : Theme.widgetBorderWidth
-    border.color: input.activeFocus ? Theme.selected : Theme.borderColor
-    Behavior on border.color {
-        AnimColor {
-            type: Anim.FastEffects
-        }
-    }
+    focused: input.activeFocus
 
     RowLayout {
         anchors {

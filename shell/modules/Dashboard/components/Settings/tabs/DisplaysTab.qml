@@ -112,7 +112,7 @@ Item {
 
                 Repeater {
                     model: board._placed
-                    delegate: Rectangle {
+                    delegate: PickFrame {
                         id: screen
                         required property var modelData
                         readonly property bool picked: modelData.name === root.selected
@@ -125,9 +125,8 @@ Item {
                         width: modelData.size.width * board._fit
                         height: modelData.size.height * board._fit
                         radius: Math.min(Theme.radiusSmall, 8) * root.uiScale
-                        color: picked ? Theme.tint(Theme.background, Theme.selected, 0.22) : screenHover.hovered ? Theme.tint(Theme.background, Theme.selected, 0.1) : Theme.background
-                        border.width: Theme.style.lineWidth + (picked ? 1 : 0)
-                        border.color: picked ? Theme.selected : Theme.borderColor
+                        selected: picked
+                        hovered: screenHover.hovered && !root._locked
                         opacity: drag.active ? 0.85 : 1
 
                         Column {

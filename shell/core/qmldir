@@ -45,6 +45,7 @@ OpenCloseOffset 1.0 anim/OpenCloseOffset.qml
 SearchResultRow 1.0 SearchResultRow.qml
 FloatingPanel 1.0 FloatingPanel.qml
 PickFrame 1.0 PickFrame.qml
+ImagePick 1.0 ImagePick.qml
 PreviewCard 1.0 PreviewCard.qml
 StylePreview 1.0 StylePreview.qml
 LayoutPreview 1.0 LayoutPreview.qml

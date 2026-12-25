@@ -249,7 +249,7 @@ Item {
                             spacing: 2 * root.uiScale
 
                             // Plain rows; a frame only on the one in use.
-                            delegate: Rectangle {
+                            delegate: Card {
                                 id: fontRow
                                 required property string modelData
                                 readonly property bool _isFollow: modelData === ""
@@ -257,9 +257,10 @@ Item {
                                 width: ListView.view.width
                                 height: 36 * root.uiScale
                                 radius: Theme.radiusSmall
-                                color: fontRowHover.hovered ? Qt.alpha(Theme.foreground, 0.08) : "transparent"
-                                border.width: _on ? Theme.style.lineWidth : 0
-                                border.color: Theme.selected
+                                flat: true
+                                hoverable: true
+                                active: _on
+                                cursorShape: Qt.PointingHandCursor
 
                                 RowLayout {
                                     anchors.fill: parent
@@ -289,10 +290,6 @@ Item {
                                         size: 16 * root.uiScale
                                         color: Theme.selected
                                     }
-                                }
-                                HoverHandler {
-                                    id: fontRowHover
-                                    cursorShape: Qt.PointingHandCursor
                                 }
                                 TapHandler {
                                     onTapped: fontPicker.pick(fontRow.modelData)

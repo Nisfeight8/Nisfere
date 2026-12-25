@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -247,85 +246,32 @@ Item {
                 width: root.cardWidth
                 height: wallpaperList.height
 
-                Rectangle {
+                ImagePick {
                     id: card
                     anchors.fill: parent
                     anchors.margins: 6 * root.uiScale
-                    radius: Theme.radius
-                    color: "transparent"
-                    clip: false
+                    uiScale: root.uiScale
+                    // A frame, for a video.
+                    source: "file://" + (modelData.thumb || modelData.path)
+                    image.sourceSize.width: root.cardWidth * 2
+                    image.sourceSize.height: root.cardHeight * 2
+                    video: modelData.video ?? false
+                    selected: isConfirmed
+                    hovered: isHovered
+                    highlighted: isCurrent
+                    imageScale: (isHovered || isCurrent) ? 1.10 : 1.0
 
-                    border.width: isConfirmed ? Theme.strongBorderWidth : Theme.widgetBorderWidth
-                    border.color: isConfirmed ? Theme.selected : Theme.borderColor
-                    Behavior on border.color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    Image {
-                        id: sourceImage
+                    // The others fade back, so the one in focus stands out.
+                    Rectangle {
                         anchors.fill: parent
                         anchors.margins: card.border.width
-                        // A frame, for a video.
-                        source: "file://" + (modelData.thumb || modelData.path)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        visible: false
-                        sourceSize.width: root.cardWidth * 2
-                        sourceSize.height: root.cardHeight * 2
-                    }
-
-                    Rectangle {
-                        id: imgMask
-                        anchors.fill: sourceImage
-                        radius: Theme.radius - card.border.width
-                        visible: false
-                    }
-
-                    OpacityMask {
-                        id: maskedImage
-                        anchors.fill: sourceImage
-                        source: sourceImage
-                        maskSource: imgMask
-                        scale: (isHovered || isCurrent) ? 1.10 : 1.0
-                        Behavior on scale {
-                            Anim {
-                                type: Anim.FastToggle
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: sourceImage
                         color: "black" // style-check: ok over a picture
-                        radius: imgMask.radius
+                        radius: card.innerRadius
                         opacity: (isHovered || isCurrent) ? 0.0 : 0.35
                         Behavior on opacity {
                             Anim {
                                 type: Anim.DefaultEffects
                             }
-                        }
-                    }
-
-                    // A video: it plays as the wallpaper.
-                    Rectangle {
-                        visible: modelData.video ?? false
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.topMargin: 8 * root.uiScale
-                        anchors.leftMargin: 8 * root.uiScale
-                        width: 22 * root.uiScale
-                        height: 22 * root.uiScale
-                        radius: width / 2
-                        color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
-
-                        LucideIcon {
-                            anchors.centerIn: parent
-                            icon: "play"
-                            size: 12 * root.uiScale
-                            color: "white" // style-check: ok over a picture
                         }
                     }
 
@@ -355,7 +301,7 @@ Item {
                         anchors.right: parent.right
                         height: 28 * root.uiScale
                         color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
-                        radius: Theme.radius
+                        radius: card.innerRadius
                         visible: isHovered || isCurrent
 
                         Text {

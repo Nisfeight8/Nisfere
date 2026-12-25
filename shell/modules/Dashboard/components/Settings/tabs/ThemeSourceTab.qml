@@ -73,15 +73,14 @@ Item {
                         spacing: 4 * root.uiScale
                         width: 110 * root.uiScale
 
-                        Rectangle {
+                        ImagePick {
                             id: swatchBox
-                            Layout.preferredWidth: 110 * root.uiScale
-                            Layout.preferredHeight: 70 * root.uiScale
-                            radius: Theme.radius
+                            implicitWidth: 110 * root.uiScale
+                            implicitHeight: 70 * root.uiScale
+                            uiScale: root.uiScale
                             color: modelData.colors.background ?? Theme.backgroundAlt
-                            border.width: isSelected ? Theme.strongBorderWidth : Theme.widgetBorderWidth
-                            border.color: isSelected ? Theme.selected : Theme.borderColor
-                            clip: true
+                            selected: isSelected
+                            onTapped: ThemeActions.setColors(modelData.name, ThemeState.mode)
 
                             Row {
                                 anchors.centerIn: parent
@@ -95,26 +94,6 @@ Item {
                                         height: 12 * root.uiScale
                                         radius: Theme.radiusSmall / 2
                                         color: swatchBox.parent.modelData.colors["color" + modelData] ?? "#888888" // style-check: ok a missing color, not a style
-                                    }
-                                }
-                            }
-
-                            HoverHandler {
-                                id: themeHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-                            TapHandler {
-                                onTapped: ThemeActions.setColors(modelData.name, ThemeState.mode)
-                            }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                color: Theme.selected
-                                opacity: themeHover.hovered && !isSelected ? 0.12 : 0
-                                radius: Theme.radius
-                                Behavior on opacity {
-                                    Anim {
-                                        type: Anim.FastEffects
                                     }
                                 }
                             }

@@ -44,33 +44,8 @@ Item {
                 Layout.fillWidth: true
                 spacing: 14 * root.uiScale
 
-                Rectangle {
-                    width: 64 * root.uiScale
-                    height: 64 * root.uiScale
-                    radius: width / 2
-                    color: Theme.backgroundAlt
-                    border.width: Theme.widgetBorderWidth
-                    border.color: Theme.borderColor
-                    clip: true
-
-                    Image {
-                        anchors.fill: parent
-                        visible: AvatarService.hasAvatar
-                        source: AvatarService.hasAvatar ? AvatarService.avatarPath : ""
-                        fillMode: Image.PreserveAspectCrop
-                        // Decode near the shown size, not the photo's full size.
-                        sourceSize.width: width * 2
-                        sourceSize.height: height * 2
-                        asynchronous: true
-                    }
-                    LucideIcon {
-                        anchors.centerIn: parent
-                        visible: !AvatarService.hasAvatar
-                        icon: "user"
-                        size: 28 * root.uiScale
-                        color: Theme.foreground
-                        opacity: 0.4
-                    }
+                Avatar {
+                    size: 64 * root.uiScale
                 }
 
                 ColumnLayout {

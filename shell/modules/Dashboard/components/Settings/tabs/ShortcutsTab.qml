@@ -167,13 +167,18 @@ Item {
                                     }
 
                                     // The keys, as a button that records new ones.
-                                    Rectangle {
+                                    Item {
                                         implicitWidth: keysRow.implicitWidth + (combo.modelData.editable ? 8 : 0) * root.uiScale
                                         implicitHeight: keysRow.implicitHeight + (combo.modelData.editable ? 6 : 0) * root.uiScale
-                                        radius: Math.min(Theme.radiusSmall, 8) * root.uiScale
-                                        color: combo.recording ? Theme.tint(Theme.background, Theme.selected, 0.2) : keysHover.hovered ? Theme.tint(Theme.background, Theme.selected, 0.1) : "transparent"
-                                        border.width: combo.modelData.editable ? 1 : 0
-                                        border.color: combo.recording || keysHover.hovered ? Theme.selected : Theme.borderColor
+
+                                        // A frame only where the keys can be changed.
+                                        PickFrame {
+                                            anchors.fill: parent
+                                            visible: combo.modelData.editable
+                                            radius: Math.min(Theme.radiusSmall, 8) * root.uiScale
+                                            selected: combo.recording
+                                            hovered: keysHover.hovered
+                                        }
 
                                         Row {
                                             id: keysRow

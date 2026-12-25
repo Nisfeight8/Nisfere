@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -142,78 +141,15 @@ Item {
                         spacing: 4 * root.uiScale
                         width: 110 * root.uiScale
 
-                        Rectangle {
-                            id: card
-                            Layout.preferredWidth: 110 * root.uiScale
-                            Layout.preferredHeight: 70 * root.uiScale
-                            radius: Theme.radius
-                            color: Theme.backgroundAlt
-                            border.width: wpDelegate.isSelected ? Theme.strongBorderWidth : Theme.widgetBorderWidth
-                            border.color: wpDelegate.isSelected ? Theme.selected : Theme.borderColor
-
-                            Image {
-                                id: wpImage
-                                anchors.fill: parent
-                                anchors.margins: card.border.width
-                                // A frame, for a video.
-                                source: "file://" + (wpDelegate.modelData.thumb || wpDelegate.modelData.path)
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                cache: true
-                                visible: false
-                                sourceSize.width: 110 * root.uiScale * 2
-                                sourceSize.height: 70 * root.uiScale * 2
-                            }
-                            Rectangle {
-                                id: wpImageMask
-                                anchors.fill: wpImage
-                                radius: parent.radius
-                                visible: false
-                            }
-                            OpacityMask {
-                                anchors.fill: wpImage
-                                source: wpImage
-                                maskSource: wpImageMask
-                            }
-
-                            HoverHandler {
-                                id: wpHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-                            TapHandler {
-                                onTapped: ThemeActions.setWallpaper(wpDelegate.modelData.path, root.extractDynamicColors, ThemeState.mode)
-                            }
-
-                            // A video: it plays as the wallpaper.
-                            Rectangle {
-                                visible: wpDelegate.modelData.video ?? false
-                                anchors.top: parent.top
-                                anchors.left: parent.left
-                                anchors.topMargin: 5 * root.uiScale
-                                anchors.leftMargin: 5 * root.uiScale
-                                width: 18 * root.uiScale
-                                height: 18 * root.uiScale
-                                radius: width / 2
-                                color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
-
-                                LucideIcon {
-                                    anchors.centerIn: parent
-                                    icon: "play"
-                                    size: 10 * root.uiScale
-                                    color: "white" // style-check: ok over a picture
-                                }
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: parent.radius
-                                color: Theme.selected
-                                opacity: wpHover.hovered && !wpDelegate.isSelected ? 0.12 : 0
-                                Behavior on opacity {
-                                    Anim {
-                                        type: Anim.FastEffects
-                                    }
-                                }
-                            }
+                        ImagePick {
+                            implicitWidth: 110 * root.uiScale
+                            implicitHeight: 70 * root.uiScale
+                            uiScale: root.uiScale
+                            // A frame, for a video.
+                            source: "file://" + (wpDelegate.modelData.thumb || wpDelegate.modelData.path)
+                            video: wpDelegate.modelData.video ?? false
+                            selected: wpDelegate.isSelected
+                            onTapped: ThemeActions.setWallpaper(wpDelegate.modelData.path, root.extractDynamicColors, ThemeState.mode)
                         }
                         Text {
                             Layout.preferredWidth: 110 * root.uiScale
