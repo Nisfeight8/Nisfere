@@ -107,7 +107,9 @@ Rectangle {
 
                 Text {
                     Layout.fillWidth: true
-                    Layout.maximumWidth: implicitWidth
+                    // Rounded up: the layout gives whole pixels, and a fraction short
+                    // is enough to elide it.
+                    Layout.maximumWidth: Math.ceil(implicitWidth)
                     color: Theme.foreground
                     elide: Text.ElideRight
                     font.family: Theme.fontName
@@ -143,6 +145,9 @@ Rectangle {
             // Memory, with a bar against the heaviest in the list.
             RowLayout {
                 Layout.preferredWidth: 140 * root.uiScale
+                // Its text fills it, which would make it fill the row too
+                // and leave the name no room.
+                Layout.fillWidth: false
                 spacing: 8 * root.uiScale
 
                 Rectangle {

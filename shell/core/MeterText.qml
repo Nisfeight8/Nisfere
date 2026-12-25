@@ -15,7 +15,14 @@ Row {
     property bool brackets: true
 
     readonly property string fontFamily: "NotoSansM Nerd Font Mono"
-    readonly property int _cells: cells > 0 ? cells : Math.max(1, Math.floor(width / Math.max(1, metrics.advanceWidth("█"))) - (brackets ? 2 : 0))
+    // At least one cell, even before the width is known (0 or too narrow
+    // for the brackets): repeat() throws on a negative count.
+    readonly property int _cells: {
+        if (cells > 0)
+            return cells;
+        const fit = Math.floor(width / Math.max(1, metrics.advanceWidth("█"))) - (brackets ? 2 : 0);
+        return isFinite(fit) ? Math.max(1, fit) : 1;
+    }
     readonly property int _done: Math.round(Math.max(0, Math.min(1, value)) * _cells)
 
     FontMetrics {

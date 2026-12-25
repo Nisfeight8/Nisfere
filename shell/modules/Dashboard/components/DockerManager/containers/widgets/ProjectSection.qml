@@ -300,7 +300,7 @@ Rectangle {
                                 }
                             }
                             Text {
-                                Layout.maximumWidth: implicitWidth
+                                Layout.maximumWidth: Math.ceil(implicitWidth)
                                 Layout.fillWidth: true
                                 color: Theme.foreground
                                 elide: Text.ElideMiddle
