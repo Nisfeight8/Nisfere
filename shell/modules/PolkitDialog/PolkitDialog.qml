@@ -315,17 +315,11 @@ Scope {
                     }
                     onAccepted: win.submit()
 
-                    background: Rectangle {
-                        color: Theme.backgroundAlt
+                    background: FieldFrame {
                         radius: Theme.radius
-                        border.width: Theme.strongBorderWidth
-                        border.color: win.wrong ? Theme.color1 : field.activeFocus ? Theme.selected : Theme.borderColor
-
-                        Behavior on border.color {
-                            AnimColor {
-                                type: Anim.FastEffects
-                            }
-                        }
+                        prominent: true
+                        focused: field.activeFocus
+                        error: win.wrong
                     }
                 }
 

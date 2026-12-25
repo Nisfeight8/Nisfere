@@ -7,7 +7,7 @@ import qs.services
 // opened to show each process with its command. Under the pointer, or while
 // the keys are on it: End, and ⋯ for Force kill and copying. Processes of
 // another user or of the session itself show a lock instead.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -26,7 +26,7 @@ Rectangle {
     readonly property bool _multiple: (group.count ?? 1) > 1
     readonly property var _killable: _children.filter(p => !p.isSystem && !p.protected)
     readonly property bool _locked: _killable.length === 0
-    readonly property bool _showActions: hover.hovered || current
+    readonly property bool _showActions: hovered || current
 
     function _target(list) {
         return {
@@ -47,13 +47,12 @@ Rectangle {
 
     implicitHeight: column.implicitHeight
     radius: Theme.radiusMedium
-    color: current || hover.hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.05 : 0.07) : "transparent"
+    flat: true
+    hoverable: true
+    highlighted: current
     clip: true
 
-    HoverHandler {
-        id: hover
-        onHoveredChanged: root.pointed(hovered)
-    }
+    onHoveredChanged: pointed(hovered)
 
     ColumnLayout {
         id: column

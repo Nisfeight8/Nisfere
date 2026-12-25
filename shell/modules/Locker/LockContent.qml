@@ -240,17 +240,11 @@ Item {
                     }
                 }
 
-                background: Rectangle {
-                    color: Theme.backgroundAlt
+                background: FieldFrame {
                     radius: Theme.radius
-                    border.color: passwordInput.hasError ? Theme.color1 : (passwordInput.activeFocus ? Theme.selected : Theme.borderColor)
-                    border.width: Theme.strongBorderWidth
-
-                    Behavior on border.color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
+                    prominent: true
+                    focused: passwordInput.activeFocus
+                    error: passwordInput.hasError
                 }
 
                 onAccepted: {

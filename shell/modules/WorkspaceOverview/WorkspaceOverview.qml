@@ -131,17 +131,8 @@ Item {
         implicitWidth: grid.implicitWidth + 32
         implicitHeight: grid.implicitHeight + 32
 
-        Rectangle {
+        Surface {
             anchors.fill: parent
-            radius: Theme.radius
-            color: Theme.background
-        }
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radius
-            color: "transparent"
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
         }
 
         Text {

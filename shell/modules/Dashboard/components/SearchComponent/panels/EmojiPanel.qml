@@ -143,13 +143,12 @@ Item {
                 width: grid.cellWidth
                 height: grid.cellHeight
 
-                Rectangle {
+                Card {
                     anchors.fill: parent
                     anchors.margins: 2 * root.uiScale
                     radius: Theme.radiusSmall * root.uiScale
-                    color: cell.lit ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.22) : "transparent"
-                    border.width: cell.lit ? Theme.widgetBorderWidth : 0
-                    border.color: Theme.selected
+                    flat: true
+                    active: cell.lit
                 }
                 Text {
                     anchors.centerIn: parent
