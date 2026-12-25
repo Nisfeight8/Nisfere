@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import qs.core
 import qs.services
 
@@ -67,47 +66,11 @@ Tile {
         spacing: 14 * card.uiScale
 
         // App icon / notification icon
-        Rectangle {
-            Layout.preferredWidth: card.iconSize
-            Layout.preferredHeight: card.iconSize
-            radius: Theme.radius
-            color: Theme.background
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
-            clip: true
-
-            LucideIcon {
-                anchors.centerIn: parent
-                size: card.iconSize * 0.8
-                icon: notif.isCritical ? "triangle-alert" : "bell"
-                color: card.accentColor
-                visible: notifImage.status === Image.Null || notifImage.status === Image.Error
-            }
-
-            Image {
-                id: notifImage
-                anchors.fill: parent
-                anchors.margins: 4 * card.uiScale
-                fillMode: Image.PreserveAspectFit
-                source: NotificationService.imageFor(card.notif)
-                asynchronous: true
-                cache: true
-                visible: false
-                sourceSize.width: card.iconSize
-                sourceSize.height: card.iconSize
-            }
-            Rectangle {
-                id: notifImageMask
-                anchors.fill: notifImage
-                radius: Theme.radius - (4 * card.uiScale)
-                visible: false
-            }
-            OpacityMask {
-                anchors.fill: notifImage
-                source: notifImage
-                maskSource: notifImageMask
-                visible: notifImage.status === Image.Ready
-            }
+        NotificationIcon {
+            uiScale: card.uiScale
+            notif: card.notif
+            critical: card.notif.isCritical
+            size: card.iconSize
         }
 
         // Text content
@@ -137,41 +100,13 @@ Tile {
                 }
 
                 // Number in the group, with an arrow to open/close it
-                Rectangle {
-                    readonly property color tint: card.hidesCritical && !card.expanded ? Theme.color1 : Theme.selected
-
+                Tag {
                     visible: card.groupCount > 1
-                    implicitWidth: chipRow.implicitWidth + 10 * card.uiScale
-                    implicitHeight: chipRow.implicitHeight + 2 * card.uiScale
-                    radius: height / 2
-                    color: Qt.rgba(tint.r, tint.g, tint.b, 0.15)
-
-                    Row {
-                        id: chipRow
-                        anchors.centerIn: parent
-                        spacing: 2 * card.uiScale
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: card.groupCount
-                            color: parent.parent.tint
-                            font.bold: true
-                            font.family: Theme.fontName
-                            font.pixelSize: Theme.fontCaption * card.uiScale
-                        }
-                        LucideIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            icon: "chevron-down"
-                            size: 12 * card.uiScale
-                            color: parent.parent.tint
-                            rotation: card.expanded ? 180 : 0
-                            Behavior on rotation {
-                                Anim {
-                                    type: Anim.FastEffects
-                                }
-                            }
-                        }
-                    }
+                    uiScale: card.uiScale
+                    tint: card.hidesCritical && !card.expanded ? Theme.color1 : Theme.selected
+                    bold: true
+                    text: card.groupCount
+                    icon: card.expanded ? "chevron-up" : "chevron-down"
                 }
             }
             Text {

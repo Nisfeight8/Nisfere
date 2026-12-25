@@ -97,23 +97,14 @@ Item {
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontHeading * root.uiScale
                 }
-                Rectangle {
-                    color: Theme.selected
-                    height: 22 * root.uiScale
-                    opacity: 0.9
-                    radius: Theme.radius
+                Tag {
                     visible: NotificationService.notifications.length > 0
-                    width: Math.max(22 * root.uiScale, notifCountText.implicitWidth + (12 * root.uiScale))
-
-                    Text {
-                        id: notifCountText
-                        anchors.centerIn: parent
-                        text: NotificationService.notifications.length
-                        color: Theme.accentText
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                    }
+                    uiScale: root.uiScale
+                    tint: Theme.selected
+                    bold: true
+                    fontSize: Theme.fontCaption
+                    implicitHeight: 20 * root.uiScale
+                    text: NotificationService.notifications.length
                 }
             }
 

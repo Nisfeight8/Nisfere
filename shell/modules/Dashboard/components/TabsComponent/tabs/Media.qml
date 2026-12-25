@@ -19,12 +19,7 @@ Item {
     property real rowSpacing: 40 * uiScale
     property real strokeSize: Math.max(6, ringOuter * 0.05)
     property real trackRadius: (ringOuter - strokeSize) / 2
-    property bool dropdownOpen: false
-
-    TapHandler {
-        enabled: root.dropdownOpen
-        onTapped: root.dropdownOpen = false
-    }
+    readonly property bool dropdownOpen: playerMenu.isOpen
 
     function formatTime(position) {
         let seconds = (MediaService.length > 10000) ? Math.floor(position / 1000000) : Math.floor(position);
@@ -85,60 +80,14 @@ Item {
                 innerRadius: root.artSize / 2 + 6 * root.uiScale
             }
 
-            Item {
+            RoundImage {
                 anchors.centerIn: parent
-                height: root.artSize
-                width: root.artSize
-
-                Image {
-                    id: coverImage
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    source: MediaService.albumArt
-                    asynchronous: true
-                    cache: false
-                    visible: false
-
-                    sourceSize.width: root.artSize * 2
-                    sourceSize.height: root.artSize * 2
-                }
-                Rectangle {
-                    id: circleMask
-                    anchors.fill: parent
-                    color: "black"  // style-check: ok a mask, only its shape counts
-                    radius: width / 2
-                    visible: false
-                }
-                OpacityMask {
-                    anchors.fill: parent
-                    maskSource: circleMask
-                    source: coverImage
-                    visible: MediaService.albumArt !== ""
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: Theme.strongBorderWidth
-                    color: "transparent"
-                    radius: width / 2
-                    visible: MediaService.albumArt !== ""
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    border.color: Theme.borderColor
-                    border.width: Theme.strongBorderWidth
-                    color: Theme.background
-                    radius: width / 2
-                    visible: MediaService.albumArt === ""
-
-                    LucideIcon {
-                        anchors.centerIn: parent
-                        color: Theme.foreground
-                        size: Math.max(24, root.artSize * 0.35)
-                        opacity: 0.3
-                        icon: "music"
-                    }
-                }
+                size: root.artSize
+                source: MediaService.albumArt
+                icon: "music"
+                iconSize: Math.max(24, root.artSize * 0.35)
+                iconOpacity: 0.3
+                placeholderColor: Theme.background
             }
         }
 
@@ -149,6 +98,7 @@ Item {
 
             // ── Player switcher ────────────────────────────────────
             Item {
+                id: switcher
                 Layout.alignment: Qt.AlignCenter
                 height: 30 * root.uiScale
                 width: contentRow.implicitWidth
@@ -198,75 +148,7 @@ Item {
                 }
                 TapHandler {
                     enabled: parent.switcherEnabled
-                    onTapped: {
-                        root.dropdownOpen = !root.dropdownOpen;
-                    }
-                }
-
-                Popup {
-                    id: playerDropdown
-                    padding: 5 * root.uiScale
-                    width: 160 * root.uiScale
-                    x: (parent.width - width)
-                    y: parent.height + (5 * root.uiScale)
-
-                    closePolicy: Popup.NoAutoClose
-                    visible: root.dropdownOpen
-
-                    background: Rectangle {
-                        border.color: Theme.borderColor
-                        border.width: Theme.widgetBorderWidth
-                        color: Theme.backgroundAlt
-                        radius: Theme.radiusSmall * root.uiScale
-                    }
-                    contentItem: ColumnLayout {
-                        spacing: 4 * root.uiScale
-
-                        Repeater {
-                            model: MediaService.list
-
-                            delegate: Rectangle {
-                                id: playerDelegate
-                                readonly property bool isHovered: dropHover.hovered
-
-                                Layout.fillWidth: true
-                                color: isHovered ? MediaColors.accent : "transparent"
-                                height: 32 * root.uiScale
-                                radius: Theme.radiusSmall * root.uiScale
-                                Behavior on color {
-                                    AnimColor {
-                                        type: Anim.FastEffects
-                                    }
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    color: playerDelegate.isHovered ? Theme.accentText : Theme.foreground
-                                    font.bold: true
-                                    font.family: Theme.fontName
-                                    font.letterSpacing: 1.5
-                                    font.pixelSize: Theme.fontCaption * root.uiScale
-                                    text: MediaService.getIdentity(modelData).toUpperCase()
-                                    Behavior on color {
-                                        AnimColor {
-                                            type: Anim.FastEffects
-                                        }
-                                    }
-                                }
-
-                                HoverHandler {
-                                    id: dropHover
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-                                TapHandler {
-                                    onTapped: {
-                                        MediaService.selectPlayer(index);
-                                        root.dropdownOpen = false;
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    onTapped: playerMenu.isOpen ? playerMenu.close() : playerMenu.open(switcher)
                 }
             }
 
@@ -357,7 +239,6 @@ Item {
                     icon: Icons.getPlayPauseIcon(MediaService.isPlaying)
                     size: btnSize
                     iconSize: btnSize * 0.45
-                    radius: btnSize / 2
                     isActive: true
                     accent: MediaColors.accent
                     onTapped: MediaService.togglePlayPause()
@@ -370,6 +251,35 @@ Item {
                     variant: IconButton.Flat
                     accent: Theme.foreground
                     onTapped: MediaService.next()
+                }
+            }
+        }
+    }
+
+    // Which player the tab follows, when there are a few.
+    PopupBox {
+        id: playerMenu
+        uiScale: root.uiScale
+        boxWidth: 200 * root.uiScale
+
+        Column {
+            width: playerMenu.innerWidth
+
+            Repeater {
+                model: MediaService.list
+
+                MenuEntry {
+                    required property var modelData
+                    required property int index
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "music"
+                    label: MediaService.getIdentity(modelData)
+                    checked: modelData === MediaService.active
+                    onTapped: {
+                        playerMenu.close();
+                        MediaService.selectPlayer(index);
+                    }
                 }
             }
         }

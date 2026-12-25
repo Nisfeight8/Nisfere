@@ -24,6 +24,11 @@ Item {
         filteredTasks = root.filter === "active" ? TasksService.tasks.filter(t => !t.done) : TasksService.tasks.filter(t => t.done);
     }
 
+    function _add() {
+        TasksService.addTask(input.text);
+        input.text = "";
+    }
+
     onFilterChanged: _updateFilteredTasks()
     Component.onCompleted: _updateFilteredTasks()
 
@@ -40,70 +45,25 @@ Item {
         spacing: 10 * root.uiScale
 
         // ── Add task input ────────────────────────────────────────
-        Rectangle {
+        InputField {
+            id: input
             Layout.fillWidth: true
-            height: 40 * root.uiScale
-            radius: Theme.radius
-            color: Theme.backgroundAlt
-            border.width: input.activeFocus ? Theme.style.lineWidth : Theme.widgetBorderWidth
-            border.color: input.activeFocus ? Theme.selected : Theme.borderColor
-            Behavior on border.color {
-                AnimColor {
-                    type: Anim.FastEffects
-                }
-            }
+            implicitHeight: 40 * root.uiScale
+            uiScale: root.uiScale
+            fontSize: Theme.fontBody
+            placeholderText: "Add a task..."
+            rightPadding: addButton.width
+            onAccepted: root._add()
 
-            RowLayout {
-                anchors {
-                    fill: parent
-                    leftMargin: 12 * root.uiScale
-                    rightMargin: 8 * root.uiScale
-                }
-                spacing: 8 * root.uiScale
-
-                LucideIcon {
-                    icon: "plus"
-                    size: 14 * root.uiScale
-                    color: Theme.foreground
-                    opacity: 0.5
-                }
-
-                TextInput {
-                    id: input
-                    Layout.fillWidth: true
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    clip: true
-                    selectByMouse: true
-
-                    Keys.onReturnPressed: {
-                        TasksService.addTask(text);
-                        text = "";
-                    }
-                    HoverHandler {
-                        cursorShape: Qt.IBeamCursor
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Add a task..."
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                        opacity: 0.35
-                        visible: !input.text && !input.activeFocus
-                    }
-                }
-
-                IconButton {
-                    icon: "arrow-right"
-                    size: 26 * root.uiScale
-                    enabled: input.text.trim() !== ""
-                    onTapped: {
-                        TasksService.addTask(input.text);
-                        input.text = "";
-                    }
-                }
+            IconButton {
+                id: addButton
+                anchors.right: parent.right
+                anchors.rightMargin: 8 * root.uiScale
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "arrow-right"
+                size: 26 * root.uiScale
+                enabled: input.text.trim() !== ""
+                onTapped: root._add()
             }
         }
 
@@ -139,14 +99,12 @@ Item {
             spacing: 4 * root.uiScale
             clip: true
 
-            delegate: Rectangle {
+            delegate: Card {
                 id: row
-                readonly property bool isHovered: rowHover.hovered
 
                 width: ListView.view.width
                 height: 40 * root.uiScale
-                radius: Theme.radius
-                color: isHovered ? Theme.buttonFill(Theme.selected, Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.1)) : Theme.backgroundAlt
+                hoverable: true
 
                 RowLayout {
                     anchors {
@@ -160,7 +118,7 @@ Item {
                         id: checkbox
                         width: 20 * root.uiScale
                         height: 20 * root.uiScale
-                        radius: Theme.radius
+                        radius: Theme.radiusSmall
                         color: modelData.done ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.9) : "transparent"
                         border.width: Theme.strongBorderWidth
                         border.color: modelData.done ? Theme.selected : Theme.borderColor
@@ -214,10 +172,6 @@ Item {
                         idleOpacity: 0.35
                         onTapped: TasksService.removeTask(modelData.id)
                     }
-                }
-
-                HoverHandler {
-                    id: rowHover
                 }
             }
         }

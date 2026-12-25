@@ -67,48 +67,12 @@ Item {
             Layout.fillWidth: true
             spacing: 13 * root.uiScale
 
-            Rectangle {
-                id: iconBadge
-                readonly property real _size: (!root.hasImage ? 36 : root.compact ? 48 : 80) * root.uiScale
-                readonly property string _imageSource: NotificationService.imageFor(root.notif)
-
+            NotificationIcon {
                 Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: _size
-                Layout.preferredHeight: _size
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
-                color: Theme.backgroundAlt
-                radius: Theme.radius * 1.2
-
-                LucideIcon {
-                    anchors.centerIn: parent
-                    icon: root.entry.isCritical ? "triangle-alert" : "bell"
-                    color: root.accent
-                    size: 24 * root.uiScale
-                    visible: iconBadge._imageSource === "" || badgeImage.status === Image.Error
-                }
-
-                Image {
-                    id: badgeImage
-                    anchors {
-                        fill: parent
-                        margins: root.hasImage ? 0 : (8 * root.uiScale)
-                    }
-                    fillMode: Image.PreserveAspectCrop
-                    source: iconBadge._imageSource
-                    asynchronous: true
-                    // Fixed, or it would reload when the card gets compact.
-                    sourceSize.width: 80 * root.uiScale
-                    sourceSize.height: 80 * root.uiScale
-                    visible: iconBadge._imageSource !== ""
-
-                    opacity: status === Image.Ready ? 1 : 0
-                    Behavior on opacity {
-                        Anim {
-                            type: Anim.FastEffects
-                        }
-                    }
-                }
+                uiScale: root.uiScale
+                notif: root.notif
+                critical: root.entry.isCritical
+                size: (!root.hasImage ? 36 : root.compact ? 48 : 80) * root.uiScale
             }
 
             ColumnLayout {

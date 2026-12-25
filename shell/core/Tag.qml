@@ -5,7 +5,7 @@ import qs.core
 // pushed"), with a dot before it for a state ("● Running") and a fainter
 // detail after it ("· 2 hours"). Outlined where the style outlines; the
 // fill alone shapes it where it doesn't. highlighted strengthens it, for a
-// tag that can be clicked.
+// tag that can be clicked; icon goes after the words ("×3 ▾").
 Rectangle {
     id: root
 
@@ -16,6 +16,7 @@ Rectangle {
     property bool dot: false
     property bool bold: false
     property bool highlighted: false
+    property string icon: ""
     property real fontSize: Theme.fontCaption * 0.85
 
     implicitWidth: row.implicitWidth + (dot ? 14 : 10) * uiScale
@@ -54,6 +55,13 @@ Rectangle {
             font.family: Theme.fontName
             font.pixelSize: root.fontSize * root.uiScale
             text: "· " + root.detail
+        }
+        LucideIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.icon !== ""
+            icon: root.icon
+            size: Math.round(root.fontSize * root.uiScale)
+            color: root.tint
         }
     }
 }
