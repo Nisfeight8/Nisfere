@@ -15,6 +15,8 @@ Rectangle {
     property string detail: ""
     property bool dot: false
     property bool bold: false
+    // For a hash or a version, where each character counts.
+    property bool mono: false
     property bool highlighted: false
     property string icon: ""
     property real fontSize: Theme.fontCaption * 0.85
@@ -44,7 +46,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: root.tint
             font.bold: root.bold
-            font.family: Theme.fontName
+            font.family: root.mono ? "monospace" : Theme.fontName
             font.pixelSize: root.fontSize * root.uiScale
         }
         Text {

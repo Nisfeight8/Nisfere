@@ -6,7 +6,7 @@ import "GitFormat.js" as Fmt
 // One changed file: what happened to it, its name and folder, and under
 // the pointer (or while selected) what can be done with it. A click
 // selects it and shows its diff.
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -18,16 +18,13 @@ Rectangle {
     signal picked
     signal op(string op)
 
-    readonly property bool _hovered: hover.hovered
-    readonly property bool _showActions: _hovered || selected
+    readonly property bool _showActions: hovered || selected
 
     implicitHeight: 30 * uiScale
     radius: Theme.radiusMedium
-    color: selected ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.enableWidgetBorders ? 0.12 : 0.18) : _hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05) : "transparent"
-
-    HoverHandler {
-        id: hover
-    }
+    flat: true
+    hoverable: true
+    active: selected
     TapHandler {
         onTapped: root.picked()
         onDoubleTapped: root.op(root._primaryOp)

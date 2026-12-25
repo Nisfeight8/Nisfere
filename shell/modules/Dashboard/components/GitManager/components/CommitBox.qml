@@ -5,7 +5,7 @@ import qs.core
 // The commit message (a summary line and an optional description), Amend,
 // Commit and Commit & Push. Ctrl+Enter commits, Ctrl+Shift+Enter commits
 // and pushes. The text is kept per repo (GitService drafts).
-Rectangle {
+Card {
     id: root
 
     property real uiScale: 1.0
@@ -45,10 +45,6 @@ Rectangle {
     }
 
     implicitHeight: column.implicitHeight + 20 * uiScale
-    radius: Theme.radius
-    color: Theme.cardColor
-    border.width: Theme.widgetBorderWidth
-    border.color: Theme.borderColor
 
     ColumnLayout {
         id: column

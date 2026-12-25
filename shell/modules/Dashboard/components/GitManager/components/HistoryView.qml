@@ -38,7 +38,7 @@ Card {
             uiScale: root.uiScale
         }
 
-        delegate: Rectangle {
+        delegate: Card {
             id: row
             required property var modelData
             required property int index
@@ -46,11 +46,9 @@ Card {
             width: list.width - 10 * root.uiScale
             height: 44 * root.uiScale
             radius: Theme.radiusMedium
-            color: current ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, Theme.enableWidgetBorders ? 0.12 : 0.18) : rowHover.hovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05) : "transparent"
-
-            HoverHandler {
-                id: rowHover
-            }
+            flat: true
+            hoverable: true
+            active: current
             TapHandler {
                 onTapped: root.currentIndex = row.index
             }
@@ -118,24 +116,17 @@ Card {
                 }
 
                 // The hash; a click copies it.
-                Rectangle {
+                Tag {
                     id: hashChip
                     property bool copied: false
-                    Layout.preferredHeight: 20 * root.uiScale
-                    Layout.preferredWidth: hashText.implicitWidth + 14 * root.uiScale
-                    radius: Theme.roundEnds(height)
-                    color: hashHover.hovered ? Theme.hoverFill(Theme.color4, Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.16)) : Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, Theme.enableWidgetBorders ? 0.05 : 0.08)
-                    border.width: Theme.widgetBorderWidth > 0 ? 1 : 0
-                    border.color: hashHover.hovered ? Theme.color4 : Theme.borderColor
+                    implicitHeight: 20 * root.uiScale
+                    uiScale: root.uiScale
+                    mono: true
+                    fontSize: Theme.fontCaption * 0.9
+                    tint: hashHover.hovered || copied ? Theme.color4 : Theme.foreground
+                    highlighted: hashHover.hovered
+                    text: copied ? "copied" : row.modelData.hash
 
-                    Text {
-                        id: hashText
-                        anchors.centerIn: parent
-                        color: hashHover.hovered || hashChip.copied ? Theme.color4 : Theme.foreground
-                        font.family: "monospace"
-                        font.pixelSize: Theme.fontCaption * 0.9 * root.uiScale
-                        text: hashChip.copied ? "copied" : row.modelData.hash
-                    }
                     HoverHandler {
                         id: hashHover
                         cursorShape: Qt.PointingHandCursor
