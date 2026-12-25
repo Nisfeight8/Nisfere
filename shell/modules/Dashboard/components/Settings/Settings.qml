@@ -11,8 +11,8 @@ Item {
     id: root
     property real uiScale: 1.0
 
-    implicitWidth: 760 * uiScale
-    implicitHeight: 560 * uiScale
+    implicitWidth: 920 * uiScale
+    implicitHeight: 680 * uiScale
     focus: true
     anchors.fill: parent
 
