@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 import qs.services
+import "../components"
 
 Rectangle {
     id: root
 
     property real uiScale: 1.0
-    required property var img // {id, ref, name, tag, size}
+    required property var img // {id, ref, name, tag, size, inUse, dangling}
 
     // True while THIS row's own delete is in flight. Cleared via the
     // explicit actionResult signal (see DockerService.qml), matched
@@ -61,11 +62,34 @@ Rectangle {
                 font.pixelSize: Theme.fontBody * root.uiScale
                 text: root.img.name + ":" + root.img.tag
             }
-            Text {
-                color: Theme.foregroundAlt
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontCaption * root.uiScale
-                text: root.img.size
+            Row {
+                spacing: 6 * root.uiScale
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.foregroundAlt
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontCaption * root.uiScale
+                    text: root.img.size + "  ·  " + root.img.id
+                }
+                // Made into a container (running or not): deleting it is
+                // refused while that container is there.
+                TagPill {
+                    uiScale: root.uiScale
+                    visible: root.img.inUse === true
+                    anchors.verticalCenter: parent.verticalCenter
+                    tint: Theme.color10
+                    text: "in use"
+                }
+                // No tag left, usually an old build: what Clean Up removes
+                // when no container uses it.
+                TagPill {
+                    uiScale: root.uiScale
+                    visible: root.img.dangling === true
+                    anchors.verticalCenter: parent.verticalCenter
+                    tint: Theme.color3
+                    text: "dangling"
+                }
             }
         }
 

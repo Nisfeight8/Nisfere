@@ -105,13 +105,29 @@ Column {
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: root.proj.name
                 }
+                // The project's folder; a click opens it.
                 Text {
-                    color: Theme.foregroundAlt
+                    color: dirHover.hovered ? Theme.color4 : Theme.foregroundAlt
                     elide: Text.ElideMiddle
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontCaption * root.uiScale
+                    font.underline: dirHover.hovered
                     text: root.proj.working_dir || "—"
-                    width: 170 * root.uiScale
+                    width: Math.min(implicitWidth, 260 * root.uiScale)
+
+                    HoverHandler {
+                        id: dirHover
+                        enabled: !!root.proj.working_dir
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        enabled: !!root.proj.working_dir
+                        onTapped: DockerService.openFolder(root.proj.working_dir)
+                    }
+                    StyledToolTip {
+                        visible: dirHover.hovered
+                        text: "Open the folder"
+                    }
                 }
             }
             Text {
@@ -171,6 +187,27 @@ Column {
                     onTapped: {
                         root.pendingAction = "restart";
                         DockerService.composeAction("restart", root.proj);
+                    }
+                }
+                IconButton {
+                    icon: "scroll-text"
+                    size: 22 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color4
+                    tooltipText: "Follow the logs in a terminal"
+                    onTapped: DockerService.followComposeLogs(root.proj)
+                }
+                IconButton {
+                    icon: "cloud-download"
+                    size: 22 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color6
+                    enabled: root.pendingAction === ""
+                    spinning: root.pendingAction === "pull_up"
+                    tooltipText: "Pull newer images and recreate"
+                    onTapped: {
+                        root.pendingAction = "pull_up";
+                        DockerService.composeAction("pull_up", root.proj);
                     }
                 }
                 IconButton {

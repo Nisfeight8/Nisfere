@@ -30,6 +30,14 @@ Item {
         }
     }
 
+    function focusSearch() {
+        if (!DockerService.isViewingDetails && pageLoader.item?.focusSearch)
+            pageLoader.item.focusSearch();
+    }
+    function clearFilter() {
+        return !DockerService.isViewingDetails && !!pageLoader.item?.clearFilter && pageLoader.item.clearFilter();
+    }
+
     // Keys from DockerManager, for the list only.
     function handleKey(event) {
         return !DockerService.isViewingDetails && !!pageLoader.item?.handleKey && pageLoader.item.handleKey(event);

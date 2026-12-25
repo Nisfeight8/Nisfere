@@ -24,7 +24,8 @@ Rectangle {
     property bool volumesLoaded: false
     // Keys: Tab/Shift+Tab or Ctrl+Left/Right switch tabs and wrap
     // around. On Containers, Up/Down/Home/End move over the list and
-    // Enter opens the container; Esc steps back from it, or closes.
+    // Enter opens the container, Ctrl+F filters; Esc clears the filter,
+    // steps back from a container, or closes.
     function _switchTab(delta) {
         currentTab = (currentTab + delta + 3) % 3;
     }
@@ -39,11 +40,16 @@ Rectangle {
             event.accepted = true;
             return;
         }
-        if (event.key === Qt.Key_Escape) {
-            if (currentTab === 0 && DockerService.isViewingDetails) {
+        if (ctrl && event.key === Qt.Key_F && currentTab === 0) {
+            containersLoader.item?.focusSearch();
+        } else if (event.key === Qt.Key_Escape) {
+            // Steps back one thing at a time: the search, the details, the
+            // dashboard.
+            const cleared = currentTab === 0 && containersLoader.item?.clearFilter();
+            if (!cleared && currentTab === 0 && DockerService.isViewingDetails) {
                 DockerService.isViewingDetails = false;
                 DockerService.activeContainerDetails = null;
-            } else
+            } else if (!cleared)
                 ShellState.closeDashboard();
         } else if (event.key === Qt.Key_Tab || (ctrl && event.key === Qt.Key_Right))
             _switchTab(1);

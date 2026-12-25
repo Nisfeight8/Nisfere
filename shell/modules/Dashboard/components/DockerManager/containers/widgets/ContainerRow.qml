@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 import qs.services
+import "../../components"
 
 Rectangle {
     id: root
@@ -160,11 +161,25 @@ Rectangle {
                         text: (cd.service && cd.service !== "N/A") ? cd.service : cd.name
                         width: parent.width
                     }
-                    Text {
-                        color: root.statusColor(cd.status)
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: cd.status
+                    Row {
+                        spacing: 6 * root.uiScale
+
+                        // "Up 2 hours", "Exited (137) 3 minutes ago": the
+                        // uptime or the exit code; health has its own tag.
+                        Text {
+                            color: root.statusColor(cd.status)
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            text: (cd.statusText || cd.status).replace(/\s*\((healthy|unhealthy|health: starting)\)/, "")
+                        }
+                        Text {
+                            visible: (cd.health ?? "") !== ""
+                            color: cd.health === "healthy" ? Theme.color10 : cd.health === "unhealthy" ? Theme.color1 : Theme.color3
+                            font.bold: true
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            text: "· " + cd.health
+                        }
                     }
                 }
             }
@@ -183,6 +198,30 @@ Rectangle {
             }
             TapHandler {
                 onTapped: DockerService.requestAndNavigate(root.cd.id)
+            }
+        }
+
+        // Published ports, outside the area that opens the details so a
+        // click opens the port only. A few, then how many more.
+        Row {
+            spacing: 4 * root.uiScale
+            visible: (cd.ports ?? []).length > 0
+
+            Repeater {
+                model: (cd.ports ?? []).slice(0, 3)
+                delegate: PortChip {
+                    required property var modelData
+                    uiScale: root.uiScale
+                    port: modelData
+                }
+            }
+            Text {
+                visible: (cd.ports ?? []).length > 3
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.foregroundAlt
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
+                text: "+" + ((cd.ports ?? []).length - 3)
             }
         }
 
@@ -235,6 +274,15 @@ Rectangle {
                     root.pendingAction = "restart";
                     DockerService.containerAction("restart", cd.id);
                 }
+            }
+            IconButton {
+                icon: "square-terminal"
+                size: 22 * root.uiScale
+                variant: IconButton.Tonal
+                accent: Theme.color4
+                visible: cd.status === "running"
+                tooltipText: "Open a shell"
+                onTapped: DockerService.openShell(root.cd.id)
             }
             IconButton {
                 icon: "x"

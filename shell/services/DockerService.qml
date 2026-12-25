@@ -394,6 +394,59 @@ Singleton {
 
     // Containers always; include names what else to bring ("images",
     // "volumes"), for the tab that shows them.
+    // ==========================================
+    // DEVELOPER SHORTCUTS
+    // ==========================================
+    // Commands go to the shell's terminal drawer (SearchProviders'
+    // runInTerminal), typed into a fresh tab; the dashboard closes first so
+    // the drawer gets the keyboard. Ids are hex and paths are quoted.
+
+    function _inTerminal(cmd) {
+        ShellState.closeDashboard();
+        SearchProviders.runInTerminal(cmd);
+    }
+
+    // bash when the image has it, else sh.
+    function openShell(containerId) {
+        root._inTerminal("docker exec -it " + containerId + " sh -c 'command -v bash >/dev/null && exec bash || exec sh'");
+    }
+
+    function followLogs(containerId) {
+        root._inTerminal("docker logs -f --tail 200 " + containerId);
+    }
+
+    function _composeBase(proj) {
+        let cmd = "docker compose";
+        for (const f of proj.config_files ?? [])
+            cmd += " -f " + SearchProviders._shellQuote(f);
+        return cmd;
+    }
+
+    function followComposeLogs(proj) {
+        const cd = proj.working_dir ? "cd " + SearchProviders._shellQuote(proj.working_dir) + " && " : "";
+        root._inTerminal(cd + root._composeBase(proj) + " logs -f --tail 200");
+    }
+
+    function openFolder(path) {
+        if (path)
+            Qt.openUrlExternally("file://" + path);
+    }
+
+    // A published port in the browser: on the address it is bound to, or
+    // localhost when that is every address.
+    function portUrl(port) {
+        const ip = port.ip ?? "";
+        const host = ip === "" || ip === "0.0.0.0" || ip === "::" ? "localhost" : ip.includes(":") ? "[" + ip + "]" : ip;
+        return "http://" + host + ":" + port.public;
+    }
+    function openPort(port) {
+        Qt.openUrlExternally(root.portUrl(port));
+    }
+
+    function copyText(text) {
+        Quickshell.execDetached(["wl-copy", "--", text]);
+    }
+
     function requestDockerStats(include) {
         root.loading = true;
         root._requestTimeoutTimer.restart();

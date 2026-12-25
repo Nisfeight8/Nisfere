@@ -28,6 +28,41 @@ Rectangle {
                 containers: p.containers ?? []
             }))
 
+    // What the list shows: the search (container name, service, image or
+    // project name; a project's name keeps all its containers) and the
+    // running-only filter. Projects with something running come first.
+    property string filterText: ""
+    property bool runningOnly: false
+    function _keep(c, projectName) {
+        if (runningOnly && c.status !== "running")
+            return false;
+        const q = filterText.trim().toLowerCase();
+        if (q === "")
+            return true;
+        return [c.name, c.service, c.image, projectName].some(v => (v ?? "").toLowerCase().includes(q));
+    }
+    readonly property var shownProjects: projectsArray.map(p => Object.assign({}, p, {
+                containers: p.containers.filter(c => _keep(c, p.name))
+            })).filter(p => p.containers.length > 0).sort((a, b) => {
+            const ra = a.containers.some(c => c.status === "running") ? 0 : 1;
+            const rb = b.containers.some(c => c.status === "running") ? 0 : 1;
+            return ra - rb || a.name.localeCompare(b.name);
+        })
+    readonly property var shownStandalone: (DockerService.standaloneContainers ?? []).filter(c => _keep(c, "")).sort((a, b) => (a.status === "running" ? 0 : 1) - (b.status === "running" ? 0 : 1) || a.name.localeCompare(b.name))
+    readonly property bool _filtered: runningOnly || filterText.trim() !== ""
+
+    function focusSearch() {
+        searchBar.input.forceActiveFocus();
+    }
+    // Esc: clears the search first; true when there was something to clear.
+    function clearFilter() {
+        if (filterText === "" && !searchBar.input.activeFocus)
+            return false;
+        searchBar.text = "";
+        root.forceActiveFocus();
+        return true;
+    }
+
     function isExpanded(name) {
         return expandedProjects.hasOwnProperty(name) ? expandedProjects[name] : true;
     }
@@ -44,11 +79,11 @@ Rectangle {
     // standalone ones.
     readonly property var _shown: {
         const out = [];
-        for (const p of projectsArray)
+        for (const p of shownProjects)
             if (isExpanded(p.name))
                 for (const c of p.containers)
                     out.push(c);
-        for (const c of DockerService.standaloneContainers ?? [])
+        for (const c of shownStandalone)
             out.push(c);
         return out;
     }
@@ -144,16 +179,25 @@ Rectangle {
                     Layout.fillWidth: true
                 }
 
-                // Running / total badge
+                SearchBar {
+                    id: searchBar
+                    Layout.preferredWidth: 240 * root.uiScale
+                    height: 34 * root.uiScale
+                    uiScale: root.uiScale
+                    placeholderText: "Filter containers"
+                    onTextChanged: root.filterText = text
+                }
+
+                // Running / total badge; a click shows only what runs.
                 Rectangle {
                     id: badge
 
                     property color bc: hasError ? Theme.color1 : DockerService.runningContainers > 0 ? Theme.color10 : Theme.foregroundAlt
                     property bool hasError: DockerService.errorMessage !== ""
 
-                    border.color: Qt.rgba(bc.r, bc.g, bc.b, 0.45)
-                    border.width: 1
-                    color: Qt.rgba(bc.r, bc.g, bc.b, 0.12)
+                    border.color: Qt.rgba(bc.r, bc.g, bc.b, root.runningOnly ? 0.9 : 0.45)
+                    border.width: root.runningOnly ? 2 : 1
+                    color: Qt.rgba(bc.r, bc.g, bc.b, root.runningOnly ? 0.25 : badgeHover.hovered ? 0.2 : 0.12)
                     height: 28 * root.uiScale
                     radius: height / 2
                     width: badgeText.implicitWidth + 18 * root.uiScale
@@ -168,6 +212,19 @@ Rectangle {
                         font.pixelSize: Theme.fontCaption * root.uiScale
                         text: badge.hasError ? "Error" : DockerService.runningContainers + "/" + DockerService.totalContainers + " running"
                     }
+                    HoverHandler {
+                        id: badgeHover
+                        enabled: !badge.hasError
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        enabled: !badge.hasError
+                        onTapped: root.runningOnly = !root.runningOnly
+                    }
+                    StyledToolTip {
+                        visible: badgeHover.hovered
+                        text: root.runningOnly ? "Show every container" : "Show only running containers"
+                    }
                 }
             }
         }
@@ -181,15 +238,16 @@ Rectangle {
             Layout.fillWidth: true
             visible: !list.hasItems
             uiScale: root.uiScale
-            icon: DockerService.errorMessage !== "" ? "unplug" : "container"
-            title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : "No containers")
-            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : "Containers you create show up here"
+            readonly property bool _noMatch: root._filtered && (root.projectsArray.length > 0 || DockerService.standaloneContainers.length > 0)
+            icon: DockerService.errorMessage !== "" ? "unplug" : _noMatch ? "search" : "container"
+            title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : _noMatch ? "No matching containers" : "No containers")
+            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : _noMatch ? (root.runningOnly ? "Only running ones are shown: click the badge for all" : "Try another name, service or image") : "Containers you create show up here"
             loading: DockerService.loading
         }
 
         CustomScrollView {
             id: list
-            readonly property bool hasItems: root.projectsArray.length > 0 || DockerService.standaloneContainers.length > 0
+            readonly property bool hasItems: root.shownProjects.length > 0 || root.shownStandalone.length > 0
             visible: hasItems
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -201,7 +259,7 @@ Rectangle {
                 width: parent.width
 
                 Repeater {
-                    model: root.projectsArray
+                    model: root.shownProjects
 
                     delegate: ProjectSection {
                         required property var modelData
@@ -216,7 +274,7 @@ Rectangle {
                 StandaloneSection {
                     uiScale: root.uiScale
                     listPage: root
-                    containers: DockerService.standaloneContainers
+                    containers: root.shownStandalone
                 }
             }
         }

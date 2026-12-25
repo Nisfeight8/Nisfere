@@ -37,6 +37,18 @@ Rectangle {
 
     color: "transparent"
 
+    // Every image once (a tag is a row, several can share one image).
+    readonly property string _total: {
+        const seen = {};
+        let bytes = 0;
+        for (const i of DockerService.dockerImages)
+            if (!seen[i.id]) {
+                seen[i.id] = true;
+                bytes += i.sizeBytes ?? 0;
+            }
+        return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : Math.round(bytes / 1e6) + " MB";
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 6 * root.uiScale
@@ -75,7 +87,8 @@ Rectangle {
                         color: Theme.foregroundAlt
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: DockerService.dockerImages.length + " images"
+                        text: DockerService.dockerImages.length + " images · " + root._total
+
                     }
                 }
                 Item {

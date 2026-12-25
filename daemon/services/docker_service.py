@@ -72,11 +72,16 @@ class DockerService:
             project_name = labels.get("com.docker.compose.project")
             names = c.get("Names") or []
 
+            status_text = c.get("Status", "")
             container_info = {
                 "id": c["Id"][:12],
                 "name": names[0].lstrip("/") if names else c["Id"][:12],
                 "status": state,
-                "statusText": c.get("Status", ""),
+                # "Up 2 hours (healthy)", "Exited (137) 3 minutes ago"
+                "statusText": status_text,
+                "health": _health(status_text),
+                "image": c.get("Image", ""),
+                "ports": _published_ports(c.get("Ports") or []),
                 "service": labels.get("com.docker.compose.service", "N/A"),
             }
 
@@ -111,6 +116,8 @@ class DockerService:
 
     def _fetch_images(self, client) -> list[dict]:
         result = []
+        # Which images some container (running or not) is made from.
+        used = {c.get("ImageID") for c in client.api.containers(all=True)}
         for img in client.images.list():
             tags = img.tags or ["<none>:<none>"]
             # Was img.attrs.get("VirtualSize", 0) — VirtualSize is
@@ -121,7 +128,6 @@ class DockerService:
             # falling back to VirtualSize keeps this working against
             # older daemons that only report that one.
             size_bytes = img.attrs.get("Size", img.attrs.get("VirtualSize", 0))
-            size_mb = round(size_bytes / (1024 * 1024), 1)
             short_id = img.short_id.replace("sha256:", "")
             for tag in tags:
                 name, t = tag.rsplit(":", 1) if ":" in tag else (tag, "latest")
@@ -133,7 +139,10 @@ class DockerService:
                         "ref": tag if img.tags else short_id,
                         "name": name,
                         "tag": t,
-                        "size": f"{size_mb} MB",
+                        "size": _human_size(size_bytes),
+                        "sizeBytes": size_bytes,
+                        "inUse": img.id in used,
+                        "dangling": not img.tags,
                     }
                 )
         # client.images.list() doesn't guarantee stable ordering
@@ -194,14 +203,47 @@ class DockerService:
             client = self._client()
             c = client.containers.get(container_id)
             attrs = c.attrs
+            config = attrs.get("Config") or {}
+            state = attrs.get("State") or {}
+            host = attrs.get("HostConfig") or {}
+            labels = config.get("Labels") or {}
+            restart = host.get("RestartPolicy") or {}
             payload = {
                 "id": c.short_id,
                 "name": c.name,
                 "status": c.status,
-                "image": attrs["Config"]["Image"],
-                "created": attrs["Created"],
-                "env": attrs["Config"].get("Env", []),
-                "ports": attrs["NetworkSettings"]["Ports"],
+                "image": config.get("Image", ""),
+                "created": attrs.get("Created", ""),
+                "startedAt": state.get("StartedAt", ""),
+                "finishedAt": state.get("FinishedAt", ""),
+                "exitCode": state.get("ExitCode", 0),
+                "health": (state.get("Health") or {}).get("Status", ""),
+                "command": " ".join(
+                    (config.get("Entrypoint") or []) + (config.get("Cmd") or [])
+                ),
+                "workingDir": config.get("WorkingDir", ""),
+                "restartPolicy": restart.get("Name", "") or "no",
+                "project": labels.get("com.docker.compose.project", ""),
+                "service": labels.get("com.docker.compose.service", ""),
+                "env": config.get("Env") or [],
+                "ports": _inspect_ports(
+                    (attrs.get("NetworkSettings") or {}).get("Ports") or {}
+                ),
+                "networks": [
+                    {"name": name, "ip": (net or {}).get("IPAddress", "")}
+                    for name, net in (
+                        (attrs.get("NetworkSettings") or {}).get("Networks") or {}
+                    ).items()
+                ],
+                "mounts": [
+                    {
+                        "type": m.get("Type", ""),
+                        "source": m.get("Name") or m.get("Source", ""),
+                        "destination": m.get("Destination", ""),
+                        "rw": m.get("RW", True),
+                    }
+                    for m in attrs.get("Mounts") or []
+                ],
             }
             if with_logs:
                 payload["logs"] = c.logs(tail=50, stdout=True, stderr=True).decode(
@@ -273,21 +315,24 @@ class DockerService:
 
     # What a compose project may be asked to do. Anything else, such as
     # exec or run, is refused rather than handed to docker compose.
+    # Each is one or more docker compose commands, run in turn.
     COMPOSE_ACTIONS = {
-        "up": ["up", "-d"],
-        "start": ["start"],
-        "stop": ["stop"],
-        "restart": ["restart"],
-        "down": ["down"],
-        "pull": ["pull"],
+        "up": [["up", "-d"]],
+        "start": [["start"]],
+        "stop": [["stop"]],
+        "restart": [["restart"]],
+        "down": [["down"]],
+        "pull": [["pull"]],
+        # Newer images, then the containers made again from them.
+        "pull_up": [["pull"], ["up", "-d"]],
     }
 
     async def docker_action_async(
         self, action: str, target_obj: dict, action_type: str
     ) -> str:
         """Runs a docker compose command. Returns "" or the error."""
-        args = self.COMPOSE_ACTIONS.get(action)
-        if args is None:
+        steps = self.COMPOSE_ACTIONS.get(action)
+        if steps is None:
             return f"Unknown compose action: {action}"
         if not isinstance(target_obj, dict):
             return "No compose project given"
@@ -295,27 +340,98 @@ class DockerService:
             working_dir = target_obj.get("working_dir") or None
             config_files: list[str] = target_obj.get("config_files", [])
 
-            cmd = ["docker", "compose"]
+            base = ["docker", "compose"]
             for f in config_files:
-                cmd.extend(["-f", f])
-            cmd.extend(args)
+                base.extend(["-f", f])
 
-            proc = await asyncio.create_subprocess_exec(
-                *cmd,
-                cwd=working_dir,
-                stdout=asyncio.subprocess.DEVNULL,
-                stderr=asyncio.subprocess.PIPE,
-            )
-            _, stderr = await proc.communicate()
+            for args in steps:
+                proc = await asyncio.create_subprocess_exec(
+                    *base,
+                    *args,
+                    cwd=working_dir,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                _, stderr = await proc.communicate()
 
-            if proc.returncode != 0:
-                text = stderr.decode("utf-8", errors="replace")
-                logger.error("compose %s failed: %s", action, text)
-                return _last_line(text) or f"docker compose {action} failed"
+                if proc.returncode != 0:
+                    text = stderr.decode("utf-8", errors="replace")
+                    logger.error("compose %s failed: %s", " ".join(args), text)
+                    return _last_line(text) or f"docker compose {args[0]} failed"
             return ""
         except Exception as e:
             logger.error("docker_action_async [%s] failed: %s", action, e)
             return error_text(e)
+
+
+def _health(status_text: str) -> str:
+    """healthy, unhealthy or starting, from the list's status text; "" for a
+    container without a health check."""
+    if "(healthy)" in status_text:
+        return "healthy"
+    if "(unhealthy)" in status_text:
+        return "unhealthy"
+    if "(health: starting)" in status_text:
+        return "starting"
+    return ""
+
+
+def _published_ports(ports: list) -> list[dict]:
+    """The ports published on the host, once each: Docker lists a port for
+    IPv4 and again for IPv6."""
+    seen = set()
+    out = []
+    for p in ports:
+        public = p.get("PublicPort")
+        if not public:
+            continue
+        key = (public, p.get("PrivatePort"), p.get("Type", "tcp"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                "public": public,
+                "private": p.get("PrivatePort"),
+                "type": p.get("Type", "tcp"),
+                "ip": p.get("IP", ""),
+            }
+        )
+    out.sort(key=lambda p: p["public"])
+    return out
+
+
+def _inspect_ports(ports: dict) -> list[dict]:
+    """Inspect's {"80/tcp": [{"HostIp", "HostPort"}, ...] | None} as the
+    list's shape; an exposed port that isn't published has public 0."""
+    seen = set()
+    out = []
+    for spec, bindings in ports.items():
+        private, _, proto = spec.partition("/")
+        for b in bindings or [{}]:
+            public = int(b.get("HostPort") or 0)
+            key = (public, private, proto)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(
+                {
+                    "public": public,
+                    "private": int(private) if private.isdigit() else private,
+                    "type": proto or "tcp",
+                    "ip": b.get("HostIp", ""),
+                }
+            )
+    out.sort(key=lambda p: (p["public"] == 0, p["public"], str(p["private"])))
+    return out
+
+
+def _human_size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1000 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}"
+        n /= 1000
+    return f"{n:.1f} GB"
 
 
 def _last_line(text: str) -> str:

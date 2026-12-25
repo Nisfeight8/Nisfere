@@ -13,6 +13,8 @@ Rectangle {
     // Same spinning experiment as ContainerRow.qml — see its comment
     // for the full reasoning/caveat.
     property string pendingAction: ""
+    // "logs" or "info", the part shown under the status bar.
+    property string view: "logs"
 
     Connections {
         target: DockerService
@@ -132,6 +134,42 @@ Rectangle {
                 spacing: 6 * root.uiScale
 
                 IconButton {
+                    icon: "square-terminal"
+                    size: 32 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color4
+                    visible: root.details && root.details.status === "running"
+                    tooltipText: "Open a shell"
+                    onTapped: DockerService.openShell(root.details.id)
+                }
+                IconButton {
+                    icon: "scroll-text"
+                    size: 32 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color4
+                    tooltipText: "Follow the logs in a terminal"
+                    onTapped: DockerService.followLogs(root.details.id)
+                }
+                IconButton {
+                    id: copyButton
+                    property bool copied: false
+                    icon: copied ? "check" : "copy"
+                    size: 32 * root.uiScale
+                    variant: IconButton.Tonal
+                    accent: Theme.color6
+                    tooltipText: copied ? "Copied" : "Copy the name"
+                    onTapped: {
+                        DockerService.copyText(root.details.name);
+                        copied = true;
+                        copiedTimer.restart();
+                    }
+                    Timer {
+                        id: copiedTimer
+                        interval: 1500
+                        onTriggered: copyButton.copied = false
+                    }
+                }
+                IconButton {
                     icon: "play"
                     size: 32 * root.uiScale
                     variant: IconButton.Tonal
@@ -196,6 +234,14 @@ Rectangle {
                     font.pixelSize: Theme.fontBody * root.uiScale
                     text: "Status: " + (root.details ? root.details.status : "")
                 }
+                Text {
+                    visible: !!root.details?.health
+                    color: root.details?.health === "healthy" ? Theme.color10 : root.details?.health === "unhealthy" ? Theme.color1 : Theme.color3
+                    font.bold: true
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * root.uiScale
+                    text: "· " + (root.details?.health ?? "")
+                }
                 Item {
                     Layout.fillWidth: true
                 }
@@ -225,16 +271,53 @@ Rectangle {
                 }
             }
         }
-        Text {
-            color: Theme.foreground
-            font.bold: true
-            font.family: Theme.fontName
-            font.pixelSize: Theme.fontTitle * root.uiScale
-            text: "Recent Logs"
+        // Logs or Info, as two titles; the one shown is the bright one.
+        Row {
+            spacing: 16 * root.uiScale
+
+            Repeater {
+                model: [["logs", "Logs"], ["info", "Info"]]
+                delegate: Text {
+                    required property var modelData
+                    readonly property bool current: root.view === modelData[0]
+                    color: current ? Theme.foreground : viewHover.hovered ? Theme.foreground : Theme.foregroundAlt
+                    opacity: current || viewHover.hovered ? 1 : 0.7
+                    font.bold: true
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontTitle * root.uiScale
+                    font.underline: current
+                    text: modelData[1]
+
+                    HoverHandler {
+                        id: viewHover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        onTapped: root.view = modelData[0]
+                    }
+                }
+            }
         }
         Rectangle {
             Layout.fillHeight: true
             Layout.fillWidth: true
+            visible: root.view === "info"
+            border.color: Theme.borderColor
+            border.width: Theme.widgetBorderWidth
+            color: Theme.cardColor
+            radius: Theme.radius
+
+            ContainerInfoView {
+                anchors.fill: parent
+                anchors.margins: 10 * root.uiScale
+                uiScale: root.uiScale
+                details: root.details
+            }
+        }
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: root.view === "logs"
             border.color: Theme.borderColor
             border.width: Theme.widgetBorderWidth
             color: Theme.cardColor
