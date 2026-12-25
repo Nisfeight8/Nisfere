@@ -38,6 +38,7 @@ Item {
                 actions: r.isDir ? [] : [
                     {
                         icon: "folder-open",
+                        tooltip: "Open the folder",
                         trigger: () => {
                             FileSearchService.openContainingFolder(r.path);
                             ShellState.closeDashboard();

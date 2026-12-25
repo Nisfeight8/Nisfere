@@ -8,7 +8,8 @@ Item {
 
     required property var result
     property bool isSelected: false
-    readonly property bool isHovered: rowHover.hovered
+    // The whole row, its buttons too.
+    readonly property bool isHovered: hover.hovered
     readonly property var actions: root.result.actions || []
     readonly property var swatches: root.result.swatches || []
     readonly property bool hasThumbnail: !!root.result.thumbnail
@@ -24,6 +25,10 @@ Item {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 56 * root.uiScale
+
+    HoverHandler {
+        id: hover
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -56,7 +61,8 @@ Item {
                 spacing: 12 * root.uiScale
 
                 LucideIcon {
-                    visible: !root.hasThumbnail
+                    // Also while the picture loads, or if it can't.
+                    visible: !root.hasThumbnail || thumb.status !== Image.Ready
                     icon: root.result.icon || "circle"
                     size: 20 * root.uiScale
                     color: root.isSelected ? Theme.selected : Theme.foreground
@@ -65,11 +71,12 @@ Item {
 
                 // ── Thumbnail preview (wallpapers, app icons, etc.) ──
                 Item {
-                    visible: root.hasThumbnail
+                    visible: root.hasThumbnail && thumb.status === Image.Ready
                     Layout.preferredWidth: 40 * root.uiScale
                     Layout.preferredHeight: 40 * root.uiScale
 
                     Image {
+                        id: thumb
                         anchors.fill: parent
                         source: root._thumbnailSource
                         fillMode: Image.PreserveAspectCrop
@@ -140,15 +147,28 @@ Item {
             }
         }
 
+        // {icon, tooltip, danger, trigger}: shown on the row under the
+        // pointer or the keys, keeping their room so nothing moves.
         Row {
             visible: root.actions.length > 0
-            spacing: 4 * root.uiScale
+            spacing: 2 * root.uiScale
+            opacity: root.isHovered || root.isSelected ? 1 : 0
+            Behavior on opacity {
+                Anim {
+                    type: Anim.FastEffects
+                }
+            }
             Repeater {
                 model: root.actions
-                delegate: IconButton {
+                delegate: RowAction {
                     required property var modelData
-                    size: 28 * root.uiScale
+                    uiScale: root.uiScale
+                    size: 32 * root.uiScale
+                    iconSize: Math.round(16 * root.uiScale)
+                    enabled: parent.opacity > 0
                     icon: modelData.icon
+                    tooltipText: modelData.tooltip ?? ""
+                    accent: modelData.danger ? Theme.color1 : Theme.selected
                     onTapped: modelData.trigger()
                 }
             }

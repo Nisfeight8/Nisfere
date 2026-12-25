@@ -16,6 +16,8 @@ Rectangle {
     property string confirmLabel: "Discard"
     property string _op: ""
     property var _arg: null
+    // What a small panel must keep free around the box while it's open.
+    readonly property real neededHeight: dialogBox.implicitHeight + 24 * uiScale
     signal confirmed(string op, var arg)
 
     function ask(title, text, confirmLabel, op, arg) {
@@ -55,13 +57,14 @@ Rectangle {
     }
 
     Rectangle {
+        id: dialogBox
         anchors.centerIn: parent
         border.color: Theme.borderColor
         border.width: Theme.widgetBorderWidth
         color: Theme.background
         implicitHeight: box.implicitHeight + 32 * root.uiScale
         radius: Theme.radius
-        width: 380 * root.uiScale
+        width: Math.min(380 * root.uiScale, root.width - 24 * root.uiScale)
 
         // Clicks inside the box don't reach the backdrop's cancel.
         MouseArea {

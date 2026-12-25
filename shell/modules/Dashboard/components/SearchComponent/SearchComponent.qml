@@ -202,8 +202,19 @@ Item {
             id: dashboardSearchBar
             Layout.fillWidth: true
             uiScale: root.uiScale
-            onEscapePressed: ShellState.closeDashboardSearch()
+            // A panel's own dialog closes first.
+            onEscapePressed: {
+                if (!(searchLoader.item?.handleEscape?.() ?? false))
+                    ShellState.closeDashboardSearch();
+            }
             onKeyPressed: e => {
+                // Shift+Delete removes the selected result, where a panel
+                // can (Delete alone stays with the text).
+                if (e.key === Qt.Key_Delete && (e.modifiers & Qt.ShiftModifier) && searchLoader.item?.deleteSelected) {
+                    searchLoader.item.deleteSelected();
+                    e.accepted = true;
+                    return;
+                }
                 if (e.key !== Qt.Key_Up && e.key !== Qt.Key_Down && e.key !== Qt.Key_Left && e.key !== Qt.Key_Right)
                     return;
                 const panel = searchLoader.item;
