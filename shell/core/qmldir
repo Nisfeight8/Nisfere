@@ -60,6 +60,7 @@ EmptyState 1.0 EmptyState.qml
 SwipeDismiss 1.0 SwipeDismiss.qml
 WheelGesture 1.0 WheelGesture.qml
 SliderTrack 1.0 SliderTrack.qml
+Surface 1.0 Surface.qml
 MeterRing 1.0 MeterRing.qml
 MeterText 1.0 MeterText.qml
 ProgressLine 1.0 ProgressLine.qml

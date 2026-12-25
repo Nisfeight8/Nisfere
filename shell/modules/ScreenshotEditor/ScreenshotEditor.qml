@@ -664,15 +664,12 @@ Variants {
         }
 
         // ── Hint, before there's an area ──────────────────────────
-        Rectangle {
+        Surface {
             visible: !ed.hasSel
             anchors.centerIn: parent
             width: hint.implicitWidth + 36
             height: hint.implicitHeight + 22
             radius: Theme.roundEnds(height)
-            color: Theme.background
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
             Text {
                 id: hint
                 anchors.centerIn: parent
@@ -684,7 +681,7 @@ Variants {
         }
 
         // ── Toolbar ───────────────────────────────────────────────
-        Rectangle {
+        Surface {
             id: toolbar
             visible: ed.hasSel && !pointer.dragging
             readonly property real gap: 10
@@ -695,9 +692,6 @@ Variants {
             width: bar.implicitWidth + 16
             height: bar.implicitHeight + 12
             radius: Theme.roundEnds(height)
-            color: Theme.background
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
 
             // Its own clicks, not the area's.
             MouseArea {

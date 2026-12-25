@@ -181,19 +181,15 @@ Item {
             anchors.fill: parent
             readonly property alias panelItem: card
 
-            Rectangle {
+            Surface {
                 id: card
+                clipContent: true
                 readonly property real _margin: Theme.edgeGap + (20 * root.uiScale)
                 readonly property bool _atTop: ScreenLayouts.current.popups.corner === Qt.TopEdge
                 x: ScreenLayouts.current.popups.edge === Qt.LeftEdge ? _margin : parent.width - width - _margin
                 y: _atTop ? _margin : parent.height - height - _margin
                 width: 260 * root.uiScale
                 height: contentInner.implicitHeight
-                radius: Theme.radius
-                clip: true
-                color: Theme.background
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
 
                 opacity: root.shown ? 1.0 : 0.0
                 scale: root.shown ? 1.0 : 0.94

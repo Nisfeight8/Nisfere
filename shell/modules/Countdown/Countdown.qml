@@ -36,19 +36,21 @@ Variants {
         WlrLayershell.namespace: "nisfere-countdown"
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        implicitWidth: 160
-        implicitHeight: 160
+        // Room around the disc for the style's light or shadow.
+        readonly property real _room: Math.max(Theme.haloReach * 2, Theme.hardShadow)
+        implicitWidth: 160 + _room * 2
+        implicitHeight: 160 + _room * 2
         // Clicks go through: it's only a number.
         mask: Region {}
 
-        Rectangle {
+        Surface {
             id: disc
-            anchors.fill: parent
+            color: Qt.alpha(Theme.background, 0.85)
+            anchors.centerIn: parent
+            width: 160
+            height: 160
             visible: win.count > 0
             radius: width / 2
-            color: Qt.alpha(Theme.background, 0.85)
-            border.width: Theme.widgetBorderWidth
-            border.color: Theme.borderColor
 
             Text {
                 anchors.centerIn: parent

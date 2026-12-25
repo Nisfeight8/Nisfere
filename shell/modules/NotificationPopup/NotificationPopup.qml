@@ -197,19 +197,15 @@ Item {
             // fullscreen window.
             readonly property Item panelItem: card.opacity > 0 ? card : null
 
-            Rectangle {
+            Surface {
                 id: card
+                clipContent: true
                 readonly property real _margin: Theme.edgeGap + (20 * root.uiScale)
                 readonly property bool _atTop: ScreenLayouts.current.popups.corner === Qt.TopEdge
                 x: ScreenLayouts.current.popups.edge === Qt.LeftEdge ? _margin : parent.width - width - _margin
                 y: _atTop ? _margin : parent.height - height - _margin
                 width: 450 * root.uiScale
                 height: stackLoader.item?.implicitHeight ?? 0
-                radius: Theme.radius
-                clip: true
-                color: Theme.background
-                border.color: Theme.borderColor
-                border.width: Theme.widgetBorderWidth
 
                 visible: opacity > 0
                 opacity: root.shown ? 1.0 : 0.0

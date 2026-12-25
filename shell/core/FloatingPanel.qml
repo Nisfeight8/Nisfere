@@ -15,25 +15,15 @@ Item {
     property real insetLeft: 0
     property real insetRight: 0
 
-    Rectangle {
+    Surface {
         anchors.fill: parent
         anchors.topMargin: root.insetTop
         anchors.bottomMargin: root.insetBottom
         anchors.leftMargin: root.insetLeft
         anchors.rightMargin: root.insetRight
-        radius: Theme.radius
         color: root.bgColor
-        border.width: Theme.widgetBorderWidth
         border.color: root.borderColor
-
-        Glow {
-            radius: parent.radius
-            surface: true
-        }
-        HardShadow {
-            radius: parent.radius
-            toLeft: root.insetRight < Theme.hardShadow
-            upwards: root.insetBottom < Theme.hardShadow
-        }
+        shadowToLeft: root.insetRight < Theme.hardShadow
+        shadowUpwards: root.insetBottom < Theme.hardShadow
     }
 }

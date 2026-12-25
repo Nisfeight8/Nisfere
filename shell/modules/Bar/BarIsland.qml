@@ -4,7 +4,7 @@ import qs.core
 
 // What is behind one of the bar's clusters when the bar floats (see
 // Theme.floatingBar). A sibling of the cluster, so it can follow its size.
-Rectangle {
+Surface {
     id: root
 
     required property PanelWindow hostWindow
@@ -20,15 +20,4 @@ Rectangle {
     y: _vertical ? cluster.y - padding : Math.round((parent.height - height) / 2)
     // Square stays square: no corner to follow around.
     radius: Theme.radius === 0 ? 0 : Math.min(Theme.radius + (_thickness - Theme.barWidgetHeight(hostWindow.screen)) / 2, _thickness / 2)
-    color: Theme.background
-    border.width: Theme.widgetBorderWidth
-    border.color: Theme.borderColor
-
-    Glow {
-        radius: root.radius
-        surface: true
-    }
-    HardShadow {
-        radius: root.radius
-    }
 }
