@@ -108,8 +108,6 @@ Item {
             required property var modelData
             readonly property int _chosen: modelData.choices[Math.round(slider.value)]
             Layout.fillWidth: true
-            Layout.leftMargin: 20 * root.uiScale
-            Layout.rightMargin: 20 * root.uiScale
             spacing: 4 * root.uiScale
 
             RowLayout {
@@ -154,33 +152,13 @@ Item {
     Component {
         id: switchRow
 
-        RowLayout {
+        SettingRow {
             id: toggle
             required property var modelData
-            Layout.fillWidth: true
-            Layout.leftMargin: 20 * root.uiScale
-            Layout.rightMargin: 20 * root.uiScale
-            spacing: 12 * root.uiScale
+            uiScale: root.uiScale
+            title: modelData.title
+            description: modelData.hint
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2 * root.uiScale
-                Text {
-                    text: toggle.modelData.title
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: toggle.modelData.hint
-                    color: Theme.foreground
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.5
-                }
-            }
             ToggleSwitch {
                 checked: toggle.modelData.on
                 uiScale: root.uiScale
@@ -189,90 +167,32 @@ Item {
         }
     }
 
-    CustomScrollView {
+    SettingsPage {
         anchors.fill: parent
-        clip: true
         uiScale: root.uiScale
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 18 * root.uiScale
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 4 * root.uiScale
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 2 * root.uiScale
-
-                Text {
-                    text: "When Idle"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: "Each one counts from the last key press or mouse move. Apps that ask to stay awake, like a video or a game, hold them back."
-                    color: Theme.foreground
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.5
-                }
-            }
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "When Idle"
+            description: "Each one counts from the last key press or mouse move. Apps that ask to stay awake, like a video or a game, hold them back."
 
             Repeater {
                 model: root._timers
                 delegate: sliderRow
             }
 
-            InfoDivider {
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-            }
-
             Repeater {
                 model: root._switches
                 delegate: switchRow
             }
+        }
 
-            // ── Battery, on computers that have one ──────────────
-            InfoDivider {
-                visible: BatteryService.hasBattery
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-            }
-
-            ColumnLayout {
-                visible: BatteryService.hasBattery
-                Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 2 * root.uiScale
-
-                Text {
-                    text: "Battery"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: "A notification at each mark while it runs down; the critical one stays until dismissed, even in Do Not Disturb."
-                    color: Theme.foreground
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.5
-                }
-            }
+        // ── Battery, on computers that have one ──────────────
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Battery"
+            description: "A notification at each mark while it runs down; the critical one stays until dismissed, even in Do Not Disturb."
+            visible: BatteryService.hasBattery
 
             Repeater {
                 model: BatteryService.hasBattery ? root._batteryLevels : []
@@ -282,11 +202,6 @@ Item {
             Repeater {
                 model: BatteryService.hasBattery ? root._batterySwitches : []
                 delegate: switchRow
-            }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 10 * root.uiScale
             }
         }
     }

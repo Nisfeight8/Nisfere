@@ -43,14 +43,14 @@ Item {
     readonly property string _sourceLabel: ThemeState.sourceType === "static" ? "Color Scheme" : "Dynamic (Wallpaper)"
     readonly property string _sourceValue: ThemeState.sourceType === "static" ? (ThemeState.sourceName || "—") : (ThemeState.wallpaper ? ThemeState.wallpaper.split("/").pop() : "—")
 
-    ColumnLayout {
+    SettingsPage {
         anchors.fill: parent
-        anchors.margins: 20 * root.uiScale
-        spacing: 20 * root.uiScale
+        uiScale: root.uiScale
 
         // ── Current source info ──────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Source"
             spacing: 6 * root.uiScale
 
             InfoRow {
@@ -74,20 +74,10 @@ Item {
             }
         }
 
-        InfoDivider {}
-
         // ── 16-color palette ──────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8 * root.uiScale
-
-            Text {
-                text: "Palette"
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: true
-            }
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Palette"
 
             GridLayout {
                 Layout.fillWidth: true
@@ -126,20 +116,10 @@ Item {
             }
         }
 
-        InfoDivider {}
-
         // ── Special colors ────────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8 * root.uiScale
-
-            Text {
-                text: "Special"
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: true
-            }
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Special"
 
             GridLayout {
                 Layout.fillWidth: true
@@ -185,10 +165,6 @@ Item {
                     }
                 }
             }
-        }
-
-        Item {
-            Layout.fillHeight: true
         }
     }
 }

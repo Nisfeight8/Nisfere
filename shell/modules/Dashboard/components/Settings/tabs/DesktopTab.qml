@@ -11,64 +11,42 @@ Item {
 
     readonly property var _sizes: [
         {
+            key: "small",
             icon: "minimize-2",
-            title: "Small"
+            label: "Small"
         },
         {
+            key: "large",
             icon: "maximize-2",
-            title: "Large"
+            label: "Large"
         }
     ]
 
-    CustomScrollView {
+    SettingsPage {
         anchors.fill: parent
-        clip: true
         uiScale: root.uiScale
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 18 * root.uiScale
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 4 * root.uiScale
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 2 * root.uiScale
-
-                Text {
-                    text: "Desktop Widgets"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: "Shown on the wallpaper while no window covers it"
-                    color: Theme.foreground
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.5
-                }
-            }
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Desktop Widgets"
+            description: "Shown on the wallpaper while no window covers it"
 
             // Closes the dashboard so the desktop can be seen, then lets
             // the widgets be dragged around (see WallpaperOverlay).
-            TextButton {
-                compact: false
-                variant: TextButton.Primary
-                Layout.leftMargin: 20 * root.uiScale
+            SettingRow {
                 uiScale: root.uiScale
-                label: "Arrange on Desktop"
-                onTapped: {
-                    ShellState.closeDashboard();
-                    ShellState.desktopEditing = true;
+                title: "Arrange"
+                description: "Drag them where you want them, on the desktop itself"
+                TextButton {
+                    compact: false
+                    variant: TextButton.Primary
+                    uiScale: root.uiScale
+                    icon: "move"
+                    label: "Arrange on Desktop"
+                    onTapped: {
+                        ShellState.closeDashboard();
+                        ShellState.desktopEditing = true;
+                    }
                 }
             }
 
@@ -82,14 +60,9 @@ Item {
                     readonly property bool on: DesktopWidgets.isOn(modelData.key)
 
                     Layout.fillWidth: true
-                    Layout.leftMargin: 20 * root.uiScale
-                    Layout.rightMargin: 20 * root.uiScale
                     spacing: 10 * root.uiScale
 
-                    InfoDivider {
-                        visible: entry.index > 0
-                        Layout.fillWidth: true
-                    }
+                    InfoDivider {}
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -127,21 +100,16 @@ Item {
                         }
                     }
 
-                    NavTabs {
+                    ChoiceButtons {
                         visible: entry.modelData.sizes && entry.on
-                        Layout.fillWidth: true
                         Layout.leftMargin: 32 * root.uiScale
                         uiScale: root.uiScale
-                        tabModel: root._sizes
-                        currentIndex: DesktopWidgets.isLarge(entry.modelData.key) ? 1 : 0
-                        onTabClicked: tabIndex => DesktopWidgets.setLarge(entry.modelData.key, tabIndex === 1)
+                        buttonWidth: 100 * root.uiScale
+                        model: root._sizes
+                        current: DesktopWidgets.isLarge(entry.modelData.key) ? "large" : "small"
+                        onChosen: key => DesktopWidgets.setLarge(entry.modelData.key, key === "large")
                     }
                 }
-            }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 10 * root.uiScale
             }
         }
     }

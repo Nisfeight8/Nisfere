@@ -32,57 +32,23 @@ Item {
         ThemeActions.setChromaSettingDebounced(key, value);
     }
 
-    ColumnLayout {
+    SettingsPage {
         anchors.fill: parent
-        anchors.margins: 20 * root.uiScale
-        spacing: 24 * root.uiScale
+        uiScale: root.uiScale
 
-        // ── Info banner ──────────────────────────────────────────
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: noticeRow.implicitHeight + (20 * root.uiScale)
-            radius: Theme.radius
-            color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.08)
-            border.width: 1
-            border.color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.25)
-
-            RowLayout {
-                id: noticeRow
-                anchors {
-                    fill: parent
-                    margins: 10 * root.uiScale
-                }
-                spacing: 10 * root.uiScale
-
-                LucideIcon {
-                    icon: "info"
-                    size: 16 * root.uiScale
-                    color: Theme.selected
-                }
-                Text {
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    text: "These settings only take visible effect when your theme is set to extract colors from a wallpaper (dynamic mode). If you're currently using a static theme, changes here are saved but won't show until you switch to a wallpaper-based theme."
-                    color: Theme.foreground
-                    opacity: 0.85
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-            }
+        Banner {
+            uiScale: root.uiScale
+            tone: Theme.selected
+            icon: "info"
+            dismissible: false
+            text: "Used when the theme's colors come from a wallpaper"
+            detail: "With a static theme, changes here are saved but show only once you switch to a wallpaper-based one."
         }
 
-        // ── Algorithm ────────────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8 * root.uiScale
-
-            Text {
-                text: "Algorithm"
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: true
-            }
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Algorithm"
+            description: "How the colors are picked out of the wallpaper"
 
             ChoiceButtons {
                 Layout.fillWidth: true
@@ -95,100 +61,35 @@ Item {
             }
         }
 
-        InfoDivider {}
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Colors"
 
-        // ── Saturation ───────────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4 * root.uiScale
-
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    Layout.fillWidth: true
-                    text: "Saturation"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-                Text {
-                    text: saturationSlider.value.toFixed(2)
-                    color: Theme.selected
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-            }
-            CustomSlider {
+            SettingSlider {
                 id: saturationSlider
-                Layout.fillWidth: true
                 uiScale: root.uiScale
+                title: "Saturation"
+                valueText: saturationSlider.current.toFixed(2)
                 from: 0.0
                 to: 2.5
                 value: root.chroma.saturation ?? 1.3
                 onMoved: root._debouncedSet("saturation", value)
             }
-        }
-
-        // ── Background saturation ──────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4 * root.uiScale
-
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    Layout.fillWidth: true
-                    text: "Background Saturation"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-                Text {
-                    text: bgSaturationSlider.value.toFixed(2)
-                    color: Theme.selected
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-            }
-            CustomSlider {
+            SettingSlider {
                 id: bgSaturationSlider
-                Layout.fillWidth: true
                 uiScale: root.uiScale
+                title: "Background Saturation"
+                valueText: bgSaturationSlider.current.toFixed(2)
                 from: 0.0
                 to: 1.0
                 value: root.chroma.bg_saturation ?? 0.08
                 onMoved: root._debouncedSet("bg_saturation", value)
             }
-        }
-
-        // ── Contrast ─────────────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4 * root.uiScale
-
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    Layout.fillWidth: true
-                    text: "Contrast"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-                Text {
-                    text: contrastSlider.value.toFixed(2)
-                    color: Theme.selected
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-            }
-            CustomSlider {
+            SettingSlider {
                 id: contrastSlider
-                Layout.fillWidth: true
                 uiScale: root.uiScale
+                title: "Contrast"
+                valueText: contrastSlider.current.toFixed(2)
                 from: 0.5
                 to: 2.0
                 value: root.chroma.contrast ?? 1.0
@@ -196,52 +97,22 @@ Item {
             }
         }
 
-        InfoDivider {}
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Sampling"
 
-        // ── Sample resolution ────────────────────────────────────
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4 * root.uiScale
-
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    Layout.fillWidth: true
-                    text: "Sample Resolution"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
-                Text {
-                    text: Math.round(resizeSlider.value) + "px"
-                    color: Theme.selected
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-            }
-            CustomSlider {
+            SettingSlider {
                 id: resizeSlider
-                Layout.fillWidth: true
                 uiScale: root.uiScale
+                title: "Sample Resolution"
+                description: "Higher is more accurate, but slower to extract"
+                unit: "px"
                 from: 50
                 to: 500
                 stepSize: 10
                 value: root.chroma.resize_to ?? 200
                 onMoved: root._debouncedSet("resize_to", Math.round(value))
             }
-            Text {
-                Layout.fillWidth: true
-                text: "Higher = more accurate sampling, slower extraction"
-                color: Theme.foreground
-                opacity: 0.45
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontCaption * root.uiScale
-            }
-        }
-
-        Item {
-            Layout.fillHeight: true
         }
     }
 }

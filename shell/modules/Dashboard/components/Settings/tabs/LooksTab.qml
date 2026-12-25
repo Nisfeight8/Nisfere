@@ -36,93 +36,61 @@ Item {
         }
     }
 
-    CustomScrollView {
+    SettingsPage {
         anchors.fill: parent
-        clip: true
         uiScale: root.uiScale
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 14 * root.uiScale
+        // ── Save ─────────────────────────────────────────────
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Save What You Have Now"
+            description: "Keeps the wallpaper, colors, style, bar, gaps, borders, blur and shadows together"
+            spacing: 10 * root.uiScale
 
-            // ── Save ─────────────────────────────────────────────
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 28 * root.uiScale
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 10 * root.uiScale
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2 * root.uiScale
-
-                    Text {
-                        text: "Save What You Have Now"
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                        font.bold: true
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: "Keeps the wallpaper, colors, style, bar, gaps, borders, blur and shadows together"
-                        color: Theme.foreground
-                        opacity: 0.5
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        wrapMode: Text.Wrap
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8 * root.uiScale
-
-                    SearchBar {
-                        id: nameField
-                        Layout.fillWidth: true
-                        icon: "bookmark"
-                        placeholderText: "Name of the theme"
-                        input.maximumLength: 40
-                        uiScale: root.uiScale
-                        onAccepted: root._save()
-                    }
-                    TextButton {
-                        compact: false
-                        Layout.preferredWidth: 110 * root.uiScale
-                        Layout.preferredHeight: nameField.height
-                        icon: root._sameName ? "save-pen" : "save"
-                        label: root._sameName ? "Replace" : "Save"
-                        enabled: nameField.text.trim() !== "" && !Looks.busy
-                        loading: Looks.busyAction === "save_look"
-                        tooltipText: root._sameName ? "Replaces the theme with this name" : ""
-                        uiScale: root.uiScale
-                        onTapped: root._save()
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    visible: Looks.error !== ""
-                    text: Looks.error
-                    color: Theme.color1
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            InfoDivider {
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-            }
-
-            // ── Saved themes ─────────────────────────────────────
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
+                spacing: 8 * root.uiScale
+
+                SearchBar {
+                    id: nameField
+                    Layout.fillWidth: true
+                    icon: "bookmark"
+                    placeholderText: "Name of the theme"
+                    input.maximumLength: 40
+                    uiScale: root.uiScale
+                    onAccepted: root._save()
+                }
+                TextButton {
+                    compact: false
+                    Layout.preferredWidth: 110 * root.uiScale
+                    Layout.preferredHeight: nameField.height
+                    icon: root._sameName ? "save-pen" : "save"
+                    label: root._sameName ? "Replace" : "Save"
+                    enabled: nameField.text.trim() !== "" && !Looks.busy
+                    loading: Looks.busyAction === "save_look"
+                    tooltipText: root._sameName ? "Replaces the theme with this name" : ""
+                    uiScale: root.uiScale
+                    onTapped: root._save()
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: Looks.error !== ""
+                text: Looks.error
+                color: Theme.color1
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
+                wrapMode: Text.Wrap
+            }
+        }
+
+        // ── Saved themes ─────────────────────────────────────
+        SettingsSection {
+            uiScale: root.uiScale
+            spacing: 10 * root.uiScale
+
+            RowLayout {
+                Layout.fillWidth: true
                 Layout.preferredHeight: 32 * root.uiScale
 
                 Text {
@@ -186,8 +154,6 @@ Item {
             // With nothing to show, the empty state below says it.
             Text {
                 Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
                 visible: root._browsing && LookCatalog.error !== "" && LookCatalog.list.length > 0
                 text: LookCatalog.error
                 color: Theme.color1
@@ -217,9 +183,6 @@ Item {
 
             GridLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                Layout.bottomMargin: 16 * root.uiScale
                 visible: root._shown.length > 0
                 columns: 2
                 uniformCellWidths: true

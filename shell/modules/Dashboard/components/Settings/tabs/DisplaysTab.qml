@@ -74,109 +74,22 @@ Item {
         return (Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(2)) + " Hz";
     }
 
-    // A title over a few pills to pick one from.
-    component Choices: ColumnLayout {
-        id: choices
-        property string title: ""
-        // [{ label, on, pick: function }]
-        property var options: []
-        Layout.fillWidth: true
-        Layout.leftMargin: 20 * root.uiScale
-        Layout.rightMargin: 20 * root.uiScale
-        spacing: 6 * root.uiScale
-
-        Text {
-            text: choices.title
-            color: Theme.foreground
-            font.family: Theme.fontName
-            font.pixelSize: Theme.fontCaption * root.uiScale
-            opacity: 0.6
-        }
-        Flow {
-            Layout.fillWidth: true
-            spacing: 6 * root.uiScale
-
-            Repeater {
-                model: choices.options
-                delegate: PickFrame {
-                    id: pill
-                    required property var modelData
-                    width: pillText.implicitWidth + 24 * root.uiScale
-                    height: 30 * root.uiScale
-                    radius: Math.min(Theme.radiusSmall, 10) * root.uiScale
-                    selected: modelData.on
-                    hovered: pillHover.hovered && !root._locked
-                    opacity: root._locked ? 0.5 : 1
-
-                    Text {
-                        id: pillText
-                        anchors.centerIn: parent
-                        text: pill.modelData.label
-                        color: pill.selected ? Theme.selected : Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        font.bold: pill.selected
-                    }
-                    HoverHandler {
-                        id: pillHover
-                        cursorShape: root._locked ? Qt.ArrowCursor : Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        enabled: !root._locked
-                        onTapped: pill.modelData.pick()
-                    }
-                }
-            }
-        }
-    }
-
-    CustomScrollView {
+    SettingsPage {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: footer.visible ? footer.top : parent.bottom
-        clip: true
+        anchors.bottomMargin: footer.visible ? 12 * root.uiScale : 0
         uiScale: root.uiScale
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 16 * root.uiScale
+        SettingsSection {
+            uiScale: root.uiScale
+            title: "Arrangement"
+            description: "Drag a screen to another side of the others; it snaps to their edges. Nothing changes until Apply, and an applied change goes back by itself unless you keep it."
 
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 4 * root.uiScale
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 2 * root.uiScale
-
-                Text {
-                    text: "Arrangement"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    font.bold: true
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: "Drag a screen to another side of the others; it snaps to their edges. Nothing changes until Apply, and an applied change goes back by itself unless you keep it."
-                    color: Theme.foreground
-                    wrapMode: Text.WordWrap
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.5
-                }
-            }
-
-            // ── The screens, drawn to scale ──────────────────────
             Rectangle {
                 id: board
                 Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
                 Layout.preferredHeight: 190 * root.uiScale
                 radius: Theme.radiusMedium
                 color: Theme.backgroundAlt
@@ -287,9 +200,15 @@ Item {
                     }
                 }
             }
+        }
 
-            // ── Which screen ─────────────────────────────────────
-            Choices {
+        // ── The picked one ───────────────────────────────────
+        SettingsSection {
+            uiScale: root.uiScale
+
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 title: "Screen"
                 options: Displays.draft.map(c => ({
                             label: c.name + (!c.enabled ? " (off)" : c.mirror !== "" ? " (mirror)" : ""),
@@ -297,18 +216,9 @@ Item {
                             pick: () => root.selected = c.name
                         }))
             }
-
-            InfoDivider {
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-            }
-
-            // ── The picked one ───────────────────────────────────
             RowLayout {
                 visible: root._config !== null
                 Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
                 spacing: 12 * root.uiScale
 
                 LucideIcon {
@@ -347,8 +257,9 @@ Item {
                     })
                 }
             }
-
-            Choices {
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 visible: root._config?.enabled ?? false
                 title: "Resolution"
                 options: !root._config ? [] : root._sizes.map(s => ({
@@ -357,7 +268,9 @@ Item {
                             pick: () => Displays.setMode(root.selected, s.width, s.height)
                         }))
             }
-            Choices {
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 visible: (root._config?.enabled ?? false) && root._rates.length > 1
                 title: "Refresh rate"
                 options: root._rates.map(r => ({
@@ -368,7 +281,9 @@ Item {
                                 })
                         }))
             }
-            Choices {
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 visible: (root._config?.enabled ?? false) && root._config.mirror === ""
                 title: "Scale"
                 options: root._config ? Displays.scalesFor(root._config.width, root._config.height).map(s => ({
@@ -379,7 +294,9 @@ Item {
                                 })
                         })) : []
             }
-            Choices {
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 visible: (root._config?.enabled ?? false) && root._config.mirror === ""
                 title: "Rotation"
                 options: !root._config ? [] : ["Normal", "90°", "180°", "270°"].map((label, i) => ({
@@ -390,7 +307,9 @@ Item {
                                 })
                         }))
             }
-            Choices {
+            DisplayChoices {
+                uiScale: root.uiScale
+                locked: root._locked
                 visible: (root._config?.enabled ?? false) && root._mirrorTargets.length > 0 && !(root._onlyPlaced && root._config.mirror === "")
                 title: "Mirror"
                 options: [
@@ -409,24 +328,12 @@ Item {
                                 })
                         })))
             }
-
             // Kept settings for this screen, with the way back to automatic.
-            RowLayout {
+            SettingRow {
                 visible: root._monitor !== null && (root._monitor.key in Displays.saved)
-                Layout.fillWidth: true
-                Layout.leftMargin: 20 * root.uiScale
-                Layout.rightMargin: 20 * root.uiScale
-                spacing: 12 * root.uiScale
-
-                Text {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    text: "Remembered for this screen: it comes back like this whenever it is plugged in."
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    opacity: 0.6
-                }
+                uiScale: root.uiScale
+                title: "Remembered for this screen"
+                description: "It comes back like this whenever it is plugged in"
                 TextButton {
                     compact: false
                     label: "Use automatic"
@@ -435,36 +342,28 @@ Item {
                     onTapped: Displays.forget(root.selected)
                 }
             }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 10 * root.uiScale
-            }
         }
+
+        // ── Which screen ─────────────────────────────────────
+
     }
 
     // ── Apply, then keep or go back: always in sight ─────────────
-    Rectangle {
+    Card {
         id: footer
         visible: Displays.confirming || Displays.dirty || Displays.message !== ""
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 64 * root.uiScale
-        color: "transparent"
+        // In line with the cards above, which leave the scroll bar room.
+        anchors.rightMargin: 12 * root.uiScale
+        height: 56 * root.uiScale
+        active: Displays.confirming
 
-        InfoDivider {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 20 * root.uiScale
-            anchors.rightMargin: 20 * root.uiScale
-        }
         RowLayout {
             anchors.fill: parent
-            anchors.topMargin: 8 * root.uiScale
-            anchors.leftMargin: 20 * root.uiScale
-            anchors.rightMargin: 20 * root.uiScale
+            anchors.leftMargin: 16 * root.uiScale
+            anchors.rightMargin: 10 * root.uiScale
             spacing: 8 * root.uiScale
 
             Text {

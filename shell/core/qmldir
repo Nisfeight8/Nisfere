@@ -74,6 +74,10 @@ MenuEntry 1.0 MenuEntry.qml
 MenuSeparator 1.0 MenuSeparator.qml
 PopupHeader 1.0 PopupHeader.qml
 SectionLabel 1.0 SectionLabel.qml
+SettingsPage 1.0 SettingsPage.qml
+SettingsSection 1.0 SettingsSection.qml
+SettingRow 1.0 SettingRow.qml
+SettingSlider 1.0 SettingSlider.qml
 PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml
