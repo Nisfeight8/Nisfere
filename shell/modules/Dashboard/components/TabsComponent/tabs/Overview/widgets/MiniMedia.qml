@@ -9,9 +9,6 @@ Tile {
     id: miniMedia
     property real uiScale: 1.0
 
-    tint: MediaColors.accent
-    tintStrength: MediaService.hasPlayer ? 0.22 : 0.08
-
     // Same reasoning as MiniWeather.baseCardWidth — rightColumn reads
     // this to help decide its own width, so it can't be derived from
     // miniMedia's own actual size.

@@ -22,8 +22,7 @@ PreviewCard {
     Rectangle {
         anchors.fill: parent
         radius: root._radius
-        readonly property color _fill: Theme.tint(Theme.backgroundAlt, Theme.selected, root.preset.cardGradient ? 0 : root.preset.cardTint)
-        color: Qt.rgba(_fill.r, _fill.g, _fill.b, root.preset.cardOpacity * root.preset.opacity)
+        color: Qt.rgba(Theme.backgroundAlt.r, Theme.backgroundAlt.g, Theme.backgroundAlt.b, root.preset.cardOpacity * root.preset.opacity)
         border.width: root._outline
         border.color: root._outlineColor
 

@@ -1,13 +1,13 @@
 import QtQuick
 import qs.core
 
-// Background of every card. The look depends on the style: see-through
-// with a gradient, or one solid color (see Styles.qml).
+// Background of every tile: the palette's backgroundAlt, as solid as the
+// style makes cards, never a color mixed in code. What makes it raised is
+// on top of it: the style's glow or shadow, and in Glass a sheen from the
+// top (see Styles.qml).
 Item {
     id: root
     property real bgRadius: Theme.radius
-    property color tint: Theme.selected
-    property real tintStrength: Theme.style.cardTint
     property real strength: Theme.style.cardOpacity
     property int lineWidth: Theme.widgetBorderWidth
     // Gives light, in the styles that have it.
@@ -30,22 +30,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.bgRadius
-        color: root._gradient ? Theme.backgroundAlt : Theme.tint(Theme.style.raisedCards ? Theme.raisedColor : Theme.backgroundAlt, root.tint, root.tintStrength)
+        color: Theme.backgroundAlt
         opacity: root.strength
-        // From the tint to the second color, top to bottom.
-        gradient: Theme.style.twoTone ? twoTone : null
-
-        Gradient {
-            id: twoTone
-            GradientStop {
-                position: 0
-                color: Theme.tint(Theme.backgroundAlt, root.tint, root.tintStrength)
-            }
-            GradientStop {
-                position: 1
-                color: Theme.tint(Theme.backgroundAlt, Theme.accent2, root.tintStrength)
-            }
-        }
     }
 
     Rectangle {
@@ -60,10 +46,6 @@ Item {
             GradientStop {
                 position: 0.55
                 color: "transparent"
-            }
-            GradientStop {
-                position: 1.0
-                color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.tintStrength)
             }
         }
     }

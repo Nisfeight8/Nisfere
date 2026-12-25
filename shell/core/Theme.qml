@@ -75,8 +75,6 @@ QtObject {
     // How far past its edges a surface draws either of them.
     readonly property int haloReach: Math.max(glow, softShadow)
     readonly property color softShadowColor: Qt.rgba(0, 0, 0, mode === "light" ? 0.2 : 0.55)
-    // A card lighter than the panel under it (see raisedCards in Styles.qml).
-    readonly property color raisedColor: mode === "light" ? tint(background, Qt.rgba(1, 1, 1, 1), 0.6) : tint(backgroundAlt, foreground, 0.05)
     readonly property int hardShadow: StyleSettings.widgetOpacity < 1 ? 0 : style.hardShadow
 
     // Plain buttons: without an outline they need a fill to be seen.
