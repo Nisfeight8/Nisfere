@@ -69,7 +69,7 @@ Rectangle {
                         color: Theme.foregroundAlt
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: DockerService.dockerVolumes.length + " volumes"
+                        text: DockerService.dockerVolumes.length + " volumes · " + DockerService.dockerVolumes.filter(v => (v.usedBy ?? []).length === 0).length + " unused"
                     }
                 }
                 Item {
@@ -113,7 +113,7 @@ Rectangle {
             uiScale: root.uiScale
 
             Column {
-                spacing: 4 * root.uiScale
+                spacing: 6 * root.uiScale
                 width: parent.width
 
                 Repeater {

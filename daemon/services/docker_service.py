@@ -155,11 +155,21 @@ class DockerService:
     def _fetch_volumes(self, client) -> list[dict]:
         # Same non-deterministic-ordering issue as images — sorted for
         # a stable list across refreshes.
+        # Which containers (running or not) mount each volume: an unused one
+        # is what a prune removes.
+        used_by: dict[str, list[str]] = {}
+        for c in client.api.containers(all=True):
+            names = c.get("Names") or []
+            name = names[0].lstrip("/") if names else c["Id"][:12]
+            for m in c.get("Mounts") or []:
+                if m.get("Type") == "volume" and m.get("Name"):
+                    used_by.setdefault(m["Name"], []).append(name)
         volumes = [
             {
                 "name": vol.name,
                 "driver": vol.attrs.get("Driver", "local"),
                 "mountpoint": vol.attrs.get("Mountpoint", ""),
+                "usedBy": sorted(used_by.get(vol.name, [])),
             }
             for vol in client.volumes.list()
         ]

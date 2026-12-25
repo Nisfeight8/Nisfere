@@ -1,70 +1,86 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.core
+import "../../components"
 
-Column {
+// The containers outside any compose project, as one card like a project's.
+Rectangle {
     id: root
 
     property real uiScale: 1.0
     // The list page, for the highlighted row (see ContainerListPage).
     property var listPage: null
     property var containers: []
+    readonly property int running: containers.filter(c => c.status === "running").length
 
-    spacing: 2 * uiScale
     visible: containers.length > 0
     width: parent.width
+    implicitHeight: body.implicitHeight
+    radius: Theme.radius
+    color: Theme.cardColor
+    border.color: Theme.borderColor
+    border.width: Theme.widgetBorderWidth
+    clip: true
 
-    Rectangle {
-        border.color: Qt.rgba(Theme.color5.r, Theme.color5.g, Theme.color5.b, 0.28)
-        border.width: 1
-        color: Qt.rgba(Theme.color5.r, Theme.color5.g, Theme.color5.b, 0.08)
-        height: 36 * root.uiScale
-        radius: Math.max(0, Theme.radius - 4)
+    Column {
+        id: body
         width: parent.width
+        bottomPadding: 6 * root.uiScale
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12 * root.uiScale
-            anchors.rightMargin: 12 * root.uiScale
-            spacing: 6 * root.uiScale
+        Item {
+            width: parent.width
+            height: 40 * root.uiScale
 
-            // Was "⬡  Standalone" as one raw-glyph-plus-text string —
-            // split into a proper LucideIcon + Text, matching how
-            // every other icon in this shell is rendered.
-            LucideIcon {
-                icon: "hexagon"
-                size: 13 * root.uiScale
-                color: Theme.color5
-            }
-            Text {
-                color: Theme.color5
-                font.bold: true
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                text: "Standalone"
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            Text {
-                property int cnt: root.containers.length
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12 * root.uiScale
+                anchors.rightMargin: 12 * root.uiScale
+                spacing: 8 * root.uiScale
 
-                color: Theme.foregroundAlt
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontCaption * root.uiScale
-                text: cnt + " container" + (cnt !== 1 ? "s" : "")
+                LucideIcon {
+                    icon: "box"
+                    size: 14 * root.uiScale
+                    color: Theme.foregroundAlt
+                }
+                Text {
+                    color: Theme.foreground
+                    font.bold: true
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * 1.05 * root.uiScale
+                    text: "Standalone"
+                }
+                TagPill {
+                    uiScale: root.uiScale
+                    tint: root.running > 0 ? Theme.color10 : Theme.foregroundAlt
+                    text: root.running + "/" + root.containers.length + " running"
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
             }
         }
-    }
+        Rectangle {
+            x: 12 * root.uiScale
+            width: parent.width - 24 * root.uiScale
+            height: 1
+            color: Theme.borderColor
+            opacity: 0.5
+        }
+        Column {
+            x: 6 * root.uiScale
+            width: parent.width - 12 * root.uiScale
+            topPadding: 4 * root.uiScale
+            spacing: 1
 
-    Repeater {
-        model: root.containers
-
-        delegate: ContainerRow {
-            required property var modelData
-            uiScale: root.uiScale
-            listPage: root.listPage
-            cd: modelData
+            Repeater {
+                model: root.containers
+                delegate: ContainerRow {
+                    required property var modelData
+                    uiScale: root.uiScale
+                    listPage: root.listPage
+                    cd: modelData
+                }
+            }
         }
     }
 }

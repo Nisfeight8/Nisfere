@@ -32,9 +32,14 @@ Rectangle {
     // project name; a project's name keeps all its containers) and the
     // running-only filter. Projects with something running come first.
     property string filterText: ""
-    property bool runningOnly: false
+    // "", "running", "stopped" or "unhealthy": the summary card picked.
+    property string stateFilter: ""
     function _keep(c, projectName) {
-        if (runningOnly && c.status !== "running")
+        if (stateFilter === "running" && c.status !== "running")
+            return false;
+        if (stateFilter === "stopped" && c.status === "running")
+            return false;
+        if (stateFilter === "unhealthy" && c.health !== "unhealthy")
             return false;
         const q = filterText.trim().toLowerCase();
         if (q === "")
@@ -49,7 +54,29 @@ Rectangle {
             return ra - rb || a.name.localeCompare(b.name);
         })
     readonly property var shownStandalone: (DockerService.standaloneContainers ?? []).filter(c => _keep(c, "")).sort((a, b) => (a.status === "running" ? 0 : 1) - (b.status === "running" ? 0 : 1) || a.name.localeCompare(b.name))
-    readonly property bool _filtered: runningOnly || filterText.trim() !== ""
+    readonly property bool _filtered: stateFilter !== "" || filterText.trim() !== ""
+    function _toggleState(state) {
+        stateFilter = stateFilter === state ? "" : state;
+    }
+
+    // The summary's figures.
+    readonly property var _all: {
+        let out = (DockerService.standaloneContainers ?? []).slice();
+        for (const p of projectsArray)
+            out = out.concat(p.containers);
+        return out;
+    }
+    readonly property int _unhealthy: _all.filter(c => c.health === "unhealthy").length
+    readonly property string _imagesSize: {
+        const seen = {};
+        let bytes = 0;
+        for (const i of DockerService.dockerImages)
+            if (!seen[i.id]) {
+                seen[i.id] = true;
+                bytes += i.sizeBytes ?? 0;
+            }
+        return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : Math.round(bytes / 1e6) + " MB";
+    }
 
     function focusSearch() {
         searchBar.input.forceActiveFocus();
@@ -138,95 +165,73 @@ Rectangle {
         anchors.fill: parent
         spacing: 6 * root.uiScale
 
-        // 1. Header
-        Rectangle {
+        // 1. Summary: each card filters the list or opens its tab.
+        RowLayout {
             Layout.fillWidth: true
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            color: Theme.cardColor
-            height: 54 * root.uiScale
-            radius: Math.max(0, Theme.radius - 2)
+            spacing: 6 * root.uiScale
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14 * root.uiScale
-                anchors.rightMargin: 12 * root.uiScale
-                spacing: 10 * root.uiScale
-
-                LucideIcon {
-                    icon: "container"
-                    size: 22 * root.uiScale
-                    color: Theme.selected
-                }
-                Column {
-                    spacing: 1 * root.uiScale
-
-                    Text {
-                        color: Theme.foreground
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontTitle * root.uiScale
-                        text: "Docker"
-                    }
-                    Text {
-                        color: Theme.foregroundAlt
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: root.projectsArray.length + " projects · " + DockerService.standaloneContainers.length + " standalone"
-                    }
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                SearchBar {
-                    id: searchBar
-                    Layout.preferredWidth: 240 * root.uiScale
-                    height: 34 * root.uiScale
-                    uiScale: root.uiScale
-                    placeholderText: "Filter containers"
-                    onTextChanged: root.filterText = text
-                }
-
-                // Running / total badge; a click shows only what runs.
-                Rectangle {
-                    id: badge
-
-                    property color bc: hasError ? Theme.color1 : DockerService.runningContainers > 0 ? Theme.color10 : Theme.foregroundAlt
-                    property bool hasError: DockerService.errorMessage !== ""
-
-                    border.color: Qt.rgba(bc.r, bc.g, bc.b, root.runningOnly ? 0.9 : 0.45)
-                    border.width: root.runningOnly ? 2 : 1
-                    color: Qt.rgba(bc.r, bc.g, bc.b, root.runningOnly ? 0.25 : badgeHover.hovered ? 0.2 : 0.12)
-                    height: 28 * root.uiScale
-                    radius: height / 2
-                    width: badgeText.implicitWidth + 18 * root.uiScale
-
-                    Text {
-                        id: badgeText
-
-                        anchors.centerIn: parent
-                        color: badge.bc
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: badge.hasError ? "Error" : DockerService.runningContainers + "/" + DockerService.totalContainers + " running"
-                    }
-                    HoverHandler {
-                        id: badgeHover
-                        enabled: !badge.hasError
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        enabled: !badge.hasError
-                        onTapped: root.runningOnly = !root.runningOnly
-                    }
-                    StyledToolTip {
-                        visible: badgeHover.hovered
-                        text: root.runningOnly ? "Show every container" : "Show only running containers"
-                    }
-                }
+            SummaryCard {
+                Layout.fillWidth: true
+                uiScale: root.uiScale
+                icon: "play"
+                tone: Theme.color10
+                value: DockerService.runningContainers
+                label: "Running"
+                active: root.stateFilter === "running"
+                tooltipText: active ? "Show every container" : "Show only running containers"
+                onTapped: root._toggleState("running")
             }
+            SummaryCard {
+                Layout.fillWidth: true
+                uiScale: root.uiScale
+                icon: "square"
+                tone: Theme.foregroundAlt
+                value: Math.max(0, DockerService.totalContainers - DockerService.runningContainers)
+                label: "Stopped"
+                active: root.stateFilter === "stopped"
+                tooltipText: active ? "Show every container" : "Show only stopped containers"
+                onTapped: root._toggleState("stopped")
+            }
+            SummaryCard {
+                Layout.fillWidth: true
+                uiScale: root.uiScale
+                icon: "heart-pulse"
+                tone: root._unhealthy > 0 ? Theme.color1 : Theme.color6
+                value: root._unhealthy
+                label: "Unhealthy"
+                active: root.stateFilter === "unhealthy"
+                tooltipText: active ? "Show every container" : "Show only unhealthy containers"
+                onTapped: root._toggleState("unhealthy")
+            }
+            SummaryCard {
+                Layout.fillWidth: true
+                uiScale: root.uiScale
+                icon: "layers"
+                tone: Theme.color4
+                value: DockerService.dockerImages.length > 0 ? root._imagesSize : "—"
+                label: "Images"
+                tooltipText: "Open Images"
+                onTapped: DockerService.tabRequested(1)
+            }
+            SummaryCard {
+                Layout.fillWidth: true
+                uiScale: root.uiScale
+                icon: "database"
+                tone: Theme.color5
+                value: DockerService.dockerVolumes.length
+                label: "Volumes"
+                tooltipText: "Open Volumes"
+                onTapped: DockerService.tabRequested(2)
+            }
+        }
+
+        SearchBar {
+            id: searchBar
+            Layout.fillWidth: true
+            height: 36 * root.uiScale
+            uiScale: root.uiScale
+            placeholderText: "Filter by name, service, image or project  ·  Ctrl+F"
+            onTextChanged: root.filterText = text
         }
 
         ErrorBanner {
@@ -241,7 +246,7 @@ Rectangle {
             readonly property bool _noMatch: root._filtered && (root.projectsArray.length > 0 || DockerService.standaloneContainers.length > 0)
             icon: DockerService.errorMessage !== "" ? "unplug" : _noMatch ? "search" : "container"
             title: DockerService.loading ? "Loading..." : (DockerService.errorMessage !== "" ? "Docker isn't available" : _noMatch ? "No matching containers" : "No containers")
-            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : _noMatch ? (root.runningOnly ? "Only running ones are shown: click the badge for all" : "Try another name, service or image") : "Containers you create show up here"
+            hint: DockerService.errorMessage !== "" ? "Check that the Docker service is running" : _noMatch ? (root.stateFilter !== "" ? "Only " + root.stateFilter + " ones are shown: click the card again for all" : "Try another name, service or image") : "Containers you create show up here"
             loading: DockerService.loading
         }
 
@@ -255,7 +260,7 @@ Rectangle {
             uiScale: root.uiScale
 
             Column {
-                spacing: 6 * root.uiScale
+                spacing: 8 * root.uiScale
                 width: parent.width
 
                 Repeater {

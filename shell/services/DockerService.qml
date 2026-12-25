@@ -45,6 +45,39 @@ Singleton {
     // An action was just sent; rows light their own button from it.
     signal actionStarted(string actionType, string action, var target)
 
+    // Asks DockerManager to show another tab (the summary's Images and
+    // Volumes cards).
+    signal tabRequested(int index)
+
+    // Asks DockerManager to open its "⋯" menu at a point of the window.
+    // items: [{icon, label, danger, op, arg}], each run by runOp(op, arg),
+    // so nothing in the menu leans on the row that opened it.
+    signal menuRequested(var items, real x, real y)
+    function openMenu(items, anchor) {
+        const p = anchor.mapToItem(null, anchor.width, anchor.height);
+        root.menuRequested(items, p.x, p.y);
+    }
+    function runOp(op, arg) {
+        switch (op) {
+        case "composeLogs":
+            return root.followComposeLogs(arg);
+        case "openFolder":
+            return root.openFolder(arg);
+        case "pullUp":
+            return root.composeAction("pull_up", arg);
+        case "down":
+            return root.askConfirm("Tear down " + arg.name + "?", "docker compose down stops and removes the project's containers and networks. Named volumes are kept.", "Tear down", "compose", "down", arg);
+        case "shell":
+            return root.openShell(arg);
+        case "logs":
+            return root.followLogs(arg);
+        case "copy":
+            return root.copyText(arg);
+        case "restart":
+            return root.containerAction("restart", arg);
+        }
+    }
+
     // ==========================================
     // GLOBAL STATE PROPERTIES
     // ==========================================
@@ -157,6 +190,15 @@ Singleton {
     property string liveCpu: "0%"
     property string liveRam: "0B"
     property string liveLogs: ""
+    // The streamed container's last minute or so, 0–1 per sample, for the
+    // details' graphs.
+    property var cpuHistory: []
+    property var memHistory: []
+    readonly property int _historyLength: 40
+    function _pushHistory(list, value) {
+        const next = list.concat([Math.max(0, Math.min(1, value))]);
+        return next.length > _historyLength ? next.slice(next.length - _historyLength) : next;
+    }
     // The stream starts by repeating the last lines, so its first message
     // replaces whatever was shown until then.
     property bool _logsStarting: false
@@ -228,6 +270,9 @@ Singleton {
             } else if (type === "stream_stat") {
                 root.liveCpu = payload.CPUPerc;
                 root.liveRam = payload.MemUsage;
+                // CPU can pass 100% on several cores: the graph tops out there.
+                root.cpuHistory = root._pushHistory(root.cpuHistory, parseFloat(payload.CPUPerc) / 100 || 0);
+                root.memHistory = root._pushHistory(root.memHistory, parseFloat(payload.MemPerc) / 100 || 0);
             } else if (type === "docker_error") {
                 // Docker's own failures outside an action (details of a
                 // container that is gone, say). Other modules' "error"
@@ -345,6 +390,18 @@ Singleton {
         return "";
     }
 
+    // Docker's "Up 2 hours (healthy)" for a container, from the last list.
+    function _listedStatusText(id) {
+        for (const name in root.composeProjects)
+            for (const c of root.composeProjects[name].containers ?? [])
+                if (c.id === id)
+                    return c.statusText ?? "";
+        for (const c of root.standaloneContainers)
+            if (c.id === id)
+                return c.statusText ?? "";
+        return "";
+    }
+
     function requestAndNavigate(containerId) {
         root.isViewingDetails = true;
         root._detailsStatus = "";
@@ -370,6 +427,8 @@ Singleton {
         root.liveLogs = initialLogs || "";
         root.liveCpu = "0%";
         root.liveRam = "0B";
+        root.cpuHistory = [];
+        root.memHistory = [];
         root._sendStreamCommand();
     }
 

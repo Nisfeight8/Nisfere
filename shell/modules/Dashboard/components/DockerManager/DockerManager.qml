@@ -31,6 +31,12 @@ Rectangle {
     }
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier;
+        if (actionMenu.isOpen) {
+            if (event.key === Qt.Key_Escape)
+                actionMenu.close();
+            event.accepted = true;
+            return;
+        }
         if (confirmDialog.isOpen) {
             // The dialog owns the keys while it asks.
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
@@ -76,7 +82,15 @@ Rectangle {
 
     color: "transparent"
 
-    Component.onCompleted: _refresh()
+    // Once on opening, images and volumes too: the summary shows them.
+    Component.onCompleted: DockerService.requestDockerStats(["images", "volumes"])
+
+    Connections {
+        target: DockerService
+        function onTabRequested(index) {
+            root.currentTab = index;
+        }
+    }
 
     Timer {
         id: dockerRefreshTimer
@@ -92,58 +106,58 @@ Rectangle {
         anchors.fill: parent
         // Off while the dialog asks: a TapHandler under it would otherwise
         // take the same click (a row opening its details, say).
-        enabled: !confirmDialog.isOpen
+        enabled: !confirmDialog.isOpen && !actionMenu.isOpen
         spacing: 10 * root.uiScale
 
+        // Tabs and close, one row.
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 28 * root.uiScale
+            spacing: 8 * root.uiScale
 
-            Item {
+            Rectangle {
+                id: tabsCard
+                // As tall as the tabs plus the same gap all around.
+                readonly property real pad: 5 * root.uiScale
                 Layout.fillWidth: true
-            }
+                Layout.preferredHeight: dockerTabs.implicitHeight + pad * 2
+                border.color: Theme.borderColor
+                border.width: Theme.widgetBorderWidth
+                radius: Theme.radius
+                color: Theme.cardColor
 
+                NavTabs {
+                    id: dockerTabs
+                    anchors.fill: parent
+                    anchors.margins: tabsCard.pad
+                    spacing: 6 * root.uiScale
+                    uiScale: root.uiScale
+                    currentIndex: root.currentTab
+                    onTabClicked: function (tabIndex) {
+                        root.currentTab = tabIndex;
+                    }
+                    tabModel: [
+                        {
+                            title: "Containers",
+                            icon: "box"
+                        },
+                        {
+                            title: "Images",
+                            icon: "layers"
+                        },
+                        {
+                            title: "Volumes",
+                            icon: "database"
+                        }
+                    ]
+                }
+            }
             IconButton {
                 icon: "x"
-                size: 28 * root.uiScale
+                size: tabsCard.height
                 variant: IconButton.Filled
                 accent: Theme.color1
                 tooltipText: "Close"
                 onTapped: ShellState.closeResumableComponent()
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 60 * root.uiScale
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            radius: Theme.radius
-            color: Theme.cardColor
-
-            NavTabs {
-                id: dockerTabs
-                anchors.fill: parent
-                anchors.margins: 5 * root.uiScale
-                spacing: 10 * root.uiScale
-                currentIndex: root.currentTab
-                onTabClicked: function (tabIndex) {
-                    root.currentTab = tabIndex;
-                }
-                tabModel: [
-                    {
-                        title: "Containers",
-                        icon: "box"
-                    },
-                    {
-                        title: "Images",
-                        icon: "layers"
-                    },
-                    {
-                        title: "Volumes",
-                        icon: "database"
-                    }
-                ]
             }
         }
 
@@ -189,6 +203,10 @@ Rectangle {
         }
     }
 
+    ActionMenu {
+        id: actionMenu
+        uiScale: root.uiScale
+    }
     ConfirmDialog {
         id: confirmDialog
         uiScale: root.uiScale

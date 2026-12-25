@@ -26,14 +26,16 @@ Rectangle {
         font.pixelSize: Theme.fontCaption * 0.9 * root.uiScale
         text: root.published ? root.port.public + "→" + root.port.private + (root.port.type !== "tcp" ? "/" + root.port.type : "") : root.port.private + "/" + root.port.type
     }
-    HoverHandler {
+    // A MouseArea, not a TapHandler: it keeps the click, so a row under
+    // the chip doesn't open its details too.
+    MouseArea {
         id: hover
+        readonly property bool hovered: containsMouse
+        anchors.fill: parent
         enabled: root.published
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-    }
-    TapHandler {
-        enabled: root.published
-        onTapped: DockerService.openPort(root.port)
+        onClicked: DockerService.openPort(root.port)
     }
     StyledToolTip {
         visible: hover.hovered

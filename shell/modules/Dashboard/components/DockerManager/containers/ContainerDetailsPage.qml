@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 import qs.services
+import "../components"
 
 Rectangle {
     id: root
@@ -118,13 +119,32 @@ Rectangle {
                     font.pixelSize: Theme.fontHeading * root.uiScale
                     text: root.details ? root.details.name : ""
                 }
-                Text {
-                    color: Theme.foregroundAlt
-                    elide: Text.ElideRight
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    text: "Image: " + (root.details ? root.details.image : "")
+                Row {
                     width: parent.width
+                    spacing: 8 * root.uiScale
+
+                    StatusPill {
+                        anchors.verticalCenter: parent.verticalCenter
+                        uiScale: root.uiScale
+                        status: root.details?.status ?? ""
+                        statusText: root.details ? DockerService._listedStatusText(root.details.id) : ""
+                    }
+                    TagPill {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !!root.details?.health
+                        uiScale: root.uiScale
+                        tint: root.details?.health === "healthy" ? Theme.color10 : root.details?.health === "unhealthy" ? Theme.color1 : Theme.color3
+                        text: root.details?.health ?? ""
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, parent.width - x)
+                        color: Theme.foregroundAlt
+                        elide: Text.ElideMiddle
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                        text: root.details ? root.details.image : ""
+                    }
                 }
             }
 
@@ -136,7 +156,8 @@ Rectangle {
                 IconButton {
                     icon: "square-terminal"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color4
                     visible: root.details && root.details.status === "running"
                     tooltipText: "Open a shell"
@@ -145,7 +166,8 @@ Rectangle {
                 IconButton {
                     icon: "scroll-text"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color4
                     tooltipText: "Follow the logs in a terminal"
                     onTapped: DockerService.followLogs(root.details.id)
@@ -155,7 +177,8 @@ Rectangle {
                     property bool copied: false
                     icon: copied ? "check" : "copy"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color6
                     tooltipText: copied ? "Copied" : "Copy the name"
                     onTapped: {
@@ -172,7 +195,8 @@ Rectangle {
                 IconButton {
                     icon: "play"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color10
                     visible: root.details && root.details.status !== "running"
                     enabled: root.pendingAction === ""
@@ -186,7 +210,8 @@ Rectangle {
                 IconButton {
                     icon: "square"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color1
                     visible: root.details && root.details.status === "running"
                     enabled: root.pendingAction === ""
@@ -200,7 +225,8 @@ Rectangle {
                 IconButton {
                     icon: "refresh-cw"
                     size: 32 * root.uiScale
-                    variant: IconButton.Tonal
+                    variant: IconButton.Ghost
+                    idleOpacity: 0.85
                     accent: Theme.color3
                     visible: root.details && root.details.status === "running"
                     enabled: root.pendingAction === ""
@@ -214,60 +240,66 @@ Rectangle {
             }
         }
 
-        // ── STATUS BAR ────────────────────────────────────────────
-        Rectangle {
+        // ── LIVE USE ──────────────────────────────────────────────
+        // CPU and memory now, with the last minute or so as a graph.
+        RowLayout {
             Layout.fillWidth: true
-            border.color: Theme.borderColor
-            border.width: Theme.widgetBorderWidth
-            color: Theme.cardColor
-            height: 40 * root.uiScale
-            radius: Theme.radiusSmall * root.uiScale
+            spacing: 8 * root.uiScale
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 12 * root.uiScale
-                spacing: 6 * root.uiScale
-
-                Text {
-                    color: Theme.color4
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "Status: " + (root.details ? root.details.status : "")
-                }
-                Text {
-                    visible: !!root.details?.health
-                    color: root.details?.health === "healthy" ? Theme.color10 : root.details?.health === "unhealthy" ? Theme.color1 : Theme.color3
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "· " + (root.details?.health ?? "")
-                }
-                Item {
+            Repeater {
+                // Fixed, so the cards stay; what changes is read inside.
+                model: ["cpu", "memory"]
+                delegate: Rectangle {
+                    id: meter
+                    required property string modelData
+                    readonly property bool _cpu: modelData === "cpu"
+                    readonly property color tone: _cpu ? Theme.color10 : Theme.color4
                     Layout.fillWidth: true
-                }
-                LucideIcon {
-                    icon: "cpu"
-                    size: 13 * root.uiScale
-                    color: Theme.color10
-                }
-                Text {
-                    color: Theme.color10
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "CPU: " + DockerService.liveCpu
-                }
-                LucideIcon {
-                    icon: "memory-stick"
-                    size: 13 * root.uiScale
-                    color: Theme.color11
-                }
-                Text {
-                    color: Theme.color11
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: "RAM: " + DockerService.liveRam
+                    Layout.preferredHeight: 64 * root.uiScale
+                    radius: Theme.radius
+                    color: Theme.cardColor
+                    border.color: Theme.borderColor
+                    border.width: Theme.widgetBorderWidth
+                    clip: true
+
+                    Sparkline {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Theme.widgetBorderWidth
+                        height: parent.height * 0.6
+                        values: meter._cpu ? DockerService.cpuHistory : DockerService.memHistory
+                        lineColor: meter.tone
+                        lineWidth: 1.5 * root.uiScale
+                        visible: root.details?.status === "running"
+                    }
+                    Row {
+                        x: 12 * root.uiScale
+                        y: 8 * root.uiScale
+                        spacing: 6 * root.uiScale
+
+                        LucideIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: meter._cpu ? "cpu" : "memory-stick"
+                            size: 13 * root.uiScale
+                            color: meter.tone
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.foregroundAlt
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontCaption * root.uiScale
+                            text: meter._cpu ? "CPU" : "Memory"
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.foreground
+                            font.bold: true
+                            font.family: Theme.fontName
+                            font.pixelSize: Theme.fontBody * root.uiScale
+                            text: root.details?.status === "running" ? (meter._cpu ? DockerService.liveCpu : DockerService.liveRam) : "—"
+                        }
+                    }
                 }
             }
         }

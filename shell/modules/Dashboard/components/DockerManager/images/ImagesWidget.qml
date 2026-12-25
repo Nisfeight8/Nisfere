@@ -37,6 +37,24 @@ Rectangle {
 
     color: "transparent"
 
+    // Tags by repository, untagged last; the daemon's list is sorted.
+    readonly property var _groups: {
+        const byName = {};
+        const order = [];
+        for (const i of DockerService.dockerImages) {
+            if (!byName[i.name]) {
+                byName[i.name] = [];
+                order.push(i.name);
+            }
+            byName[i.name].push(i);
+        }
+        order.sort((a, b) => (a === "<none>") - (b === "<none>"));
+        return order.map(name => ({
+                    name: name,
+                    images: byName[name]
+                }));
+    }
+
     // Every image once (a tag is a row, several can share one image).
     readonly property string _total: {
         const seen = {};
@@ -87,7 +105,7 @@ Rectangle {
                         color: Theme.foregroundAlt
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: DockerService.dockerImages.length + " images · " + root._total
+                        text: root._groups.length + " repositories · " + DockerService.dockerImages.length + " tags · " + root._total
 
                     }
                 }
@@ -132,16 +150,16 @@ Rectangle {
             uiScale: root.uiScale
 
             Column {
-                spacing: 4 * root.uiScale
+                spacing: 8 * root.uiScale
                 width: parent.width
 
                 Repeater {
-                    model: DockerService.dockerImages
+                    model: root._groups
 
-                    delegate: ImageRow {
+                    delegate: ImageGroup {
                         required property var modelData
                         uiScale: root.uiScale
-                        img: modelData
+                        group: modelData
                     }
                 }
             }

@@ -2,43 +2,34 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 import qs.services
+import "../../components"
 
-Column {
+// A compose project as one card: a stripe in its state's color (all
+// running, some, none), its name, count and folder, start or stop and
+// restart, and a "⋯" menu for the rest; its containers inside.
+Rectangle {
     id: root
 
     property real uiScale: 1.0
     // The list page, for the highlighted row (see ContainerListPage).
     property var listPage: null
     property bool isExpanded: true
-    // Was `property var proj: null` — projRunning below reads
-    // proj.containers immediately at binding-evaluation time, which
-    // risked a transient null read. required guarantees a real value
-    // at creation, same convention used throughout this shell.
     required property var proj
 
     readonly property int projRunning: (proj.containers ?? []).filter(c => c.status === "running").length
+    readonly property int projTotal: (proj.containers ?? []).length
+    readonly property color tone: projRunning === 0 ? Theme.foregroundAlt : projRunning === projTotal ? Theme.color10 : Theme.color3
 
     signal toggleRequested
 
-    // Same spinning experiment as ContainerRow.qml — see its comment
-    // for the full reasoning/caveat.
+    // Which compose action is in flight, so only that button spins. Compose
+    // targets come back as {working_dir}, the project's stable key.
     property string pendingAction: ""
-
     Connections {
         target: DockerService
-        // Compose actions send the WHOLE project object as their
-        // "target" (working_dir + config_files — see
-        // DockerService.composeAction), not a plain id string like
-        // container/image/volume actions do. The daemon echoes back
-        // just {working_dir} in action_result for this reason (see
-        // docker_manager.py) — working_dir is the stable correlation
-        // key here, matched against THIS project's own working_dir so
-        // a different project's compose action can never clear this
-        // one's spinner.
         function onActionResult(actionType, action, target, success) {
-            if (actionType === "compose" && target && target.working_dir === root.proj.working_dir) {
+            if (actionType === "compose" && target && target.working_dir === root.proj.working_dir)
                 root.pendingAction = "";
-            }
         }
         function onActionStarted(actionType, action, target) {
             if (actionType === "compose" && target && target.working_dir === root.proj.working_dir)
@@ -46,202 +37,194 @@ Column {
         }
     }
 
-    spacing: 2 * root.uiScale
     width: parent.width
+    implicitHeight: body.implicitHeight
+    radius: Theme.radius
+    color: Theme.cardColor
+    border.color: Theme.borderColor
+    border.width: Theme.widgetBorderWidth
+    clip: true
 
-    // Project header
+    // The state stripe, inside the card's left edge.
     Rectangle {
-        border.color: root.isExpanded ? Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.50) : Theme.borderColor
-        border.width: Theme.widgetBorderWidth
-        color: Theme.cardColor
-        height: 58 * root.uiScale
-        radius: Theme.radius
+        x: Theme.widgetBorderWidth
+        y: Theme.radius / 2
+        width: 3 * root.uiScale
+        height: parent.height - Theme.radius
+        radius: width / 2
+        color: root.tone
+    }
+
+    Column {
+        id: body
         width: parent.width
+        bottomPadding: root.isExpanded ? 6 * root.uiScale : 0
 
-        Behavior on border.color {
-            AnimColor {
-                type: Anim.FastEffects
-            }
-        }
+        // Header
+        Item {
+            width: parent.width
+            height: 52 * root.uiScale
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12 * root.uiScale
-            anchors.rightMargin: 14 * root.uiScale
-            spacing: 8 * root.uiScale
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12 * root.uiScale
+                anchors.rightMargin: 10 * root.uiScale
+                spacing: 8 * root.uiScale
 
-            // Toggle Icon — was raw "▼"/"▶" text glyphs, replaced
-            // with LucideIcon like every other icon in this shell.
-            // MouseArea -> HoverHandler+TapHandler.
-            Rectangle {
-                id: toggleBtn
-                color: toggleHover.hovered ? Theme.hoverFill(Theme.color4, Qt.rgba(Theme.color4.r, Theme.color4.g, Theme.color4.b, 0.18)) : "transparent"
-                height: 20 * root.uiScale
-                radius: Theme.radiusSmall * root.uiScale
-                width: 20 * root.uiScale
+                // Name, count and folder; a click opens or folds the project.
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-                LucideIcon {
-                    anchors.centerIn: parent
-                    icon: root.isExpanded ? "chevron-down" : "chevron-right"
-                    size: 12 * root.uiScale
-                    color: Theme.color4
-                }
-                HoverHandler {
-                    id: toggleHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: root.toggleRequested()
-                }
-            }
-            Column {
-                Layout.fillWidth: true
-                spacing: 2 * root.uiScale
-
-                Text {
-                    color: Theme.color4
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                    text: root.proj.name
-                }
-                // The project's folder; a click opens it.
-                Text {
-                    color: dirHover.hovered ? Theme.color4 : Theme.foregroundAlt
-                    elide: Text.ElideMiddle
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
-                    font.underline: dirHover.hovered
-                    text: root.proj.working_dir || "—"
-                    width: Math.min(implicitWidth, 260 * root.uiScale)
-
+                    TapHandler {
+                        onTapped: root.toggleRequested()
+                    }
                     HoverHandler {
-                        id: dirHover
-                        enabled: !!root.proj.working_dir
                         cursorShape: Qt.PointingHandCursor
                     }
-                    TapHandler {
-                        enabled: !!root.proj.working_dir
-                        onTapped: DockerService.openFolder(root.proj.working_dir)
-                    }
-                    StyledToolTip {
-                        visible: dirHover.hovered
-                        text: "Open the folder"
-                    }
-                }
-            }
-            Text {
-                color: root.projRunning === root.proj.containers.length ? Theme.color10 : root.projRunning === 0 ? Theme.foregroundAlt : Theme.color3
-                font.bold: true
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontCaption * root.uiScale
-                text: root.projRunning + "/" + root.proj.containers.length
-            }
 
-            // Was 4 ActionButton instances — same IconButton
-            // replacement as ContainerRow.qml, same reasoning (no raw
-            // glyphs, no animated loading dots, no spin/rotation).
-            // composeAction takes the FULL project object (not just
-            // working_dir) — the daemon's docker_action_async reads
-            // both working_dir AND config_files off it.
-            Row {
-                spacing: 4 * root.uiScale
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 8 * root.uiScale
 
-                IconButton {
-                    icon: "play"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
-                    accent: Theme.color10
-                    visible: root.projRunning === 0
-                    enabled: root.pendingAction === ""
-                    spinning: root.pendingAction === "up"
-                    tooltipText: "Start project"
-                    onTapped: {
-                        root.pendingAction = "up";
-                        DockerService.composeAction("up", root.proj);
+                        LucideIcon {
+                            icon: root.isExpanded ? "chevron-down" : "chevron-right"
+                            size: 14 * root.uiScale
+                            color: Theme.foregroundAlt
+                        }
+                        Column {
+                            Layout.fillWidth: true
+                            spacing: 2 * root.uiScale
+
+                            Row {
+                                spacing: 8 * root.uiScale
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: Theme.foreground
+                                    font.bold: true
+                                    font.family: Theme.fontName
+                                    font.pixelSize: Theme.fontBody * 1.05 * root.uiScale
+                                    text: root.proj.name
+                                }
+                                TagPill {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    uiScale: root.uiScale
+                                    tint: root.tone
+                                    text: root.projRunning + "/" + root.projTotal + " running"
+                                }
+                            }
+                            // The folder; a click opens it (and keeps the click).
+                            Text {
+                                width: Math.min(implicitWidth, parent.width)
+                                color: dirArea.containsMouse ? Theme.selected : Theme.foregroundAlt
+                                elide: Text.ElideMiddle
+                                font.family: Theme.fontName
+                                font.pixelSize: Theme.fontCaption * 0.9 * root.uiScale
+                                font.underline: dirArea.containsMouse
+                                text: root.proj.working_dir || "—"
+
+                                MouseArea {
+                                    id: dirArea
+                                    anchors.fill: parent
+                                    enabled: !!root.proj.working_dir
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: DockerService.openFolder(root.proj.working_dir)
+                                }
+                                StyledToolTip {
+                                    visible: dirArea.containsMouse
+                                    text: "Open the folder"
+                                }
+                            }
+                        }
                     }
                 }
-                IconButton {
-                    icon: "square"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
-                    accent: Theme.color1
-                    visible: root.projRunning > 0
-                    enabled: root.pendingAction === ""
-                    spinning: root.pendingAction === "stop"
-                    tooltipText: "Stop project"
-                    onTapped: {
-                        root.pendingAction = "stop";
-                        DockerService.composeAction("stop", root.proj);
-                    }
-                }
-                IconButton {
+
+                RowAction {
+                    uiScale: root.uiScale
                     icon: "refresh-cw"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
                     accent: Theme.color3
                     visible: root.projRunning > 0
                     enabled: root.pendingAction === ""
                     spinning: root.pendingAction === "restart"
                     tooltipText: "Restart project"
-                    onTapped: {
-                        root.pendingAction = "restart";
-                        DockerService.composeAction("restart", root.proj);
-                    }
+                    onTapped: DockerService.composeAction("restart", root.proj)
                 }
-                IconButton {
-                    icon: "scroll-text"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
-                    accent: Theme.color4
-                    tooltipText: "Follow the logs in a terminal"
-                    onTapped: DockerService.followComposeLogs(root.proj)
-                }
-                IconButton {
-                    icon: "cloud-download"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
-                    accent: Theme.color6
+                RowAction {
+                    id: more
+                    uiScale: root.uiScale
+                    icon: "ellipsis"
+                    accent: Theme.selected
+                    spinning: root.pendingAction === "pull_up" || root.pendingAction === "down"
                     enabled: root.pendingAction === ""
-                    spinning: root.pendingAction === "pull_up"
-                    tooltipText: "Pull newer images and recreate"
-                    onTapped: {
-                        root.pendingAction = "pull_up";
-                        DockerService.composeAction("pull_up", root.proj);
-                    }
+                    tooltipText: "More"
+                    onTapped: DockerService.openMenu([
+                        {
+                            icon: "scroll-text",
+                            label: "Follow logs in a terminal",
+                            op: "composeLogs",
+                            arg: root.proj
+                        },
+                        {
+                            icon: "cloud-download",
+                            label: "Pull newer images & recreate",
+                            op: "pullUp",
+                            arg: root.proj
+                        },
+                        {
+                            icon: "folder-open",
+                            label: "Open the folder",
+                            op: "openFolder",
+                            arg: root.proj.working_dir
+                        },
+                        {
+                            icon: "trash-2",
+                            label: "Tear down (compose down)",
+                            danger: true,
+                            op: "down",
+                            arg: root.proj
+                        }
+                    ], more)
                 }
-                IconButton {
-                    icon: "x"
-                    size: 22 * root.uiScale
-                    variant: IconButton.Tonal
-                    accent: Theme.color9
+                // Up or stop: always there.
+                RowAction {
+                    uiScale: root.uiScale
+                    icon: root.projRunning > 0 ? "square" : "play"
+                    accent: root.projRunning > 0 ? Theme.color1 : Theme.color10
+                    iconColor: root.projRunning > 0 ? Theme.foreground : Theme.color10
                     enabled: root.pendingAction === ""
-                    spinning: root.pendingAction === "down"
-                    tooltipText: "Tear down project"
-                    onTapped: DockerService.askConfirm("Tear down " + root.proj.name + "?", "docker compose down stops and removes the project's containers and networks. Named volumes are kept.", "Tear down", "compose", "down", root.proj)
+                    spinning: root.pendingAction === "up" || root.pendingAction === "stop"
+                    tooltipText: root.projRunning > 0 ? "Stop project" : "Start project"
+                    onTapped: DockerService.composeAction(root.projRunning > 0 ? "stop" : "up", root.proj)
                 }
             }
         }
-    }
 
-    // Containers List
-    Column {
-        bottomPadding: 4 * root.uiScale
-        spacing: 2 * root.uiScale
-        topPadding: 2 * root.uiScale
-        visible: root.isExpanded
-        width: parent.width
+        // Containers
+        Rectangle {
+            visible: root.isExpanded
+            x: 12 * root.uiScale
+            width: parent.width - 24 * root.uiScale
+            height: 1
+            color: Theme.borderColor
+            opacity: 0.5
+        }
+        Column {
+            visible: root.isExpanded
+            x: 6 * root.uiScale
+            width: parent.width - 12 * root.uiScale
+            topPadding: 4 * root.uiScale
+            spacing: 1
 
-        Repeater {
-            model: root.proj.containers
-
-            delegate: ContainerRow {
-                required property var modelData
-                uiScale: root.uiScale
-                listPage: root.listPage
-                cd: modelData
-                width: parent.width - 10 * root.uiScale
-                x: 10 * root.uiScale
+            Repeater {
+                model: root.proj.containers
+                delegate: ContainerRow {
+                    required property var modelData
+                    uiScale: root.uiScale
+                    listPage: root.listPage
+                    cd: modelData
+                }
             }
         }
     }
