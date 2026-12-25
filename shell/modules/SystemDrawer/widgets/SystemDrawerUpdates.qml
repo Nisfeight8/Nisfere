@@ -4,12 +4,47 @@ import QtQuick.Controls
 import qs.core
 import qs.services
 
+// Arch updates in the system drawer: what the last check found, the
+// packages with their old and new versions, and the log while they update.
 Item {
     id: root
     property real uiScale: 1.0
 
     implicitWidth: col.implicitWidth
     implicitHeight: col.implicitHeight
+
+    readonly property string _state: {
+        if (UpdateService.loading)
+            return "Checking...";
+        if (UpdateService.updateRunning)
+            return "Updating...";
+        if (UpdateService.checkError)
+            return "Check failed";
+        if (!UpdateService.lastCheck)
+            return "Not checked yet";
+        const n = UpdateService.count;
+        return n > 0 ? n + " update" + (n !== 1 ? "s" : "") + " available" : "System up to date";
+    }
+
+    // Where the new version starts to differ from the old one, taken back
+    // to the start of that part (after a '.', '-', ':' or '+'), so
+    // 6.12.3-1 → 6.12.4-1 marks "4-1" and not only "4".
+    function _changeAt(oldV, newV) {
+        let i = 0;
+        while (i < oldV.length && i < newV.length && oldV[i] === newV[i])
+            i++;
+        while (i > 0 && ".-:+".indexOf(newV[i - 1]) === -1)
+            i--;
+        return i;
+    }
+
+    // The old versions take the width of the longest, so the arrows line up.
+    FontMetrics {
+        id: versionMetrics
+        font.family: Theme.fontName
+        font.pixelSize: Theme.fontCaption * root.uiScale
+    }
+    readonly property real _oldWidth: Math.ceil(UpdateService.updates.reduce((w, u) => Math.max(w, versionMetrics.advanceWidth(u.current ?? "")), 0))
 
     ColumnLayout {
         id: col
@@ -20,64 +55,69 @@ Item {
         // ── Header row ────────────────────────────────────────────
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6 * root.uiScale
+            spacing: 8 * root.uiScale
 
             LucideIcon {
                 icon: "package-open"
-                size: 14 * root.uiScale
-                color: Theme.selected
+                size: 16 * root.uiScale
+                color: Theme.foreground
             }
 
-            Text {
-                text: UpdateService.loading ? "Checking..." : UpdateService.updateRunning ? "Updating..." : UpdateService.checkError ? "Check failed" : !UpdateService.lastCheck ? "Not checked yet" : UpdateService.count > 0 ? UpdateService.count + " update" + (UpdateService.count !== 1 ? "s" : "") + " available" : "System up to date"
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: true
+            ColumnLayout {
                 Layout.fillWidth: true
-                leftPadding: 4 * root.uiScale
+                spacing: 0
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root._state
+                    color: UpdateService.checkError && !UpdateService.loading ? Theme.color1 : Theme.foreground
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontBody * root.uiScale
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: UpdateService.lastCheck ? "Checked " + UpdateService.lastCheck : ""
+                    color: Theme.foreground
+                    opacity: 0.5
+                    font.family: Theme.fontName
+                    font.pixelSize: Theme.fontCaption * root.uiScale
+                    elide: Text.ElideRight
+                }
             }
 
-            Text {
-                text: UpdateService.lastCheck ? "· " + UpdateService.lastCheck : ""
-                color: Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontCaption * root.uiScale
-                opacity: 0.4
-            }
-
-            // ── Refresh button ─────────────────────────────────────
-            IconButton {
-                icon: "refresh-cw"
+            RowAction {
+                uiScale: root.uiScale
                 size: 30 * root.uiScale
-                variant: IconButton.Filled
+                iconSize: Math.round(16 * root.uiScale)
+                icon: "refresh-cw"
                 tooltipText: "Check for updates"
                 enabled: !UpdateService.loading && !UpdateService.updateRunning
                 spinning: UpdateService.loading
                 onTapped: UpdateService.refresh()
             }
 
-            // ── Update All button ──────────────────────────────────
-            IconButton {
-                icon: "circle-fading-arrow-up"
+            RowAction {
+                uiScale: root.uiScale
                 size: 30 * root.uiScale
-                variant: IconButton.Filled
-                accent: Theme.color2
-                visible: UpdateService.count > 0 && !UpdateService.updateRunning
-                tooltipText: "Update all packages\nopens polkit dialog"
-                onTapped: UpdateService.runUpdates()
-            }
-
-            // ── Close log button ───────────────────────────────────
-            IconButton {
+                iconSize: Math.round(16 * root.uiScale)
                 icon: "x"
-                size: 30 * root.uiScale
-                iconSize: 13 * root.uiScale
-                variant: IconButton.Filled
                 accent: Theme.color1
                 visible: UpdateService.updateLog.length > 0 && !UpdateService.updateRunning
-                tooltipText: "Clear log"
+                tooltipText: "Clear the log"
                 onTapped: UpdateService.clearLog()
+            }
+
+            TextButton {
+                uiScale: root.uiScale
+                variant: TextButton.Primary
+                icon: "circle-fading-arrow-up"
+                label: "Update"
+                visible: UpdateService.count > 0 && !UpdateService.updateRunning
+                tooltipText: "Update every package (asks for your password)"
+                onTapped: UpdateService.runUpdates()
             }
         }
 
@@ -92,12 +132,11 @@ Item {
         }
 
         // ── Live update log ───────────────────────────────────────
-        Rectangle {
+        Card {
             Layout.fillWidth: true
             Layout.preferredHeight: 120 * root.uiScale
-            radius: Theme.radius
-            color: Theme.backgroundAlt
             visible: UpdateService.updateLog.length > 0
+            radius: Theme.radiusMedium
             clip: true
 
             ListView {
@@ -116,6 +155,7 @@ Item {
                     uiScale: root.uiScale
                 }
                 delegate: Text {
+                    required property string modelData
                     width: logView.width
                     text: modelData
                     color: modelData.startsWith("Error") || modelData.includes("failed") ? Theme.color1 : modelData.includes("✓") || modelData.includes("up to date") ? Theme.color2 : Theme.foreground
@@ -127,10 +167,11 @@ Item {
             }
         }
 
-        // ── Update package list ───────────────────────────────────
+        // ── Packages ──────────────────────────────────────────────
         ListView {
+            id: packageList
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(UpdateService.count * 26 * root.uiScale, 130 * root.uiScale)
+            Layout.preferredHeight: Math.min(UpdateService.count * 24 * root.uiScale, 144 * root.uiScale)
             visible: UpdateService.count > 0 && UpdateService.updateLog.length === 0
             model: UpdateService.updates
             clip: true
@@ -138,43 +179,54 @@ Item {
                 uiScale: root.uiScale
             }
             delegate: RowLayout {
-                width: ListView.view.width
-                height: 26 * root.uiScale
+                id: pkg
+                required property var modelData
+                readonly property string oldV: modelData.current ?? ""
+                readonly property string newV: modelData.new ?? ""
+                readonly property int at: root._changeAt(oldV, newV)
+
+                width: packageList.width
+                height: 24 * root.uiScale
                 spacing: 8 * root.uiScale
 
-                Rectangle {
-                    width: 3 * root.uiScale
-                    height: 3 * root.uiScale
-                    radius: Theme.radius
-                    color: Theme.selected
-                    opacity: 0.6
-                }
                 Text {
-                    text: modelData.name
+                    Layout.fillWidth: true
+                    text: pkg.modelData.name
                     color: Theme.foreground
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontCaption * root.uiScale
-                    Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
                 Text {
-                    text: modelData.current
+                    Layout.preferredWidth: root._oldWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: pkg.oldV
                     color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.4
+                    font: versionMetrics.font
+                    elide: Text.ElideLeft
                 }
                 LucideIcon {
                     icon: "arrow-right"
                     size: 10 * root.uiScale
-                    color: Theme.selected
-                    opacity: 0.6
+                    color: Theme.foreground
+                    opacity: 0.4
                 }
-                Text {
-                    text: modelData.new
-                    color: Theme.color2
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * root.uiScale
+                // The part that stays dim, the part that changes bold.
+                Row {
+                    Text {
+                        text: pkg.newV.slice(0, pkg.at)
+                        color: Theme.foreground
+                        opacity: 0.6
+                        font: versionMetrics.font
+                    }
+                    Text {
+                        text: pkg.newV.slice(pkg.at)
+                        color: Theme.foreground
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                        font.bold: true
+                    }
                 }
             }
         }
