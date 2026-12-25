@@ -108,35 +108,25 @@ Item {
         }
 
         // ── Active / Completed toggle ──────────────────────────────
-        RowLayout {
+        ChoiceButtons {
             Layout.fillWidth: true
+            uiScale: root.uiScale
+            fill: true
             spacing: 8 * root.uiScale
-
-            Repeater {
-                model: [
-                    {
-                        key: "active",
-                        icon: "circle-dashed",
-                        label: "Active",
-                        count: TasksService.remainingCount
-                    },
-                    {
-                        key: "completed",
-                        icon: "check-check",
-                        label: "Completed",
-                        count: TasksService.completedCount
-                    },
-                ]
-
-                NavTile {
-                    Layout.fillWidth: true
-                    icon: modelData.icon
-                    uiScale: root.uiScale
-                    label: modelData.label + " (" + modelData.count + ")"
-                    isActive: root.filter === modelData.key
-                    onTapped: root.filter = modelData.key
+            current: root.filter
+            model: [
+                {
+                    key: "active",
+                    icon: "circle-dashed",
+                    label: "Active (" + TasksService.remainingCount + ")"
+                },
+                {
+                    key: "completed",
+                    icon: "check-check",
+                    label: "Completed (" + TasksService.completedCount + ")"
                 }
-            }
+            ]
+            onChosen: key => root.filter = key
         }
 
         // ── Task list ─────────────────────────────────────────────

@@ -17,33 +17,25 @@ Item {
         spacing: 26 * root.uiScale
 
         // ── Mode toggle ───────────────────────────────────────────
-        RowLayout {
+        ChoiceButtons {
             Layout.alignment: Qt.AlignHCenter
+            uiScale: root.uiScale
             spacing: 10 * root.uiScale
-
-            Repeater {
-                model: [
-                    {
-                        key: "focus",
-                        label: "Focus",
-                        icon: "brain"
-                    },
-                    {
-                        key: "break",
-                        label: "Break",
-                        icon: "coffee"
-                    },
-                ]
-                NavTile {
-                    id: modeBtn
-                    isActive: FocusService.mode === modelData.key
-                    Layout.fillWidth: true
-                    uiScale: root.uiScale
-                    icon: modelData.icon
-                    label: modelData.label
-                    onTapped: FocusService.switchMode(modelData.key)
+            buttonWidth: 120 * root.uiScale
+            current: FocusService.mode
+            model: [
+                {
+                    key: "focus",
+                    label: "Focus",
+                    icon: "brain"
+                },
+                {
+                    key: "break",
+                    label: "Break",
+                    icon: "coffee"
                 }
-            }
+            ]
+            onChosen: key => FocusService.switchMode(key)
         }
 
         // ── Ring + duration adjust ────────────────────────────────

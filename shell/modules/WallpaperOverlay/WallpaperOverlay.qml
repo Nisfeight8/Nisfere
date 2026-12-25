@@ -199,12 +199,14 @@ Item {
                         width: 8
                         height: 1
                     }
-                    ActionButton {
+                    TextButton {
+                        compact: false
                         label: "Reset"
-                        baseColor: Theme.foreground
                         onTapped: DesktopWidgets.resetPositions()
                     }
-                    ActionButton {
+                    TextButton {
+                        compact: false
+                        variant: TextButton.Solid
                         label: "Done"
                         onTapped: ShellState.desktopEditing = false
                     }

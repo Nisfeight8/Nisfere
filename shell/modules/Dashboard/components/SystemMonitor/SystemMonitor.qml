@@ -418,7 +418,10 @@ Item {
                     }
                 }
             }
-            Repeater {
+            ChoiceButtons {
+                uiScale: root.uiScale
+                buttonWidth: 72 * root.uiScale
+                current: root.filterCategory
                 model: [
                     {
                         key: "all",
@@ -433,16 +436,10 @@ Item {
                         label: "System"
                     }
                 ]
-                NavTile {
-                    required property var modelData
-                    implicitWidth: 72 * root.uiScale
-                    label: modelData.label
-                    isActive: root.filterCategory === modelData.key
-                    uiScale: root.uiScale
-                    onTapped: root.filterCategory = modelData.key
-                }
+                onChosen: key => root.filterCategory = key
             }
-            NavTile {
+            TextButton {
+                compact: false
                 implicitWidth: 64 * root.uiScale
                 icon: "timer"
                 label: ProcessMonitorService.intervalSeconds + "s"

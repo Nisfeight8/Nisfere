@@ -28,7 +28,7 @@ ScrollBar {
 
     // Matches the pointing-hand cursor convention already used on
     // every other interactive control in this shell (IconButton,
-    // NavTile, ...). Only ever active while the ScrollBar itself is
+    // TextButton, ...). Only ever active while the ScrollBar itself is
     // visible (i.e. genuinely overflowing) — nothing extra to guard
     // here, an invisible control doesn't receive hover input anyway.
     HoverHandler {

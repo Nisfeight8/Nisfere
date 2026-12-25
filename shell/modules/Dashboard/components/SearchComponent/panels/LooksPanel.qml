@@ -82,18 +82,20 @@ Item {
                     opacity: Looks.error !== "" ? 1 : 0.5
                 }
             }
-            NavTile {
+            TextButton {
+                compact: false
                 Layout.preferredWidth: 110 * root.uiScale
                 Layout.preferredHeight: 32 * root.uiScale
                 visible: Looks.undoName !== ""
                 icon: "undo-2"
                 label: "Undo"
-                ready: !Looks.busy
+                enabled: !Looks.busy
                 tooltipText: "Back to how it was before " + Looks.undoName
                 uiScale: root.uiScale
                 onTapped: Looks.undo()
             }
-            NavTile {
+            TextButton {
+                compact: false
                 Layout.preferredWidth: 110 * root.uiScale
                 Layout.preferredHeight: 32 * root.uiScale
                 icon: "settings"

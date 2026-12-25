@@ -52,7 +52,9 @@ BaseDrawer {
                     font.family: Theme.fontName
                     font.pixelSize: Theme.fontBody * dockRoot._s
                 }
-                ActionButton {
+                TextButton {
+                    compact: false
+                    variant: TextButton.Primary
                     label: "Choose apps"
                     uiScale: dockRoot._s
                     onTapped: {

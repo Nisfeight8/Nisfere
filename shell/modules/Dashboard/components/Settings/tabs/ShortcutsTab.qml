@@ -96,10 +96,12 @@ Item {
                         opacity: 0.5
                     }
                 }
-                ActionButton {
+                TextButton {
+                    compact: false
+                    tone: Theme.color1
+                    variant: root._confirmReset ? TextButton.Primary : TextButton.Plain
                     visible: Keybinds.changedCount + Keybinds.offCount > 0
                     label: root._confirmReset ? "Click again to reset" : "Reset all"
-                    baseColor: root._confirmReset ? Theme.color1 : Theme.foreground
                     uiScale: root.uiScale
                     onTapped: {
                         if (root._confirmReset) {

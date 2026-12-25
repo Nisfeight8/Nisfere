@@ -88,12 +88,13 @@ Item {
                         uiScale: root.uiScale
                         onAccepted: root._save()
                     }
-                    NavTile {
+                    TextButton {
+                        compact: false
                         Layout.preferredWidth: 110 * root.uiScale
                         Layout.preferredHeight: nameField.height
                         icon: root._sameName ? "save-pen" : "save"
                         label: root._sameName ? "Replace" : "Save"
-                        ready: nameField.text.trim() !== "" && !Looks.busy
+                        enabled: nameField.text.trim() !== "" && !Looks.busy
                         loading: Looks.busyAction === "save_look"
                         tooltipText: root._sameName ? "Replaces the theme with this name" : ""
                         uiScale: root.uiScale
@@ -132,42 +133,46 @@ Item {
                     font.pixelSize: Theme.fontBody * root.uiScale
                     font.bold: true
                 }
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
                     visible: Looks.undoName !== ""
                     icon: "undo-2"
                     label: "Undo"
-                    ready: !Looks.busy
+                    enabled: !Looks.busy
                     tooltipText: "Back to how it was before " + Looks.undoName
                     uiScale: root.uiScale
                     onTapped: Looks.undo()
                 }
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
                     visible: !root._browsing
                     icon: "file-down"
                     label: "Import"
-                    ready: !Looks.busy
+                    enabled: !Looks.busy
                     loading: Looks.busyAction === "import_look"
                     tooltipText: "Add a theme from a .nisfere file"
                     uiScale: root.uiScale
                     onTapped: Looks.chooseImport(root.Window.window)
                 }
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
                     visible: root._browsing
                     icon: "refresh-cw"
                     label: "Refresh"
-                    ready: !Looks.busy
+                    enabled: !Looks.busy
                     loading: LookCatalog.loading
                     tooltipText: "Look for new themes now"
                     uiScale: root.uiScale
                     onTapped: LookCatalog.fetch(true)
                 }
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.preferredWidth: 110 * root.uiScale
                     Layout.preferredHeight: 32 * root.uiScale
                     icon: root._browsing ? "arrow-left" : "download"

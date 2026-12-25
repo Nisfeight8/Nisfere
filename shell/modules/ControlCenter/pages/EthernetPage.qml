@@ -116,12 +116,14 @@ Item {
                     }
                 }
 
-                ActionButton {
+                TextButton {
+                    compact: false
+                    tone: (root.ethDevice && root.ethDevice.connected) ? Theme.color1 : Theme.selected
+                    variant: TextButton.Primary
                     Layout.fillWidth: true
                     Layout.topMargin: 10 * root.uiScale
                     visible: root.ethDevice && root.ethDevice.hasLink
                     label: (root.ethDevice && root.ethDevice.connected) ? "Disconnect" : "Connect"
-                    baseColor: (root.ethDevice && root.ethDevice.connected) ? Theme.color1 : Theme.selected
                     uiScale: root.uiScale
                     onTapped: {
                         if (!root.ethDevice)

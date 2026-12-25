@@ -359,17 +359,18 @@ Scope {
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * win.uiScale
                     }
-                    ActionButton {
+                    TextButton {
+                        compact: false
                         label: "Cancel"
-                        baseColor: Theme.foreground
                         uiScale: win.uiScale
                         onTapped: win.cancel()
                     }
-                    ActionButton {
+                    TextButton {
+                        compact: false
+                        variant: TextButton.Solid
                         label: win.checking ? "Checking…" : "Authenticate"
                         uiScale: win.uiScale
                         enabled: !!win.flow?.isResponseRequired
-                        opacity: enabled ? 1 : 0.6
                         onTapped: win.submit()
                     }
                 }

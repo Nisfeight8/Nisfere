@@ -60,7 +60,9 @@ Item {
 
             // Closes the dashboard so the desktop can be seen, then lets
             // the widgets be dragged around (see WallpaperOverlay).
-            ActionButton {
+            TextButton {
+                compact: false
+                variant: TextButton.Primary
                 Layout.leftMargin: 20 * root.uiScale
                 uiScale: root.uiScale
                 label: "Arrange on Desktop"

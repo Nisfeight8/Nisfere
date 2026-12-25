@@ -286,7 +286,8 @@ BarWidget {
                     opacity: 0.4
                 }
 
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.fillWidth: true
                     icon: "layout-dashboard"
                     label: "Full System Monitor"

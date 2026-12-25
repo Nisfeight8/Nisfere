@@ -148,8 +148,7 @@ Rectangle {
                 }
             }
 
-            // Was 3 ActionButton instances — same IconButton
-            // replacement as ContainerRow/ProjectSection.
+            // The container's actions, as icons like its row's.
             Row {
                 spacing: 6 * root.uiScale
 

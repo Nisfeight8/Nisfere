@@ -42,13 +42,13 @@ Item {
                 uiScale: root.uiScale
             }
 
-            NavTile {
+            TextButton {
                 visible: BluetoothService.isEnabled
                 Layout.preferredWidth: 90 * root.uiScale
                 Layout.preferredHeight: 28 * root.uiScale
                 // loading gives the spin visual back — but
                 // loadingBlocksInteraction: false keeps it clickable
-                // while spinning (NavTile's default would otherwise
+                // while spinning (TextButton's default would otherwise
                 // disable the tap the instant scanning starts, same
                 // bug as before). Tooltip clarifies what clicking does
                 // in each state.
@@ -57,8 +57,8 @@ Item {
                 loading: BluetoothService.isScanning
                 loadingBlocksInteraction: false
                 tooltipText: BluetoothService.isScanning ? "Stop scanning" : ""
-                isActive: BluetoothService.isScanning
-                activeColor: Theme.color1
+                variant: (BluetoothService.isScanning) ? TextButton.Solid : TextButton.Plain
+                tone: Theme.color1
                 uiScale: root.uiScale
                 onTapped: BluetoothService.toggleScan()
             }

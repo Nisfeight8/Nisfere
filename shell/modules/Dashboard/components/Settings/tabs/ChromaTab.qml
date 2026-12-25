@@ -84,22 +84,14 @@ Item {
                 font.bold: true
             }
 
-            RowLayout {
+            ChoiceButtons {
                 Layout.fillWidth: true
+                uiScale: root.uiScale
+                fill: true
                 spacing: 8 * root.uiScale
-
-                Repeater {
-                    model: root.algorithms
-
-                    delegate: NavTile {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        uiScale: root.uiScale
-                        label: modelData.label
-                        isActive: root.chroma.algorithm === modelData.key
-                        onTapped: ThemeActions.setChromaSetting("algorithm", modelData.key)
-                    }
-                }
+                model: root.algorithms
+                current: root.chroma.algorithm
+                onChosen: key => ThemeActions.setChromaSetting("algorithm", key)
             }
         }
 

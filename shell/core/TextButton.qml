@@ -31,8 +31,11 @@ Rectangle {
     property int variant: TextButton.Plain
     property bool checked: false
     property bool compact: true
-    // loader-circle glyph, turning, and taps ignored while true.
+    // loader-circle glyph, turning, and taps ignored while true, unless
+    // loadingBlocksInteraction is off: for something that runs until
+    // tapped again (scanning), where the tap stops it.
     property bool loading: false
+    property bool loadingBlocksInteraction: true
     property string tooltipText: ""
     signal tapped
 
@@ -108,7 +111,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
     }
     TapHandler {
-        onTapped: if (!root.loading)
+        onTapped: if (!root.loading || !root.loadingBlocksInteraction)
             root.tapped()
     }
     StyledToolTip {

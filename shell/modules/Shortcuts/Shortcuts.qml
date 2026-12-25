@@ -104,7 +104,8 @@ PanelWindow {
                     uiScale: win.uiScale
                     Component.onCompleted: input.forceActiveFocus()
                 }
-                NavTile {
+                TextButton {
+                    compact: false
                     Layout.preferredWidth: 90 * win.uiScale
                     Layout.preferredHeight: 32 * win.uiScale
                     icon: "pencil"

@@ -202,52 +202,23 @@ Item {
             Repeater {
                 model: root.notif?.actions ?? []
 
-                delegate: Rectangle {
+                delegate: TextButton {
                     id: actionBtn
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: (root.compact ? 30 : 36) * root.uiScale
-                    radius: Theme.radiusButton
-                    border.width: Theme.widgetBorderWidth
-                    border.color: Theme.borderColor
-                    color: actionHover.hovered ? Theme.selected : Theme.buttonFill(Theme.selected, Theme.buttonColor)
-                    Behavior on color {
-                        AnimColor {
-                            type: Anim.FastEffects
-                        }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        width: Math.min(implicitWidth, parent.width - 12 * root.uiScale)
-                        // The notification's actions go a moment before the
-                        // card does, when it closes.
-                        text: actionBtn.modelData?.text ?? ""
-                        color: actionHover.hovered ? Theme.accentText : Theme.foreground
-                        elide: Text.ElideRight
-                        font.bold: true
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                        Behavior on color {
-                            AnimColor {
-                                type: Anim.FastEffects
-                            }
-                        }
-                    }
-
-                    HoverHandler {
-                        id: actionHover
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        onTapped: {
-                            // Invoking can already close it and switch the
-                            // card to the one before.
-                            const notif = root.notif;
-                            actionBtn.modelData?.invoke();
-                            Qt.callLater(() => NotificationService.dismissNotification(notif));
-                        }
+                    Layout.preferredWidth: 1
+                    uiScale: root.uiScale
+                    compact: root.compact
+                    // The notification's actions go a moment before the
+                    // card does, when it closes.
+                    label: actionBtn.modelData?.text ?? ""
+                    onTapped: {
+                        // Invoking can already close it and switch the
+                        // card to the one before.
+                        const notif = root.notif;
+                        actionBtn.modelData?.invoke();
+                        Qt.callLater(() => NotificationService.dismissNotification(notif));
                     }
                 }
             }

@@ -242,7 +242,8 @@ Item {
         }
 
         // ── 3. BOTTOM BUTTON (Full System Monitor) ──────────────────
-        NavTile {
+        TextButton {
+            compact: false
             Layout.fillWidth: true
             uiScale: root.uiScale
             Layout.topMargin: 8 * root.uiScale

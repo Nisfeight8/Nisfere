@@ -112,7 +112,8 @@ Item {
                         RowLayout {
                             spacing: 8 * root.uiScale
 
-                            NavTile {
+                            TextButton {
+                                compact: false
                                 icon: "image"
                                 label: "Choose..."
                                 uiScale: root.uiScale

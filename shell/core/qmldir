@@ -28,7 +28,6 @@ AnimLoader 1.0 anim/AnimLoader.qml
 CircularActionButton 1.0 CircularActionButton.qml
 StyledToolTip 1.0 StyledToolTip.qml
 IconButton 1.0 IconButton.qml
-NavTile 1.0 NavTile.qml
 TextButton 1.0 TextButton.qml
 SidePanelShape 1.0 SidePanelShape.qml
 MiniGauge 1.0 MiniGauge.qml
@@ -38,7 +37,6 @@ SearchBar 1.0 SearchBar.qml
 CustomScrollBar 1.0 CustomScrollBar.qml
 CustomScrollView 1.0 CustomScrollView.qml
 ToggleSwitch 1.0 ToggleSwitch.qml
-ActionButton 1.0 ActionButton.qml
 InfoRow 1.0 InfoRow.qml
 KeyChip 1.0 KeyChip.qml
 InfoDivider 1.0 InfoDivider.qml
@@ -77,3 +75,4 @@ PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml
 StatCard 1.0 StatCard.qml
+ChoiceButtons 1.0 ChoiceButtons.qml

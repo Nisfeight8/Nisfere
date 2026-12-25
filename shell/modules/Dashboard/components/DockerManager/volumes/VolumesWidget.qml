@@ -76,7 +76,8 @@ Rectangle {
                     Layout.fillWidth: true
                 }
 
-                NavTile {
+                TextButton {
+                    compact: false
                     icon: "sparkles"
                     label: root.pruning ? "Cleaning up..." : "Clean Up"
                     loading: root.pruning

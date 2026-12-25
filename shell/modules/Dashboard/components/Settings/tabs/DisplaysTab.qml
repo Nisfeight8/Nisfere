@@ -427,12 +427,11 @@ Item {
                     font.pixelSize: Theme.fontCaption * root.uiScale
                     opacity: 0.6
                 }
-                ActionButton {
+                TextButton {
+                    compact: false
                     label: "Use automatic"
-                    baseColor: Theme.foreground
                     uiScale: root.uiScale
                     enabled: !root._locked
-                    opacity: enabled ? 1 : 0.5
                     onTapped: Displays.forget(root.selected)
                 }
             }
@@ -484,27 +483,31 @@ Item {
                 font.bold: Displays.confirming
                 opacity: Displays.confirming || Displays.message !== "" ? 1 : 0.6
             }
-            ActionButton {
+            TextButton {
+                compact: false
                 visible: Displays.confirming
                 label: "Revert"
-                baseColor: Theme.foreground
                 uiScale: root.uiScale
                 onTapped: Displays.revert()
             }
-            ActionButton {
+            TextButton {
+                compact: false
+                variant: TextButton.Solid
                 visible: Displays.confirming
                 label: "Keep"
                 uiScale: root.uiScale
                 onTapped: Displays.keep()
             }
-            ActionButton {
+            TextButton {
+                compact: false
                 visible: !Displays.confirming && Displays.dirty
                 label: "Discard"
-                baseColor: Theme.foreground
                 uiScale: root.uiScale
                 onTapped: Displays.discard()
             }
-            ActionButton {
+            TextButton {
+                compact: false
+                variant: TextButton.Solid
                 visible: !Displays.confirming && Displays.dirty
                 label: "Apply"
                 uiScale: root.uiScale

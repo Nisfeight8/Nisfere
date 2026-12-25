@@ -112,44 +112,16 @@ Rectangle {
                 }
             }
 
-            // Amend: a toggle chip.
-            Rectangle {
-                id: amendChip
+            // Amend: on or off.
+            TextButton {
                 Layout.preferredHeight: 32 * root.uiScale
-                Layout.preferredWidth: amendRow.implicitWidth + 20 * root.uiScale
-                radius: Theme.radiusButton
-                color: root.amend ? Qt.rgba(Theme.color3.r, Theme.color3.g, Theme.color3.b, Theme.enableWidgetBorders ? 0.14 : 0.24) : amendHover.hovered ? Theme.hoverFill(Theme.color3, Qt.rgba(Theme.color3.r, Theme.color3.g, Theme.color3.b, 0.10)) : Theme.buttonFill(Theme.selected, Theme.buttonColor)
-                border.width: root.amend || amendHover.hovered ? Theme.hoverBorderWidth : Theme.widgetBorderWidth
-                border.color: root.amend || amendHover.hovered ? Theme.color3 : Theme.borderColor
-
-                RowLayout {
-                    id: amendRow
-                    anchors.centerIn: parent
-                    spacing: 6 * root.uiScale
-                    LucideIcon {
-                        icon: root.amend ? "square-check" : "square"
-                        size: 14 * root.uiScale
-                        color: root.amend ? Theme.color3 : Theme.foreground
-                    }
-                    Text {
-                        color: root.amend ? Theme.color3 : Theme.foreground
-                        font.bold: root.amend
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: "Amend"
-                    }
-                }
-                HoverHandler {
-                    id: amendHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: root.amend = !root.amend
-                }
-                StyledToolTip {
-                    visible: amendHover.hovered
-                    text: "Change the last commit instead of making a new one"
-                }
+                uiScale: root.uiScale
+                icon: root.amend ? "square-check" : "square"
+                label: "Amend"
+                tone: Theme.color3
+                checked: root.amend
+                tooltipText: "Change the last commit instead of making a new one"
+                onTapped: root.amend = !root.amend
             }
         }
 
