@@ -4,6 +4,9 @@ import qs.core
 import qs.services
 import "tabs"
 
+// Every setting, in tabs grouped by what they change. The field in the
+// header finds a setting by its name or what it does (Ctrl+F); picking
+// one opens its tab, scrolls to it and lights it a moment.
 Item {
     id: root
     property real uiScale: 1.0
@@ -23,6 +26,8 @@ Item {
         const ctrl = event.modifiers & Qt.ControlModifier;
         if (event.key === Qt.Key_Escape)
             ShellState.closeDashboard();
+        else if (ctrl && event.key === Qt.Key_F)
+            search.input.forceActiveFocus();
         else if (event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_Right || event.key === Qt.Key_Down)))
             _switchTab(1);
         else if (event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_Left || event.key === Qt.Key_Up)))
@@ -33,97 +38,129 @@ Item {
     }
 
     // In groups, each with a heading in the menu: how it looks, the
-    // shell's own parts, and the system around it.
+    // shell's own parts, and the system around it. file is the tab's page
+    // in tabs/, read by the search; keywords find it by what its lists
+    // hold.
     readonly property var tabModel: [
         {
             group: "Look",
             icon: "wand-sparkles",
             title: "Themes",
-            key: "looks"
+            key: "looks",
+            file: "LooksTab.qml",
+            keywords: "theme themes save import export ready-made catalog"
         },
         {
             group: "Look",
             icon: "paintbrush",
             title: "Colors",
-            key: "source"
+            key: "source",
+            file: "ThemeSourceTab.qml",
+            keywords: "color scheme schemes light dark mode static"
         },
         {
             group: "Look",
             icon: "image",
             title: "Wallpapers",
-            key: "wallpapers"
+            key: "wallpapers",
+            file: "WallpapersTab.qml",
+            keywords: "wallpaper background image video live fps extract dynamic colors"
         },
         {
             group: "Look",
             icon: "swatch-book",
             title: "Palette",
-            key: "palette"
+            key: "palette",
+            file: "PaletteTab.qml",
+            keywords: "colors hex accent foreground background"
         },
         {
             group: "Look",
             icon: "sliders-vertical",
             title: "Color Extraction",
-            key: "chroma"
+            key: "chroma",
+            file: "ChromaTab.qml",
+            keywords: "chroma saturation contrast algorithm sample resolution dynamic"
         },
         {
             group: "Shell",
             icon: "palette",
             title: "Style",
-            key: "style"
+            key: "style",
+            file: "StyleTab.qml",
+            keywords: "radius corners outlines borders animations motion speed font"
         },
         {
             group: "Shell",
             icon: "panel-top",
             title: "Bar",
-            key: "bar"
+            key: "bar",
+            file: "BarTab.qml",
+            keywords: "layout floating bar height song screen border gap opacity panels"
         },
         {
             group: "Shell",
             icon: "dock",
             title: "Dock",
-            key: "dock"
+            key: "dock",
+            file: "DockTab.qml",
+            keywords: "pin pinned apps running"
         },
         {
             group: "Shell",
             icon: "monitor",
             title: "Desktop",
-            key: "desktop"
+            key: "desktop",
+            file: "DesktopTab.qml",
+            keywords: "widgets clock weather system arrange"
         },
         {
             group: "System",
             icon: "user",
             title: "General",
-            key: "general"
+            key: "general",
+            file: "GeneralTab.qml",
+            keywords: "profile picture avatar workspaces"
         },
         {
             group: "System",
             icon: "monitor-cog",
             title: "Displays",
-            key: "displays"
+            key: "displays",
+            file: "DisplaysTab.qml",
+            keywords: "monitor screen resolution refresh rate scale rotation mirror arrangement"
         },
         {
             group: "System",
             icon: "layout-grid",
             title: "Hyprland",
-            key: "hyprland"
+            key: "hyprland",
+            file: "HyprlandTab.qml",
+            keywords: "windows gaps borders blur shadow opacity cursor layout"
         },
         {
             group: "System",
             icon: "keyboard",
             title: "Shortcuts",
-            key: "shortcuts"
+            key: "shortcuts",
+            file: "ShortcutsTab.qml",
+            keywords: "keybinds keys hotkeys bindings"
         },
         {
             group: "System",
             icon: "app-window",
             title: "Default Apps",
-            key: "apps"
+            key: "apps",
+            file: "DefaultAppsTab.qml",
+            keywords: "default browser file manager terminal open with mime"
         },
         {
             group: "System",
             icon: "moon",
             title: "Power",
-            key: "power"
+            key: "power",
+            file: "PowerTab.qml",
+            keywords: "idle lock suspend sleep screen off battery media low critical power saver"
         }
     ]
 
@@ -132,11 +169,80 @@ Item {
     readonly property var currentTab: root.tabModel[root.currentIndex] ?? null
     readonly property string currentKey: root.currentTab ? root.currentTab.key : ""
 
+    // ── Search ───────────────────────────────────────────────────────
+    readonly property string _query: search.text.trim()
+    readonly property bool _searching: _query !== ""
+    readonly property var _results: _searching ? settingsIndex.search(_query) : []
+    property int _selected: 0
+    on_ResultsChanged: _selected = 0
+
+    // The setting to show once its tab is in place.
+    property string _target: ""
+
+    function _open(result) {
+        if (!result)
+            return;
+        search.text = "";
+        root.forceActiveFocus();
+        _target = result.target;
+        ShellState.settingsTab = result.tab.key;
+        revealTimer.restart();
+    }
+
+    // The item of the open tab titled so: a section, a row or a slider.
+    function _find(item, title) {
+        if (!item)
+            return null;
+        if (item.title === title && item.description !== undefined && item.uiScale !== undefined && item.visible)
+            return item;
+        for (const child of item.children) {
+            const found = _find(child, title);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+    function _reveal() {
+        const title = _target;
+        _target = "";
+        if (title === "")
+            return;
+        const item = _find(tabLoader.item, title);
+        if (!item)
+            return;
+        // Scrolled into view: its page is the nearest ancestor that flicks.
+        let page = item.parent;
+        while (page && page.contentY === undefined)
+            page = page.parent;
+        if (page) {
+            const y = item.mapToItem(page.contentItem, 0, 0).y;
+            page.contentY = Math.max(0, Math.min(y - 12 * root.uiScale, page.contentHeight - page.height));
+        }
+        const p = item.mapToItem(contentArea, 0, 0);
+        const pad = 6 * root.uiScale;
+        flash.x = p.x - pad;
+        flash.y = p.y - pad;
+        flash.width = item.width + pad * 2;
+        flash.height = item.height + pad * 2;
+        flashAnim.restart();
+    }
+    // Once the tab has loaded and laid itself out.
+    Timer {
+        id: revealTimer
+        interval: 80
+        onTriggered: root._reveal()
+    }
+
+    SettingsIndex {
+        id: settingsIndex
+        tabs: root.tabModel
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 10 * root.uiScale
 
-        // ── Title and close ──────────────────────────────────────────
+        // ── Title, search and close ──────────────────────────────────
         RowLayout {
             Layout.fillWidth: true
             spacing: 8 * root.uiScale
@@ -149,7 +255,7 @@ Item {
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10 * root.uiScale
-                    anchors.rightMargin: 12 * root.uiScale
+                    anchors.rightMargin: 8 * root.uiScale
                     spacing: 10 * root.uiScale
 
                     Rectangle {
@@ -159,7 +265,7 @@ Item {
                         color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.16)
                         LucideIcon {
                             anchors.centerIn: parent
-                            icon: root.currentTab?.icon ?? "settings"
+                            icon: root._searching ? "search" : (root.currentTab?.icon ?? "settings")
                             size: 16 * root.uiScale
                             color: Theme.selected
                         }
@@ -169,7 +275,7 @@ Item {
                         font.bold: true
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontTitle * root.uiScale
-                        text: root.currentTab?.title ?? "Settings"
+                        text: root._searching ? "Search" : (root.currentTab?.title ?? "Settings")
                     }
                     Text {
                         Layout.fillWidth: true
@@ -177,7 +283,31 @@ Item {
                         elide: Text.ElideRight
                         font.family: Theme.fontName
                         font.pixelSize: Theme.fontCaption * root.uiScale
-                        text: "Settings · " + (root.currentTab?.group ?? "")
+                        text: root._searching ? root._results.length + (root._results.length === 1 ? " match" : " matches") : "Settings · " + (root.currentTab?.group ?? "")
+                    }
+                    SearchBar {
+                        id: search
+                        Layout.preferredWidth: 240 * root.uiScale
+                        Layout.preferredHeight: 34 * root.uiScale
+                        placeholderText: "Find a setting…"
+                        uiScale: root.uiScale
+                        onAccepted: root._open(root._results[root._selected])
+                        onKeyPressed: event => {
+                            if (event.key === Qt.Key_Escape) {
+                                if (search.text !== "")
+                                    search.text = "";
+                                root.forceActiveFocus();
+                            } else if (event.key === Qt.Key_Down && root._results.length > 0) {
+                                root._selected = Math.min(root._results.length - 1, root._selected + 1);
+                                resultList.positionViewAtIndex(root._selected, ListView.Contain);
+                            } else if (event.key === Qt.Key_Up && root._results.length > 0) {
+                                root._selected = Math.max(0, root._selected - 1);
+                                resultList.positionViewAtIndex(root._selected, ListView.Contain);
+                            } else {
+                                return;
+                            }
+                            event.accepted = true;
+                        }
                     }
                 }
             }
@@ -203,164 +333,211 @@ Item {
                 // AppLauncherPanel's SideMenu.
                 Layout.preferredWidth: Math.max(140 * root.uiScale, Math.min(implicitWidth, bodyRow.width * 0.25))
                 menuModel: root.tabModel
-                currentIndex: root.currentIndex
+                currentIndex: root._searching ? -1 : root.currentIndex
                 uiScale: root.uiScale
-                onTabClicked: index => ShellState.settingsTab = root.tabModel[index].key
+                onTabClicked: index => {
+                    search.text = "";
+                    ShellState.settingsTab = root.tabModel[index].key;
+                }
             }
 
-            // ── Content area — one Loader per tab, keyed on currentKey ──
+            // ── The open tab, or what the search found ──────────────
             Item {
+                id: contentArea
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
+                // Made from here, not loaded by its URL: a tab then finds
+                // the files beside it (DockAppRow, DisplayChoices...).
                 Loader {
+                    id: tabLoader
                     anchors.fill: parent
-                    active: root.currentKey === "chroma"
-                    visible: active
-                    sourceComponent: Component {
-                        ChromaTab {
-                            uiScale: root.uiScale
+                    visible: !root._searching
+                    sourceComponent: ({
+                            looks: looksTab,
+                            source: sourceTab,
+                            wallpapers: wallpapersTab,
+                            palette: paletteTab,
+                            chroma: chromaTab,
+                            style: styleTab,
+                            bar: barTab,
+                            dock: dockTab,
+                            desktop: desktopTab,
+                            general: generalTab,
+                            displays: displaysTab,
+                            hyprland: hyprlandTab,
+                            shortcuts: shortcutsTab,
+                            apps: appsTab,
+                            power: powerTab
+                        })[root.currentKey] ?? null
+                }
+                Component {
+                    id: looksTab
+                    LooksTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: sourceTab
+                    ThemeSourceTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: wallpapersTab
+                    WallpapersTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: paletteTab
+                    PaletteTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: chromaTab
+                    ChromaTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: styleTab
+                    StyleTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: barTab
+                    BarTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: dockTab
+                    DockTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: desktopTab
+                    DesktopTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: generalTab
+                    GeneralTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: displaysTab
+                    DisplaysTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: hyprlandTab
+                    HyprlandTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: shortcutsTab
+                    ShortcutsTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: appsTab
+                    DefaultAppsTab {
+                        uiScale: root.uiScale
+                    }
+                }
+                Component {
+                    id: powerTab
+                    PowerTab {
+                        uiScale: root.uiScale
+                    }
+                }
+
+                // Lights the setting a search led to.
+                Rectangle {
+                    id: flash
+                    z: 10
+                    opacity: 0
+                    color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.10)
+                    radius: Theme.radiusMedium
+                    border.width: 2
+                    border.color: Theme.selected
+
+                    SequentialAnimation {
+                        id: flashAnim
+                        NumberAnimation {
+                            target: flash
+                            property: "opacity"
+                            to: 1
+                            duration: 150
+                        }
+                        PauseAnimation {
+                            duration: 900
+                        }
+                        NumberAnimation {
+                            target: flash
+                            property: "opacity"
+                            to: 0
+                            duration: 450
                         }
                     }
                 }
-                Loader {
+
+                Card {
                     anchors.fill: parent
-                    active: root.currentKey === "palette"
-                    visible: active
-                    sourceComponent: Component {
-                        PaletteTab {
+                    anchors.rightMargin: 12 * root.uiScale
+                    visible: root._searching
+
+                    ListView {
+                        id: resultList
+                        anchors.fill: parent
+                        anchors.margins: 6 * root.uiScale
+                        clip: true
+                        spacing: 2 * root.uiScale
+                        model: root._results
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        delegate: SearchResultRow {
+                            required property var modelData
+                            required property int index
                             uiScale: root.uiScale
+                            height: 52 * root.uiScale
+                            isSelected: index === root._selected
+                            result: ({
+                                    title: modelData.title,
+                                    subtitle: [modelData.tab.group, modelData.tab.title, modelData.section].filter(x => x).join(" › ") + (modelData.description ? " · " + modelData.description : ""),
+                                    icon: modelData.tab.icon
+                                })
+                            onActivated: root._open(modelData)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                z: -1
+                                visible: parent.isSelected
+                                radius: Theme.radius
+                                color: Theme.selected
+                                opacity: 0.14
+                            }
                         }
                     }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "desktop"
-                    visible: active
-                    sourceComponent: Component {
-                        DesktopTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "power"
-                    visible: active
-                    sourceComponent: Component {
-                        PowerTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "dock"
-                    visible: active
-                    sourceComponent: Component {
-                        DockTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "apps"
-                    visible: active
-                    sourceComponent: Component {
-                        DefaultAppsTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "displays"
-                    visible: active
-                    sourceComponent: Component {
-                        DisplaysTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "shortcuts"
-                    visible: active
-                    sourceComponent: Component {
-                        ShortcutsTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "hyprland"
-                    visible: active
-                    sourceComponent: Component {
-                        HyprlandTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "style"
-                    visible: active
-                    sourceComponent: Component {
-                        StyleTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "bar"
-                    visible: active
-                    sourceComponent: Component {
-                        BarTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "general"
-                    visible: active
-                    sourceComponent: Component {
-                        GeneralTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "looks"
-                    visible: active
-                    sourceComponent: Component {
-                        LooksTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "wallpapers"
-                    visible: active
-                    sourceComponent: Component {
-                        WallpapersTab {
-                            uiScale: root.uiScale
-                        }
-                    }
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: root.currentKey === "source"
-                    visible: active
-                    sourceComponent: Component {
-                        ThemeSourceTab {
-                            uiScale: root.uiScale
-                        }
+
+                    EmptyState {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        visible: root._results.length === 0
+                        uiScale: root.uiScale
+                        icon: "search-x"
+                        title: "No setting matches"
+                        hint: "Try another word, like blur, font or battery"
                     }
                 }
             }
