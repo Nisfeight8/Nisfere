@@ -29,17 +29,7 @@ Item {
         SettingsSection {
             uiScale: root.uiScale
 
-            SettingRow {
-                uiScale: root.uiScale
-                title: "Light Mode"
-                ToggleSwitch {
-                    checked: ThemeState.mode === "light"
-                    uiScale: root.uiScale
-                    onToggled: ThemeActions.toggleMode()
-                }
-            }
-
-            // ── Extract Dynamic Colors toggle ────────────────────
+            // Light Mode lives in the Colors tab.
             SettingRow {
                 uiScale: root.uiScale
                 title: "Extract Dynamic Colors"

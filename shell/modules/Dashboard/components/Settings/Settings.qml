@@ -32,72 +32,99 @@ Item {
         event.accepted = true;
     }
 
+    // In groups, each with a heading in the menu: how it looks, the
+    // shell's own parts, and the system around it.
     readonly property var tabModel: [
         {
-            icon: "palette",
-            title: "Appearance",
-            key: "appearance"
-        },
-        {
+            group: "Look",
             icon: "wand-sparkles",
             title: "Themes",
             key: "looks"
         },
         {
-            icon: "layout-grid",
-            title: "Hyprland",
-            key: "hyprland"
+            group: "Look",
+            icon: "paintbrush",
+            title: "Colors",
+            key: "source"
         },
         {
-            icon: "keyboard",
-            title: "Shortcuts",
-            key: "shortcuts"
-        },
-        {
-            icon: "monitor-cog",
-            title: "Displays",
-            key: "displays"
-        },
-        {
-            icon: "app-window",
-            title: "Default Apps",
-            key: "apps"
-        },
-        {
-            icon: "dock",
-            title: "Dock",
-            key: "dock"
-        },
-        {
-            icon: "monitor",
-            title: "Desktop",
-            key: "desktop"
-        },
-        {
-            icon: "moon",
-            title: "Power",
-            key: "power"
-        },
-        {
-            icon: "sliders-vertical",
-            title: "Chroma",
-            key: "chroma"
-        },
-        {
-            icon: "swatch-book",
-            title: "Palette",
-            key: "palette"
-        },
-        {
+            group: "Look",
             icon: "image",
             title: "Wallpapers",
             key: "wallpapers"
         },
         {
-            icon: "paintbrush",
-            title: "Colors",
-            key: "source"
+            group: "Look",
+            icon: "swatch-book",
+            title: "Palette",
+            key: "palette"
         },
+        {
+            group: "Look",
+            icon: "sliders-vertical",
+            title: "Color Extraction",
+            key: "chroma"
+        },
+        {
+            group: "Shell",
+            icon: "palette",
+            title: "Style",
+            key: "style"
+        },
+        {
+            group: "Shell",
+            icon: "panel-top",
+            title: "Bar",
+            key: "bar"
+        },
+        {
+            group: "Shell",
+            icon: "dock",
+            title: "Dock",
+            key: "dock"
+        },
+        {
+            group: "Shell",
+            icon: "monitor",
+            title: "Desktop",
+            key: "desktop"
+        },
+        {
+            group: "System",
+            icon: "user",
+            title: "General",
+            key: "general"
+        },
+        {
+            group: "System",
+            icon: "monitor-cog",
+            title: "Displays",
+            key: "displays"
+        },
+        {
+            group: "System",
+            icon: "layout-grid",
+            title: "Hyprland",
+            key: "hyprland"
+        },
+        {
+            group: "System",
+            icon: "keyboard",
+            title: "Shortcuts",
+            key: "shortcuts"
+        },
+        {
+            group: "System",
+            icon: "app-window",
+            title: "Default Apps",
+            key: "apps"
+        },
+        {
+            group: "System",
+            icon: "moon",
+            title: "Power",
+            key: "power"
+        }
     ]
 
     // Remembered, so it comes back where it was.
@@ -109,17 +136,54 @@ Item {
         anchors.fill: parent
         spacing: 10 * root.uiScale
 
+        // ── Title and close ──────────────────────────────────────────
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 28 * root.uiScale
+            spacing: 8 * root.uiScale
 
-            Item {
+            Card {
+                id: titleCard
                 Layout.fillWidth: true
-            }
+                Layout.preferredHeight: 48 * root.uiScale
 
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10 * root.uiScale
+                    anchors.rightMargin: 12 * root.uiScale
+                    spacing: 10 * root.uiScale
+
+                    Rectangle {
+                        Layout.preferredWidth: 30 * root.uiScale
+                        Layout.preferredHeight: 30 * root.uiScale
+                        radius: Theme.style.pillButtons ? width / 2 : Theme.radiusSmall
+                        color: Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.16)
+                        LucideIcon {
+                            anchors.centerIn: parent
+                            icon: root.currentTab?.icon ?? "settings"
+                            size: 16 * root.uiScale
+                            color: Theme.selected
+                        }
+                    }
+                    Text {
+                        color: Theme.foreground
+                        font.bold: true
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontTitle * root.uiScale
+                        text: root.currentTab?.title ?? "Settings"
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        color: Theme.foregroundAlt
+                        elide: Text.ElideRight
+                        font.family: Theme.fontName
+                        font.pixelSize: Theme.fontCaption * root.uiScale
+                        text: "Settings · " + (root.currentTab?.group ?? "")
+                    }
+                }
+            }
             IconButton {
                 icon: "x"
-                size: 28 * root.uiScale
+                size: titleCard.height
                 variant: IconButton.Filled
                 accent: Theme.color1
                 tooltipText: "Close"
@@ -241,10 +305,30 @@ Item {
                 }
                 Loader {
                     anchors.fill: parent
-                    active: root.currentKey === "appearance"
+                    active: root.currentKey === "style"
                     visible: active
                     sourceComponent: Component {
-                        AppearanceTab {
+                        StyleTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "bar"
+                    visible: active
+                    sourceComponent: Component {
+                        BarTab {
+                            uiScale: root.uiScale
+                        }
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentKey === "general"
+                    visible: active
+                    sourceComponent: Component {
+                        GeneralTab {
                             uiScale: root.uiScale
                         }
                     }

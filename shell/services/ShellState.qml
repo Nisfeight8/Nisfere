@@ -104,7 +104,7 @@ Singleton {
     property int dashboardTabsCurrentProductivityTab: 0
 
     // ── "settings" component state ─────────────────────────────────────
-    property string settingsTab: "appearance" // a key of Settings.tabModel
+    property string settingsTab: "style" // a key of Settings.tabModel
 
     // ── "search" component state ───────────────────────────────────────
     // Deliberately PERSISTENT across close/reopen — lives here instead

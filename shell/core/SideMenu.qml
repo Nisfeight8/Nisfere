@@ -19,9 +19,31 @@ Item {
     // has.
     implicitWidth: 220 * uiScale
 
+    // What the list shows: each entry with its index in menuModel, and a
+    // heading wherever the entries' group changes (entries without one
+    // get none).
+    readonly property var _rows: {
+        const rows = [];
+        let group = "";
+        root.menuModel.forEach((entry, index) => {
+            if (entry.group && entry.group !== group) {
+                group = entry.group;
+                rows.push({
+                    heading: group,
+                    first: rows.length === 0
+                });
+            }
+            rows.push({
+                entry: entry,
+                index: index
+            });
+        });
+        return rows;
+    }
+
     ListView {
         anchors.fill: parent
-        model: root.menuModel
+        model: root._rows
         spacing: 5 * root.uiScale
         clip: true
         interactive: true
@@ -30,13 +52,29 @@ Item {
             
         }
         delegate: Item {
+            id: row
+            required property var modelData
+            readonly property bool isHeading: modelData.heading !== undefined
+            readonly property var entry: modelData.entry ?? {}
+
             width: ListView.view.width
-            height: 45 * root.uiScale
+            height: isHeading ? (modelData.first ? 22 : 34) * root.uiScale : 45 * root.uiScale
 
             property bool isHovered: itemHover.hovered
-            property bool isSelected: root.currentIndex === index
+            property bool isSelected: !isHeading && root.currentIndex === modelData.index
+
+            SectionLabel {
+                visible: row.isHeading
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: 12 * root.uiScale
+                anchors.bottomMargin: 4 * root.uiScale
+                uiScale: root.uiScale
+                text: row.modelData.heading ?? ""
+            }
 
             Rectangle {
+                visible: !row.isHeading
                 anchors.fill: parent
                 // The selected one too, in the styles with filled controls.
                 readonly property bool _filled: isSelected && Theme.filledControls
@@ -56,12 +94,13 @@ Item {
             }
 
             RowLayout {
+                visible: !row.isHeading
                 anchors.fill: parent
                 anchors.leftMargin: 20 * root.uiScale
                 spacing: 12 * root.uiScale
 
                 LucideIcon {
-                    icon: modelData.icon
+                    icon: row.entry.icon ?? ""
                     size: 18 * root.uiScale
                     color: isSelected ? Theme.selected : Theme.foreground
                     opacity: isSelected ? 1.0 : (isHovered ? 0.8 : 0.4)
@@ -80,7 +119,7 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: modelData.title
+                    text: row.entry.title ?? ""
                     color: isSelected ? Theme.selected : Theme.foreground
                     font.bold: isSelected
                     font.family: Theme.fontName
@@ -125,10 +164,12 @@ Item {
 
             HoverHandler {
                 id: itemHover
+                enabled: !row.isHeading
                 cursorShape: Qt.PointingHandCursor
             }
             TapHandler {
-                onTapped: root.tabClicked(index)
+                enabled: !row.isHeading
+                onTapped: root.tabClicked(row.modelData.index)
             }
         }
     }

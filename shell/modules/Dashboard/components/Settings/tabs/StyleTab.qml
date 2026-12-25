@@ -1,11 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
-import QtQuick.Dialogs
-import Quickshell
 import qs.core
 import qs.services
 
+// How the shell looks: its style, corners and outlines, motion, and font.
 Item {
     id: root
     property real uiScale: 1.0
@@ -17,109 +15,9 @@ Item {
         ThemeActions.setSettingDebounced(key, value, scope);
     }
 
-    // Native OS file picker for choosing an avatar image — see chat
-    // for why a real FileDialog rather than reusing the shell's own
-    // @files search provider here. selectedFile comes back as a
-    // file:// URL, not a plain path; AvatarService.setAvatarFromUrl
-    // handles that conversion.
-    FileDialog {
-        id: avatarDialog
-        title: "Choose profile picture"
-        currentFolder: "file://" + Quickshell.env("HOME") + "/Pictures"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
-        fileMode: FileDialog.OpenFile
-        onAccepted: AvatarService.setAvatarFromUrl(selectedFile)
-    }
-
     SettingsPage {
         anchors.fill: parent
         uiScale: root.uiScale
-
-        // ── Profile ──────────────────────────────────────────
-        SettingsSection {
-            uiScale: root.uiScale
-            title: "Profile"
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 14 * root.uiScale
-
-                Rectangle {
-                    width: 64 * root.uiScale
-                    height: 64 * root.uiScale
-                    radius: width / 2
-                    color: Theme.backgroundAlt
-                    border.width: Theme.widgetBorderWidth
-                    border.color: Theme.borderColor
-                    clip: true
-
-                    Image {
-                        anchors.fill: parent
-                        visible: AvatarService.hasAvatar
-                        source: AvatarService.hasAvatar ? AvatarService.avatarPath : ""
-                        fillMode: Image.PreserveAspectCrop
-                        // Decode near the shown size, not the photo's full size.
-                        sourceSize.width: width * 2
-                        sourceSize.height: height * 2
-                        asynchronous: true
-                    }
-                    LucideIcon {
-                        anchors.centerIn: parent
-                        visible: !AvatarService.hasAvatar
-                        icon: "user"
-                        size: 28 * root.uiScale
-                        color: Theme.foreground
-                        opacity: 0.4
-                    }
-                }
-
-                ColumnLayout {
-                    spacing: 6 * root.uiScale
-
-                    Text {
-                        text: "Profile Picture"
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontBody * root.uiScale
-                    }
-                    Text {
-                        text: "Shown on the lock screen and system drawer"
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontCaption * root.uiScale
-                        opacity: 0.5
-                    }
-                    RowLayout {
-                        spacing: 8 * root.uiScale
-
-                        TextButton {
-                            compact: false
-                            icon: "image"
-                            label: "Choose..."
-                            uiScale: root.uiScale
-                            Layout.preferredWidth: 110 * root.uiScale
-                            Layout.preferredHeight: 32 * root.uiScale
-                            onTapped: {
-                                avatarDialog.open();
-                            }
-                        }
-                        IconButton {
-                            icon: "x"
-                            size: 32 * root.uiScale
-                            iconSize: 14 * root.uiScale
-                            variant: IconButton.Filled
-                            accent: Theme.color1
-                            visible: AvatarService.hasAvatar
-                            tooltipText: "Remove"
-                            onTapped: AvatarService.clearAvatar()
-                        }
-                    }
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-            }
-        }
 
         // ── Style ─────────────────────────────────────────────
         SettingsSection {
@@ -210,21 +108,11 @@ Item {
             }
         }
 
-        // ── General (shared scope) ──────────────────────────
+        // ── Font (shared scope) ─────────────────────────────
         SettingsSection {
             uiScale: root.uiScale
-            title: "General"
+            title: "Font"
 
-            SettingSlider {
-                id: workspacesSlider
-                uiScale: root.uiScale
-                title: "Workspaces Per Monitor"
-                from: 1
-                to: 20
-                stepSize: 1
-                value: root.shared.workspacesPerMonitor ?? 10
-                onMoved: root._debouncedSet("workspacesPerMonitor", Math.round(value), "shared")
-            }
             // The font: the style's own, or one picked from a list
             // that opens in place (a floating one would be clipped by
             // the page).
@@ -258,13 +146,6 @@ Item {
                         ThemeActions.setFontFollowsStyle(true);
                     else if (_follow || family !== _current)
                         ThemeActions.setFont(family);
-                }
-
-                Text {
-                    text: "Font"
-                    color: Theme.foreground
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontBody * root.uiScale
                 }
 
                 PickFrame {
@@ -428,83 +309,6 @@ Item {
                         font.pixelSize: Theme.fontCaption * root.uiScale
                     }
                 }
-            }
-        }
-
-        // ── Shell layout (shell scope) ───────────────────────
-        SettingsSection {
-            uiScale: root.uiScale
-            title: "Shell Layout"
-
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: 14 * root.uiScale
-                rowSpacing: 14 * root.uiScale
-                uniformCellWidths: true
-
-                Repeater {
-                    model: ScreenLayouts.names
-
-                    ScreenLayoutPreview {
-                        required property string modelData
-                        Layout.fillWidth: true
-                        name: modelData
-                        uiScale: root.uiScale
-                    }
-                }
-            }
-            SettingRow {
-                uiScale: root.uiScale
-                title: "Floating Bar"
-                description: "Separate islands and panels, without the frame around the screen"
-                ToggleSwitch {
-                    checked: Theme.floatingBar
-                    uiScale: root.uiScale
-                    onToggled: ThemeActions.setFloatingBar(!checked)
-                }
-            }
-            SettingRow {
-                uiScale: root.uiScale
-                title: "Song in the Bar"
-                description: "What's playing, next to the clock, in a bar across the screen"
-                ToggleSwitch {
-                    checked: root.shell.barShowSong ?? false
-                    uiScale: root.uiScale
-                    onToggled: ThemeActions.setSetting("barShowSong", !checked, "shell")
-                }
-            }
-            SettingSlider {
-                id: barHeightSlider
-                uiScale: root.uiScale
-                title: "Bar Height"
-                unit: "px"
-                from: 30
-                to: 80
-                stepSize: 1
-                value: root.shell.barHeight ?? 50
-                onMoved: root._debouncedSet("barHeight", Math.round(value), "shell")
-            }
-            SettingSlider {
-                id: screenBorderSlider
-                uiScale: root.uiScale
-                title: Theme.floatingBar ? "Gap Around Panels" : "Screen Border Size"
-                unit: "px"
-                from: 1
-                to: 20
-                stepSize: 1
-                value: root.shell.screenBorderSize ?? 10
-                onMoved: root._debouncedSet("screenBorderSize", Math.round(value), "shell")
-            }
-            SettingSlider {
-                id: widgetOpacitySlider
-                uiScale: root.uiScale
-                title: "Widget Opacity"
-                valueText: widgetOpacitySlider.current.toFixed(2)
-                from: 0.0
-                to: 1.0
-                value: root.shell.widgetOpacity ?? 1.0
-                onMoved: ThemeActions.setOpacity(value)
             }
         }
     }
