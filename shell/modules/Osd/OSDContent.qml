@@ -92,6 +92,8 @@ Item {
                 Layout.preferredHeight: line ? implicitHeight : (thick ? 20 : 6) * content.uiScale
                 visible: content.showBarFlag
                 bold: false
+                // On the panel's own color: the default track is that color.
+                trackColor: Theme.backgroundAlt
                 uiScale: content.uiScale
                 value: content.osdMutedFlag ? 0 : content.osdValueNum
                 muted: content.osdMutedFlag

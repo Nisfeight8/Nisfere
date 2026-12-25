@@ -13,7 +13,8 @@ Rectangle {
     width: 44 * uiScale
     height: 24 * uiScale
     radius: Theme.roundEnds(height)
-    color: checked ? Theme.selected : Theme.backgroundAlt
+    // Off, a shade of the text: the card it sits on is backgroundAlt too.
+    color: checked ? Theme.selected : Theme.wash(Theme.foreground, 0.1)
     gradient: Theme.style.twoTone && root.checked ? accentFill : null
 
     AccentGradient {

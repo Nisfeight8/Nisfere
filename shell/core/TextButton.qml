@@ -42,6 +42,9 @@ Rectangle {
     readonly property bool _hovered: enabled && hover.hovered
     readonly property bool _solid: variant === TextButton.Solid
     readonly property bool _tinted: variant === TextButton.Primary || checked
+    // Where every button is tinted with the accent, Primary takes more of
+    // it, or it would look like Plain but for its word.
+    readonly property bool _strongerTint: Theme.style.solidButtons && Theme.style.buttonTint > 0
     readonly property color _ink: {
         if (_solid)
             return Theme.accentText;
@@ -59,6 +62,8 @@ Rectangle {
             return _hovered ? Qt.lighter(tone, 1.12) : tone;
         if (checked)
             return Theme.wash(tone, 0.2);
+        if (_tinted && _strongerTint)
+            return Theme.tint(Theme.backgroundAlt, tone, Theme.style.buttonTint + (_hovered ? 0.28 : 0.16));
         if (_tinted)
             return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.28)) : Theme.buttonFill(tone, Theme.wash(tone, 0.14));
         return _hovered ? Theme.hoverFill(tone, Qt.rgba(tone.r, tone.g, tone.b, 0.10)) : Theme.buttonFill(Theme.selected, Theme.buttonColor);
