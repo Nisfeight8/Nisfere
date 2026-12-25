@@ -17,25 +17,25 @@ Item {
     ColumnLayout {
         id: mainColumn
         width: parent.width
-        spacing: 20 * root.uiScale
+        spacing: 16 * root.uiScale
 
         // ── Header ───────────────────────────────────────────────
         PageHeader {
             Layout.fillWidth: true
-            title: "Ethernet Settings"
+            title: "Ethernet"
             uiScale: root.uiScale
             onBackRequested: root.backRequested()
         }
 
         // ── Info Card ──────────────────────────────────────────────
-        GlassCard {
+        Card {
             Layout.fillWidth: true
-            implicitHeight: infoLayout.implicitHeight + (30 * root.uiScale)
+            implicitHeight: infoLayout.implicitHeight + (32 * root.uiScale)
 
             ColumnLayout {
                 id: infoLayout
                 anchors.fill: parent
-                anchors.margins: 20 * root.uiScale
+                anchors.margins: 16 * root.uiScale
                 spacing: 12 * root.uiScale
 
                 InfoRow {
@@ -82,31 +82,23 @@ Item {
         }
 
         // ── Actions Card ───────────────────────────────────────────
-        GlassCard {
+        Card {
             Layout.fillWidth: true
-            implicitHeight: actionsLayout.implicitHeight + (30 * root.uiScale)
+            implicitHeight: actionsLayout.implicitHeight + (32 * root.uiScale)
             visible: root.ethDevice !== null
 
             ColumnLayout {
                 id: actionsLayout
                 anchors.fill: parent
-                anchors.margins: 15 * root.uiScale
-                spacing: 15 * root.uiScale
+                anchors.margins: 16 * root.uiScale
+                spacing: 14 * root.uiScale
 
-                RowLayout {
-                    Layout.fillWidth: true
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: "Automatic Connect"
-                        color: Theme.foreground
-                        font.family: Theme.fontName
-                        font.pixelSize: Theme.fontTitle * root.uiScale
-                        font.bold: true
-                    }
+                SettingRow {
+                    uiScale: root.uiScale
+                    title: "Automatic Connect"
+                    description: "Connect when a cable is plugged in"
 
                     ToggleSwitch {
-                        Layout.alignment: Qt.AlignVCenter
                         checked: root.ethDevice ? root.ethDevice.autoconnect : false
                         uiScale: root.uiScale
                         onToggled: {
@@ -121,7 +113,6 @@ Item {
                     tone: (root.ethDevice && root.ethDevice.connected) ? Theme.color1 : Theme.selected
                     variant: TextButton.Primary
                     Layout.fillWidth: true
-                    Layout.topMargin: 10 * root.uiScale
                     visible: root.ethDevice && root.ethDevice.hasLink
                     label: (root.ethDevice && root.ethDevice.connected) ? "Disconnect" : "Connect"
                     uiScale: root.uiScale

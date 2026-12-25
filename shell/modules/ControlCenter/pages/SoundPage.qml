@@ -15,75 +15,10 @@ Item {
 
     implicitHeight: mainColumn.implicitHeight
 
-    // A device to pick: the current one is marked and can't be picked again.
-    component DeviceRow: Item {
-        id: row
-        required property var modelData
-        readonly property var node: modelData
-        property bool current: false
-        property string icon: "speaker"
-        signal picked
-
-        Layout.fillWidth: true
-        implicitHeight: 44 * root.uiScale
-        scale: tap.pressed ? 0.98 : 1
-
-        Behavior on scale {
-            Anim {
-                type: Anim.Press
-            }
-        }
-
-        PickFrame {
-            anchors.fill: parent
-            selected: row.current
-            hovered: hover.hovered
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12 * root.uiScale
-            anchors.rightMargin: 12 * root.uiScale
-            spacing: 12 * root.uiScale
-
-            LucideIcon {
-                size: 18 * root.uiScale
-                icon: row.icon
-                color: row.current ? Theme.selected : Theme.foreground
-            }
-            Text {
-                Layout.fillWidth: true
-                text: AudioService.deviceName(row.node)
-                elide: Text.ElideRight
-                color: row.current ? Theme.selected : Theme.foreground
-                font.family: Theme.fontName
-                font.pixelSize: Theme.fontBody * root.uiScale
-                font.bold: true
-            }
-            LucideIcon {
-                visible: row.current
-                size: 16 * root.uiScale
-                icon: "check"
-                color: Theme.selected
-            }
-        }
-
-        HoverHandler {
-            id: hover
-            enabled: !row.current
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            id: tap
-            enabled: !row.current
-            onTapped: row.picked()
-        }
-    }
-
     ColumnLayout {
         id: mainColumn
         width: parent.width
-        spacing: 20 * root.uiScale
+        spacing: 18 * root.uiScale
 
         // ── Header ───────────────────────────────────────────────
         PageHeader {
@@ -94,100 +29,132 @@ Item {
         }
 
         // ── Output ───────────────────────────────────────────────
-        GlassCard {
+        // Each group as on the Wi-Fi page: its label, then a card for the
+        // level and one per device.
+        ColumnLayout {
             Layout.fillWidth: true
-            implicitHeight: outputLayout.implicitHeight + (30 * root.uiScale)
+            spacing: 6 * root.uiScale
 
-            ColumnLayout {
-                id: outputLayout
-                anchors.fill: parent
-                anchors.margins: 15 * root.uiScale
-                spacing: 6 * root.uiScale
+            SectionLabel {
+                Layout.bottomMargin: 2 * root.uiScale
+                text: "Output"
+                uiScale: root.uiScale
+            }
+            Card {
+                Layout.fillWidth: true
+                implicitHeight: volume.implicitHeight + 20 * root.uiScale
 
-                SectionLabel {
-                    text: "Output"
-                    uiScale: root.uiScale
-                }
                 Volume {
-                    uiScale: root.uiScale
-                    Layout.bottomMargin: 4 * root.uiScale
-                }
-                Repeater {
-                    model: AudioService.outputs
-                    delegate: DeviceRow {
-                        current: node === AudioService.sink
-                        icon: (AudioService.deviceName(node) + node.name).toLowerCase().match(/headphone|headset|bluez/) ? "headphones" : "speaker"
-                        onPicked: AudioService.setOutput(node)
+                    id: volume
+                    anchors {
+                        verticalCenter: parent.verticalCenter
+                        left: parent.left
+                        right: parent.right
+                        leftMargin: 12 * root.uiScale
+                        rightMargin: 12 * root.uiScale
                     }
+                    uiScale: root.uiScale
                 }
-                Text {
-                    visible: AudioService.outputs.length === 0
-                    text: "No output device"
-                    color: Theme.foreground
-                    opacity: 0.6
-                    font.pixelSize: Theme.fontBody * root.uiScale
+            }
+            Repeater {
+                model: AudioService.outputs
+                delegate: AudioDeviceRow {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    node: modelData
+                    uiScale: root.uiScale
+                    current: modelData === AudioService.sink
+                    icon: (AudioService.deviceName(modelData) + modelData.name).toLowerCase().match(/headphone|headset|bluez/) ? "headphones" : "speaker"
+                    onPicked: AudioService.setOutput(modelData)
                 }
+            }
+            Text {
+                Layout.topMargin: 2 * root.uiScale
+                visible: AudioService.outputs.length === 0
+                text: "No output device"
+                color: Theme.foreground
+                opacity: 0.5
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
             }
         }
 
         // ── Input ────────────────────────────────────────────────
-        GlassCard {
+        ColumnLayout {
             Layout.fillWidth: true
-            implicitHeight: inputLayout.implicitHeight + (30 * root.uiScale)
+            spacing: 6 * root.uiScale
 
-            ColumnLayout {
-                id: inputLayout
-                anchors.fill: parent
-                anchors.margins: 15 * root.uiScale
-                spacing: 6 * root.uiScale
+            SectionLabel {
+                Layout.bottomMargin: 2 * root.uiScale
+                text: "Input"
+                uiScale: root.uiScale
+            }
+            Card {
+                Layout.fillWidth: true
+                implicitHeight: mic.implicitHeight + 20 * root.uiScale
 
-                SectionLabel {
-                    text: "Input"
-                    uiScale: root.uiScale
-                }
                 Mic {
-                    uiScale: root.uiScale
-                    Layout.bottomMargin: 4 * root.uiScale
-                }
-                Repeater {
-                    model: AudioService.inputs
-                    delegate: DeviceRow {
-                        current: node === AudioService.source
-                        icon: "mic"
-                        onPicked: AudioService.setInput(node)
+                    id: mic
+                    anchors {
+                        verticalCenter: parent.verticalCenter
+                        left: parent.left
+                        right: parent.right
+                        leftMargin: 12 * root.uiScale
+                        rightMargin: 12 * root.uiScale
                     }
+                    uiScale: root.uiScale
                 }
-                Text {
-                    visible: AudioService.inputs.length === 0
-                    text: "No input device"
-                    color: Theme.foreground
-                    opacity: 0.6
-                    font.pixelSize: Theme.fontBody * root.uiScale
+            }
+            Repeater {
+                model: AudioService.inputs
+                delegate: AudioDeviceRow {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    node: modelData
+                    uiScale: root.uiScale
+                    current: modelData === AudioService.source
+                    icon: "mic"
+                    onPicked: AudioService.setInput(modelData)
                 }
+            }
+            Text {
+                Layout.topMargin: 2 * root.uiScale
+                visible: AudioService.inputs.length === 0
+                text: "No input device"
+                color: Theme.foreground
+                opacity: 0.5
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
             }
         }
 
         // ── Apps ─────────────────────────────────────────────────
-        GlassCard {
+        ColumnLayout {
             Layout.fillWidth: true
-            implicitHeight: appsLayout.implicitHeight + (30 * root.uiScale)
+            spacing: 6 * root.uiScale
 
-            ColumnLayout {
-                id: appsLayout
-                anchors.fill: parent
-                anchors.margins: 15 * root.uiScale
-                spacing: 10 * root.uiScale
+            SectionLabel {
+                Layout.bottomMargin: 2 * root.uiScale
+                text: "Apps"
+                uiScale: root.uiScale
+            }
+            Repeater {
+                model: AudioService.streams
+                delegate: Card {
+                    id: app
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: appColumn.implicitHeight + 20 * root.uiScale
 
-                SectionLabel {
-                    text: "Apps"
-                    uiScale: root.uiScale
-                }
-                Repeater {
-                    model: AudioService.streams
-                    delegate: ColumnLayout {
-                        id: app
-                        required property var modelData
-                        Layout.fillWidth: true
+                    ColumnLayout {
+                        id: appColumn
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            left: parent.left
+                            right: parent.right
+                            leftMargin: 12 * root.uiScale
+                            rightMargin: 12 * root.uiScale
+                        }
                         spacing: 2 * root.uiScale
 
                         Text {
@@ -204,6 +171,7 @@ Item {
                             font.pixelSize: Theme.fontCaption * root.uiScale
                         }
                         SliderRow {
+                            Layout.fillWidth: true
                             uiScale: root.uiScale
                             imageSource: AudioService.appIcon(app.modelData)
                             activeIcon: "app-window"
@@ -216,13 +184,15 @@ Item {
                         }
                     }
                 }
-                Text {
-                    visible: AudioService.streams.length === 0
-                    text: "No app is playing sound"
-                    color: Theme.foreground
-                    opacity: 0.6
-                    font.pixelSize: Theme.fontBody * root.uiScale
-                }
+            }
+            Text {
+                Layout.topMargin: 2 * root.uiScale
+                visible: AudioService.streams.length === 0
+                text: "No app is playing sound"
+                color: Theme.foreground
+                opacity: 0.5
+                font.family: Theme.fontName
+                font.pixelSize: Theme.fontCaption * root.uiScale
             }
         }
     }

@@ -1,8 +1,8 @@
 import QtQuick
 import qs.core
 
-// The face of something to pick from a few (PreviewCard, the Sound page's
-// devices): an outline that turns accent when it's the one picked, and a
+// The face of something to pick from a few (PreviewCard, the Settings
+// choices): an outline that turns accent when it's the one picked, and a
 // hover that shows in every style.
 Rectangle {
     id: root
