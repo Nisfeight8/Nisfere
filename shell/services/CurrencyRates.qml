@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Exchange rates for the launcher's calculator: the European Central Bank's
 // daily rates, from frankfurter.dev (free, no key, nothing sent but the
@@ -22,13 +23,13 @@ Singleton {
 
     property Process _fetch: Process {
         command: ["sh", "-c", `
-            dir="$HOME/.cache/nisfere"; file="$dir/rates.json"
+            dir="$1"; file="$dir/rates.json"
             mkdir -p "$dir"
             if [ -z "$(find "$file" -mmin -1440 2>/dev/null)" ]; then
                 curl -sfL --max-time 10 "https://api.frankfurter.dev/v1/latest?base=EUR" -o "$file.part" && mv "$file.part" "$file"
                 rm -f "$file.part"
             fi
-            cat "$file" 2>/dev/null`]
+            cat "$file" 2>/dev/null`, "sh", Paths.cache]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

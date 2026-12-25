@@ -16,7 +16,7 @@ Singleton {
     property var  entries: []
     property bool loading: false
 
-    readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/nisfere/clipboard"
+    readonly property string thumbDir: Paths.cacheFile("clipboard")
 
     // cliphist lists a picture as "[[ binary data 3 MiB png 1920x1080 ]]".
     function _imageInfo(preview) {

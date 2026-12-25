@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services
 
 // Persists the user's chosen avatar/profile picture path — read by
 // Locker and SystemDrawer, written from a FileDialog in Settings.
@@ -16,7 +17,7 @@ Singleton {
     readonly property bool hasAvatar: avatarPath !== ""
 
     property FileView _fileView: FileView {
-        path: Quickshell.env("HOME") + "/.cache/nisfere/avatar.json"
+        path: Paths.cacheFile("avatar.json")
         watchChanges: true
         onFileChanged: reload()
         // File doesn't exist yet on first run — write the (empty)

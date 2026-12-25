@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Persists favorites/recent/most-used app data for the App Launcher —
 // same FileView+JsonAdapter pattern as TasksService.
@@ -16,7 +17,7 @@ Singleton {
     property var usageCounts: ({})  // {appName: count}
 
     property FileView _store: FileView {
-        path: Quickshell.env("HOME") + "/.cache/nisfere/app_usage.json"
+        path: Paths.cacheFile("app_usage.json")
         blockLoading: true
 
         adapter: JsonAdapter {

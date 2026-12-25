@@ -5,6 +5,7 @@ import QtQml
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import qs.services
 
 Singleton {
     id: root
@@ -64,7 +65,7 @@ Singleton {
     on_ArtUrlChanged: _resolveArt()
     Component.onCompleted: _resolveArt()
 
-    readonly property string _artDir: Quickshell.env("HOME") + "/.cache/nisfere/art"
+    readonly property string _artDir: Paths.cacheFile("art")
     property string _artWanted: ""
 
     function _resolveArt() {

@@ -28,7 +28,7 @@ Singleton {
     // ColorQuantizer only reads local files, so remote art is fetched
     // first. Only while something shows it: the dashboard or the lock.
     readonly property string _url: ShellState.dashboardOpened || ShellState.isLocked ? MediaService.albumArt : ""
-    readonly property string _cacheDir: Quickshell.env("HOME") + "/.cache/nisfere/media-art"
+    readonly property string _cacheDir: Paths.cacheFile("media-art")
     property string _fetchUrl: ""
     property bool _failed: false // the quantizer keeps its old colors then
 

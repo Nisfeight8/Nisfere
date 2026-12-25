@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 Singleton {
     id: root
@@ -10,7 +11,7 @@ Singleton {
 
     property FileView _stateFile: FileView {
         blockLoading: true
-        path: Quickshell.env("HOME") + "/.cache/nisfere/nightlight_state"
+        path: Paths.cacheFile("nightlight_state")
         onLoaded: root.isActive = (text().trim() === "1")
     }
 

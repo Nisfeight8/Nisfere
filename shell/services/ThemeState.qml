@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // The ONE FileView watching state.json. Colors.qml and Settings.qml
 // both read from here instead of each having their own FileView on
@@ -59,7 +60,7 @@ Singleton {
     property var hyprland: ({})
 
     property FileView _cache: FileView {
-        path: Quickshell.env("HOME") + "/.cache/nisfere/state.json"
+        path: Paths.cacheFile("state.json")
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

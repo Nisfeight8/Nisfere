@@ -44,7 +44,7 @@ Singleton {
 
     property FileView _intervalFile: FileView {
         blockLoading: true
-        path: Quickshell.env("HOME") + "/.cache/nisfere/process_refresh_interval"
+        path: Paths.cacheFile("process_refresh_interval")
         onLoaded: {
             const saved = parseInt(text());
             if (root.intervalChoices.includes(saved))

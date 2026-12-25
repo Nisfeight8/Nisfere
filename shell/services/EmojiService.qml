@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // The emoji for the launcher's picker (@emoji), read from Unicode's own list
 // that the unicode-emoji package installs, so it follows Unicode's updates.
@@ -89,7 +90,7 @@ Singleton {
     }
 
     property FileView _recentFile: FileView {
-        path: Quickshell.env("HOME") + "/.cache/nisfere/emoji-recent.json"
+        path: Paths.cacheFile("emoji-recent.json")
         printErrors: false
         onLoaded: {
             try {

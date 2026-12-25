@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 Singleton {
     id: root
@@ -9,7 +10,7 @@ Singleton {
     property var tasks: []   // [{id, text, done}]
 
     property FileView _store: FileView {
-        path: Quickshell.env("HOME") + "/.cache/nisfere/tasks.json"
+        path: Paths.cacheFile("tasks.json")
         blockLoading: true
 
         adapter: JsonAdapter {

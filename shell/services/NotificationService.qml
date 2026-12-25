@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import qs.services
 
 Singleton {
     id: root
@@ -11,7 +12,7 @@ Singleton {
 
     // ── Image cache (for notifications sent with raw pixmap data instead
     //    of a file path — e.g. anything using the image-data hint) ──────
-    readonly property string imageCacheDir: Quickshell.env("HOME") + "/.cache/nisfere/notif-images"
+    readonly property string imageCacheDir: Paths.cacheFile("notif-images")
 
     Process {
         command: ["mkdir", "-p", root.imageCacheDir]
@@ -100,7 +101,7 @@ Singleton {
 
     property FileView historyFile: FileView {
         blockLoading: true
-        path: Quickshell.env("HOME") + "/.cache/nisfere/notifications.json"
+        path: Paths.cacheFile("notifications.json")
 
         adapter: JsonAdapter {
             id: jsonAdapter
