@@ -19,6 +19,10 @@ Rectangle {
     property bool danger: false
     property bool checked: false
     property bool mono: false
+    readonly property bool hovered: hover.hovered
+    // Lit as under the pointer; a menu that also moves by keys binds it
+    // to its own current row instead.
+    property bool highlighted: hovered
     signal tapped
 
     readonly property color tone: danger ? Theme.color1 : Theme.foreground
@@ -26,7 +30,7 @@ Rectangle {
     implicitHeight: 32 * uiScale
     radius: Theme.radiusMedium
     opacity: enabled ? 1 : 0.45
-    color: hover.hovered && enabled ? Theme.hoverFill(Theme.selected, Qt.rgba(tone.r, tone.g, tone.b, 0.10)) : checked ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.12) : "transparent"
+    color: highlighted && enabled ? Theme.hoverFill(Theme.selected, Qt.rgba(tone.r, tone.g, tone.b, 0.10)) : checked ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.12) : "transparent"
 
     RowLayout {
         anchors.fill: parent

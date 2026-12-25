@@ -143,6 +143,8 @@ Item {
         id: card
 
         readonly property real _margin: 8 * root.uiScale
+        // The rows' corners follow the card's, as in PopupBox.
+        readonly property real _pad: Math.max(4 * root.uiScale, Theme.radius - Theme.radiusMedium)
         // Down and to the right of the pointer, unless that leaves the
         // screen: then up, or to the left.
         readonly property bool _up: root._at.y + height + _margin > root.height
@@ -151,7 +153,7 @@ Item {
         x: Math.max(_margin, _left ? root._at.x - width : root._at.x)
         y: Math.max(_margin, _up ? root._at.y - height : root._at.y)
         width: 220 * root.uiScale
-        height: rows.implicitHeight + 12 * root.uiScale
+        height: rows.implicitHeight + _pad * 2
         radius: Theme.radius
         // Solid, to read over any wallpaper; and only a solid card has
         // the style's edge and shadow (see GlassBackground).
@@ -221,8 +223,8 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 6 * root.uiScale
-            spacing: 0
+            anchors.margins: card._pad
+            spacing: 2 * root.uiScale
 
             Repeater {
                 model: root._rows
@@ -233,68 +235,31 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool _line: !modelData.label
-                    readonly property bool _lit: root._current === index
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: (_line ? 9 : 36) * root.uiScale
+                    implicitHeight: _line ? separator.implicitHeight : entry.implicitHeight
 
-                    Rectangle {
+                    MenuSeparator {
+                        id: separator
                         visible: row._line
-                        anchors.centerIn: parent
-                        width: parent.width - 16 * root.uiScale
-                        height: 1
-                        color: Theme.dividerColor
+                        width: parent.width
+                        uiScale: root.uiScale
                     }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: !row._line
-                        radius: Theme.radius - 4 * root.uiScale > 0 ? Theme.radius - 4 * root.uiScale : 0
-                        color: Theme.filledControls ? Theme.selected : Theme.foreground
-                        opacity: row._lit ? (Theme.filledControls ? 0.18 : 0.08) : 0
-
-                        Behavior on opacity {
-                            Anim {
-                                type: Anim.FastEffects
-                            }
-                        }
-                    }
-
-                    RowLayout {
+                    MenuEntry {
+                        id: entry
                         visible: !row._line
                         anchors.fill: parent
-                        anchors.leftMargin: 12 * root.uiScale
-                        anchors.rightMargin: 12 * root.uiScale
-                        spacing: 12 * root.uiScale
-
-                        LucideIcon {
-                            icon: row.modelData.icon ?? ""
-                            size: 16 * root.uiScale
-                            color: row._lit ? Theme.selected : Theme.foreground
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: row.modelData.label ?? ""
-                            color: Theme.foreground
-                            font.family: Theme.fontName
-                            font.pixelSize: Theme.fontBody * root.uiScale
-                            elide: Text.ElideRight
-                        }
-                    }
-
-                    HoverHandler {
-                        id: rowHover
-                        enabled: !row._line
-                        cursorShape: Qt.PointingHandCursor
+                        uiScale: root.uiScale
+                        icon: row.modelData.icon ?? ""
+                        label: row.modelData.label ?? ""
+                        // The pointer and the keys move the same highlight.
+                        highlighted: root._current === row.index
                         onHoveredChanged: {
                             if (hovered)
                                 root._current = row.index;
                             else if (root._current === row.index && !root._keys)
                                 root._current = -1;
                         }
-                    }
-                    TapHandler {
-                        enabled: !row._line
                         onTapped: root._pick(row.modelData)
                     }
                 }

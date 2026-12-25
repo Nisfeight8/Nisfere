@@ -72,6 +72,8 @@ FieldFrame 1.0 FieldFrame.qml
 InputField 1.0 InputField.qml
 MenuEntry 1.0 MenuEntry.qml
 MenuSeparator 1.0 MenuSeparator.qml
+PopupHeader 1.0 PopupHeader.qml
+SectionLabel 1.0 SectionLabel.qml
 PopupBox 1.0 PopupBox.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 Banner 1.0 Banner.qml

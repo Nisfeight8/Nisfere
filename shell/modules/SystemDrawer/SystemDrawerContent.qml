@@ -23,23 +23,14 @@ Item {
             uiScale: root.uiScale
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.dividerColor
-            opacity: 0.35
-        }
+        InfoDivider {}
 
         SystemDrawerUpdates {
             Layout.fillWidth: true
             uiScale: root.uiScale
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.dividerColor
-            opacity: 0.35
+        InfoDivider {
             visible: BatteryService.hasBattery
         }
 
@@ -49,12 +40,7 @@ Item {
             visible: BatteryService.hasBattery
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.dividerColor
-            opacity: 0.35
-        }
+        InfoDivider {}
 
         // The ONLY fillHeight child now — absorbs all remaining
         // vertical space after the compact-content siblings above take

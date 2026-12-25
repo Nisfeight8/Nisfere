@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-// Thin divider line for separating rows in info cards.
+// A thin line between groups in a layout (cards, popups, panels).
 // Usage: InfoDivider {}
 Rectangle {
     Layout.fillWidth: true

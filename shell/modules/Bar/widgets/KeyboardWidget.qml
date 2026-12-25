@@ -47,29 +47,10 @@ BarWidget {
         ColumnLayout {
             spacing: 10 * kbPopup.uiScale
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8 * kbPopup.uiScale
-
-                LucideIcon {
-                    size: 20 * kbPopup.uiScale
-                    color: Theme.selected
-                    icon: "keyboard"
-                }
-                Text {
-                    Layout.fillWidth: true
-                    color: Theme.foreground
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontTitle * kbPopup.uiScale
-                    text: "Keyboard Layout"
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                color: Theme.backgroundAlt
-                height: 1
-                opacity: 0.8
+            PopupHeader {
+                uiScale: kbPopup.uiScale
+                icon: "keyboard"
+                title: "Keyboard Layout"
             }
             ColumnLayout {
                 Layout.fillWidth: true

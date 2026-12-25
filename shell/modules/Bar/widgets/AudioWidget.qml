@@ -98,39 +98,17 @@ BarWidget {
             implicitWidth: 260 * audioPopup.uiScale
             spacing: 12 * audioPopup.uiScale
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8 * audioPopup.uiScale
-
-                LucideIcon {
-                    color: Theme.selected
-                    size: 20 * audioPopup.uiScale
-                    icon: "book-headphones"
-                }
-                Text {
-                    color: Theme.foreground
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontTitle * audioPopup.uiScale
-                    text: "Audio Settings"
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                color: Theme.backgroundAlt
-                height: 1
-                opacity: 0.8
+            PopupHeader {
+                uiScale: audioPopup.uiScale
+                icon: "book-headphones"
+                title: "Audio Settings"
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4 * audioPopup.uiScale
 
-                Text {
-                    color: Theme.foreground
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * audioPopup.uiScale
-                    opacity: 0.5
+                SectionLabel {
+                    uiScale: audioPopup.uiScale
                     text: "OUTPUT DEVICE"
                 }
                 RowLayout {
@@ -185,12 +163,8 @@ BarWidget {
                 Layout.fillWidth: true
                 spacing: 4 * audioPopup.uiScale
 
-                Text {
-                    color: Theme.foreground
-                    font.bold: true
-                    font.family: Theme.fontName
-                    font.pixelSize: Theme.fontCaption * audioPopup.uiScale
-                    opacity: 0.5
+                SectionLabel {
+                    uiScale: audioPopup.uiScale
                     text: "INPUT DEVICE"
                 }
                 RowLayout {

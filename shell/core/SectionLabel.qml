@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 
+// A small bold heading over a group of controls.
 Text {
     id: root
     property real uiScale: 1.0

@@ -130,12 +130,7 @@ Item {
             }
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.dividerColor
-            opacity: 0.4
-        }
+        InfoDivider {}
 
         ResultsListView {
             id: resultsList

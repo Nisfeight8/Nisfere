@@ -89,12 +89,8 @@ Item {
             }
         }
 
-        Rectangle {
+        InfoDivider {
             id: dividerRect
-            Layout.fillWidth: true
-            height: 1
-            color: Theme.dividerColor
-            opacity: 0.4
         }
 
         // ── List ──────────────────────────────────────────────────
