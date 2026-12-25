@@ -2,7 +2,9 @@
 Description=Nisfere shell daemon socket
 
 [Socket]
-ListenStream=/tmp/nisfere-shell.sock
+# %t is the user's runtime folder ($XDG_RUNTIME_DIR, /run/user/<uid>):
+# private, and emptied at logout. The daemon and the shell look there too.
+ListenStream=%t/nisfere-shell.sock
 SocketMode=0600
 # Deletes the socket file on stop so a stale file never lingers —
 # replaces DevShellSocket._remove_stale_socket()'s job for this path,

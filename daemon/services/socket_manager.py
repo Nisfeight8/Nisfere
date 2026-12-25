@@ -5,6 +5,8 @@ import os
 import socket
 from typing import Awaitable, Callable
 
+from .config import NisfereConfig
+
 logger = logging.getLogger(__name__)
 
 MessageHandler = Callable[[str], Awaitable[None]]
@@ -24,8 +26,8 @@ _SEND_TIMEOUT_SECONDS = 10.0
 
 
 class DevShellSocket:
-    def __init__(self, path: str = "/tmp/nisfere-shell.sock"):
-        self.path = path
+    def __init__(self, path: str | None = None):
+        self.path = path or str(NisfereConfig().socket_path)
         self.active_connections: set[asyncio.StreamWriter] = set()
         self._message_handler: MessageHandler | None = None
         # Strong references, asyncio itself keeps only weak ones.

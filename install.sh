@@ -678,7 +678,7 @@ fi
 if [[ $UPDATE_MODE -eq 0 ]]; then
 
 step "Applying the default theme (Tokyo Dusk)"
-SOCKET_PATH="/tmp/nisfere-shell.sock"
+SOCKET_PATH="${XDG_RUNTIME_DIR:-/tmp}/nisfere-shell.sock"
 # A whole theme from the catalog (wallpaper, colors, style and bar), and
 # if it can't be had (no network, say) the color scheme it is built on.
 DEFAULT_LOOK="tokyo-dusk"

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import qs.services
 
 // A video wallpaper (played by mpvpaper, see the daemon's live_wallpaper.py)
 // is paused whenever nobody can see it: windows over it on every screen,
@@ -35,7 +36,7 @@ Singleton {
     }
 
     property Socket _mpv: Socket {
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/nisfere-mpv.sock"
+        path: Paths.runtime + "/nisfere-mpv.sock"
         // mpv answers every command: not needed here.
         parser: SplitParser {}
         onConnectedChanged: {

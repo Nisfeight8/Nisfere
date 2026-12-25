@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 
 import Quickshell.Io
+import qs.services
 
 Singleton {
     id: root
@@ -11,7 +12,7 @@ Singleton {
     property Socket clientSocket: Socket {
         id: clientSocketId
         connected: true
-        path: "/tmp/nisfere-shell.sock"
+        path: Paths.socket
 
         parser: SplitParser {
             onRead: message => {

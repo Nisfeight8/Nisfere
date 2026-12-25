@@ -23,7 +23,7 @@ Row {
         const fit = Math.floor(width / Math.max(1, metrics.advanceWidth("█"))) - (brackets ? 2 : 0);
         return isFinite(fit) ? Math.max(1, fit) : 1;
     }
-    readonly property int _done: Math.round(Math.max(0, Math.min(1, value)) * _cells)
+    readonly property int _done: Math.round(Math.max(0, Math.min(1, isFinite(value) ? value : 0)) * _cells)
 
     FontMetrics {
         id: metrics
@@ -46,7 +46,9 @@ Row {
         color: root.color
     }
     Cell {
-        text: "░".repeat(root._cells - root._done)
+        // Not below 0 while the width changes: _cells may be new and
+        // _done not yet.
+        text: "░".repeat(Math.max(0, root._cells - root._done))
         color: root.restColor
     }
     Cell {

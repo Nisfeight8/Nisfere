@@ -117,7 +117,7 @@ Singleton {
             }
             return null;
         }
-        readonly property double netStrength: _connectedNetwork ? _connectedNetwork.signalStrength : 0
+        readonly property double netStrength: _connectedNetwork?.signalStrength ?? 0
 
         // Connected network always first; the rest ordered by
         // strongest signal first — was living duplicated in

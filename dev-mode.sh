@@ -52,7 +52,7 @@ switch_on() {
 
     # Stop BOTH units, not just the .service. With socket activation,
     # nisfere-daemon.socket is what actually owns/binds
-    # /tmp/nisfere-shell.sock — if it's left running while you `python3
+    # $XDG_RUNTIME_DIR/nisfere-shell.sock — if it's left running while you `python3
     # main.py` manually, your manual run and systemd's own listening
     # socket end up fighting over the same filesystem path. Stopping
     # the socket too means systemd fully releases it, so your manual
@@ -86,7 +86,7 @@ switch_off() {
     log "Killing any running (dev) quickshell instance..."
     pkill -x quickshell 2>/dev/null || true
 
-    warn "If you still have a manual 'python3 main.py' running in another terminal from dev mode, Ctrl+C it now before continuing — it's holding /tmp/nisfere-shell.sock itself, and starting nisfere-daemon.socket below will fail to bind while that's still alive."
+    warn "If you still have a manual 'python3 main.py' running in another terminal from dev mode, Ctrl+C it now before continuing — it's holding $XDG_RUNTIME_DIR/nisfere-shell.sock itself, and starting nisfere-daemon.socket below will fail to bind while that's still alive."
 
     for name in "${ITEMS[@]}"; do
         dst="$NISFERE_DIR/$name"
