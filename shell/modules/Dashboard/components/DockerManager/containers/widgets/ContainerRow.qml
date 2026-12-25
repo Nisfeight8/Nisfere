@@ -52,7 +52,7 @@ Rectangle {
     width: parent.width
     height: 46 * root.uiScale
     radius: Theme.radiusMedium
-    color: root._lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.06) : "transparent"
+    color: root._lit ? Theme.litFill : "transparent"
 
     Behavior on color {
         AnimColor {

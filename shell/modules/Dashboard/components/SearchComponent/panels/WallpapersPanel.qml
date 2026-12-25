@@ -239,7 +239,6 @@ Item {
                 id: delegateItem
 
                 property string itemPath: modelData.path
-                property bool isHovered: mouseArea.containsMouse
                 property bool isCurrent: wallpaperList.currentIndex === index
                 property bool isConfirmed: (modelData.video ? ThemeState.video : Colors.wallpaper) === itemPath
 
@@ -257,9 +256,11 @@ Item {
                     image.sourceSize.height: root.cardHeight * 2
                     video: modelData.video ?? false
                     selected: isConfirmed
-                    hovered: isHovered
+                    // Only the one the arrow keys are on is lit: the pointer
+                    // moves them, so a card left under it stays dark.
+                    hovered: false
                     highlighted: isCurrent
-                    imageScale: (isHovered || isCurrent) ? 1.10 : 1.0
+                    imageScale: isCurrent ? 1.10 : 1.0
 
                     // The others fade back, so the one in focus stands out.
                     Rectangle {
@@ -267,7 +268,7 @@ Item {
                         anchors.margins: card.border.width
                         color: "black" // style-check: ok over a picture
                         radius: card.innerRadius
-                        opacity: (isHovered || isCurrent) ? 0.0 : 0.35
+                        opacity: isCurrent ? 0.0 : 0.35
                         Behavior on opacity {
                             Anim {
                                 type: Anim.DefaultEffects
@@ -302,7 +303,7 @@ Item {
                         height: 28 * root.uiScale
                         color: Qt.rgba(0, 0, 0, 0.6) // style-check: ok over a picture
                         radius: card.innerRadius
-                        visible: isHovered || isCurrent
+                        visible: isCurrent
 
                         Text {
                             anchors.fill: parent

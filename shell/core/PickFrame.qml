@@ -3,7 +3,8 @@ import qs.core
 
 // The face of something to pick from a few (PreviewCard, the Settings
 // choices): an outline that turns accent when it's the one picked, and a
-// hover that shows in every style.
+// hover that shows in every style. The arrow keys' one looks the same as
+// the one under the pointer.
 Rectangle {
     id: root
 
@@ -16,10 +17,11 @@ Rectangle {
     // Thick outlines look the same under the pointer, so there the fill
     // and the shadow have to show it.
     readonly property bool _bold: Theme.style.lineWidth > 1
+    readonly property bool _lit: hovered || highlighted
     color: {
-        if (_bold && hovered)
+        if (_bold && _lit)
             return Theme.tint(Theme.background, Theme.selected, 0.28);
-        if (selected || !(hovered || highlighted))
+        if (selected || !_lit)
             return Theme.background;
         return Theme.tint(Theme.background, Theme.selected, _bold ? 0.1 : 0.08);
     }
@@ -27,13 +29,11 @@ Rectangle {
     border.color: {
         if (selected)
             return Theme.selected;
-        if (hovered)
-            return Theme.tint(Theme.borderColor, Theme.selected, 0.6);
-        return highlighted ? Theme.tint(Theme.borderColor, Theme.foreground, 0.6) : Theme.borderColor;
+        return _lit ? Theme.tint(Theme.borderColor, Theme.selected, 0.6) : Theme.borderColor;
     }
 
     HardShadow {
-        visible: Theme.hardShadow > 0 && root.hovered
+        visible: Theme.hardShadow > 0 && root._lit
         radius: parent.radius
     }
 

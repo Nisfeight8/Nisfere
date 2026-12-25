@@ -82,6 +82,9 @@ QtObject {
     function wash(c, strength) {
         return Qt.rgba(c.r, c.g, c.b, enableWidgetBorders ? strength : strength * 1.6);
     }
+    // Behind the row the pointer or the arrow keys are on, in a list: the
+    // same in every list, so the one you are on is plain to see.
+    readonly property color litFill: wash(selected, 0.16)
     // Behind a see-through card the light and the shadow would show through.
     readonly property int glow: StyleSettings.widgetOpacity < 1 ? 0 : style.glow
     readonly property int softShadow: StyleSettings.widgetOpacity < 1 ? 0 : style.softShadow

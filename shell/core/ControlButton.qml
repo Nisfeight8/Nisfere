@@ -40,7 +40,7 @@ Tile {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root._filled ? (root.isHovered ? Theme.tint(Theme.selected, Theme.accentText, 0.08) : Theme.selected) : root.isActive ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.07) : root.isHovered ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.04) : "transparent"
+        color: root._filled ? (root.isHovered ? Theme.tint(Theme.selected, Theme.accentText, 0.08) : Theme.selected) : root.isActive ? Qt.rgba(Theme.selected.r, Theme.selected.g, Theme.selected.b, 0.07) : root.isHovered ? Theme.wash(Theme.foreground, 0.07) : "transparent"
         gradient: Theme.style.twoTone && root._filled ? accentFill : null
 
         AccentGradient {

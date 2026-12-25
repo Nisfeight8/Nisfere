@@ -6,12 +6,13 @@ import qs.core
 // tints it instead.
 //
 // A card that is a row to act on (a network, a device) sets hoverable: under
-// the pointer it only strengthens its outline, or lightens where the style
-// has none, so the accent stays for the active card and for the buttons on
-// it. highlighted holds that look without the pointer (an open prompt).
+// the pointer it lightens and strengthens its outline, and lifts where the
+// style has hard shadows, so the accent stays for the active card and for
+// the buttons on it. highlighted holds that look without the pointer: the
+// arrow keys' row, an open prompt.
 //
 // flat is for rows in a list (a file, a commit): nothing shows until the
-// pointer is over it, when it lightens, or it is active.
+// pointer or the arrow keys are on it (Theme.litFill), or it is active.
 Rectangle {
     id: root
 
@@ -30,13 +31,13 @@ Rectangle {
         if (active)
             return Theme.wash(tone, 0.16);
         if (flat)
-            return _lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05) : "transparent";
-        if (_lit && !Theme.enableWidgetBorders)
-            return Qt.tint(Theme.cardColor, Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.05));
+            return _lit ? Theme.litFill : "transparent";
+        if (_lit)
+            return Qt.tint(Theme.cardColor, Theme.wash(Theme.foreground, 0.07));
         return Theme.cardColor;
     }
     border.width: active ? Theme.hoverBorderWidth : flat ? 0 : Theme.innerBorderWidth
-    border.color: active ? tone : _lit ? Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.4) : Theme.borderColor
+    border.color: active ? tone : _lit ? Theme.tint(Theme.borderColor, Theme.foreground, 0.6) : Theme.borderColor
 
     // Only cards that change under the pointer fade; the rest change with
     // the theme at once, as before.
@@ -51,6 +52,12 @@ Rectangle {
         AnimColor {
             type: Anim.FastEffects
         }
+    }
+
+    // Lifted, where the style has hard shadows.
+    HardShadow {
+        visible: Theme.hardShadow > 0 && root._lit && !root.flat
+        radius: root.radius
     }
 
     HoverHandler {
