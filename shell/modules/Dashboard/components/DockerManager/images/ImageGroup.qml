@@ -99,11 +99,18 @@ Card {
             Layout.fillWidth: true
             spacing: 6 * root.uiScale
 
+            // By ref, so new data updates the chips (see KeyedModel).
+            KeyedModel {
+                id: chipRows
+                items: root.group.images ?? []
+                keyField: "ref"
+            }
             Repeater {
-                model: root.group.images
+                model: chipRows
                 delegate: Rectangle {
                     id: chip
-                    required property var modelData
+                    required property string key
+                    readonly property var modelData: chipRows.byKey[key] ?? ({})
                     readonly property bool busy: !!root._deleting[modelData.ref]
                     readonly property bool lit: chipArea.containsMouse || closeArea.containsMouse
                     readonly property color tone: modelData.inUse ? Theme.color10 : Theme.foregroundAlt

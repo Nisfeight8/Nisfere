@@ -119,13 +119,22 @@ Rectangle {
                 spacing: 8 * root.uiScale
                 width: parent.width
 
+                // By name, so new data updates the groups (see KeyedModel).
+                KeyedModel {
+                    id: groupRows
+                    items: root._groups
+                    keyField: "name"
+                }
                 Repeater {
-                    model: root._groups
+                    model: groupRows
 
                     delegate: ImageGroup {
-                        required property var modelData
+                        required property string key
                         uiScale: root.uiScale
-                        group: modelData
+                        group: groupRows.byKey[key] ?? ({
+                                name: key,
+                                images: []
+                            })
                     }
                 }
             }

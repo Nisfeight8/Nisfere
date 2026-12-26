@@ -92,3 +92,5 @@ LevelBar 1.0 LevelBar.qml
 TitleCard 1.0 TitleCard.qml
 StatCard 1.0 StatCard.qml
 ChoiceButtons 1.0 ChoiceButtons.qml
+KeyedModel 1.0 KeyedModel.qml
+OnDemand 1.0 OnDemand.qml

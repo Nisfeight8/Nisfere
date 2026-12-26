@@ -47,10 +47,13 @@ Tile {
         spacing: 10
 
         Repeater {
-            model: root._meters
+            // A count, not the list: the list is new with every reading,
+            // and the rows would be made again each time.
+            model: root._meters.length
 
             RowLayout {
-                required property var modelData
+                required property int index
+                readonly property var modelData: root._meters[index]
                 Layout.fillWidth: true
                 spacing: 8
 
@@ -111,10 +114,11 @@ Tile {
             spacing: 8
 
             Repeater {
-                model: root._meters
+                model: root._meters.length // as above
 
                 ColumnLayout {
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: root._meters[index]
                     // Equal columns over the whole width: the label fills,
                     // or the column could not grow.
                     Layout.fillWidth: true

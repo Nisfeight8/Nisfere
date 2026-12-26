@@ -277,17 +277,24 @@ Rectangle {
                 spacing: 8 * root.uiScale
                 width: parent.width
 
+                // Kept in step by name, so a poll updates the cards instead
+                // of building them all again (see KeyedModel).
+                KeyedModel {
+                    id: projectRows
+                    items: root.shownProjects
+                    keyField: "name"
+                }
                 Repeater {
-                    model: root.shownProjects
+                    model: projectRows
 
                     delegate: ProjectSection {
-                        required property var modelData
+                        required property string key
                         uiScale: root.uiScale
                         listPage: root
-                        isExpanded: root.isExpanded(proj.name)
-                        proj: modelData
+                        isExpanded: root.isExpanded(key)
+                        proj: projectRows.byKey[key] ?? ({})
 
-                        onToggleRequested: root.toggleExpanded(proj.name)
+                        onToggleRequested: root.toggleExpanded(key)
                     }
                 }
                 StandaloneSection {

@@ -9,6 +9,10 @@ import QtQuick.Controls.impl
 // change, even hidden or empty. Every theme fade step changes the colors,
 // and the hidden icons of closed menus alone cost ~15 ms a step, more than
 // a frame, so the fade stuttered.
+//
+// Without an icon there is no image at all: an IconImage with no source
+// takes ~3 ms to make, thirty times one with an SVG, and every Tag and
+// many buttons carry an empty one, so a list of rows was slow to build.
 Item {
     id: root
 
@@ -19,23 +23,26 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    IconImage {
-        id: image
+    Loader {
+        id: loader
         anchors.fill: parent
-        source: root.icon ? Quickshell.shellDir + "/assets/icons/" + root.icon + ".svg" : ""
-        sourceSize.width: root.size
-        sourceSize.height: root.size
+        active: root.icon !== ""
+        sourceComponent: IconImage {
+            source: Quickshell.shellDir + "/assets/icons/" + root.icon + ".svg"
+            sourceSize.width: root.size
+            sourceSize.height: root.size
 
-        // Cached: many buttons show the same SVGs.
-        asynchronous: true
-        cache: true
+            // Cached: many buttons show the same SVGs.
+            asynchronous: true
+            cache: true
+        }
     }
 
     Binding {
-        target: image
+        target: loader.item
         property: "color"
         value: root.color
-        when: root.visible && root.icon !== ""
+        when: root.visible && loader.item !== null
         restoreMode: Binding.RestoreNone
     }
 }

@@ -70,13 +70,26 @@ BaseDrawer {
                 anchors.fill: parent
                 spacing: 10 * Theme.scaleFor(dockRoot.screen)
 
+                // Keyed, so a change of windows (focus too) updates the
+                // icons instead of making them again (see KeyedModel).
+                KeyedModel {
+                    id: dockRows
+                    items: DockApps.items
+                    keyField: "key"
+                }
+
                 Repeater {
                     id: dockRepeater
-                    model: DockApps.items
+                    model: dockRows
 
                     delegate: ColumnLayout {
                         id: iconDelegate
-                        required property var modelData
+                        required property string key
+                        readonly property var modelData: dockRows.byKey[key] ?? ({
+                                windows: [],
+                                iconPath: "",
+                                entry: null
+                            })
                         spacing: 3 * Theme.scaleFor(dockRoot.screen)
 
                         Rectangle {

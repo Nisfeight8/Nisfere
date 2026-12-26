@@ -32,7 +32,12 @@ Card {
         clip: true
         spacing: 2 * root.uiScale
         boundsBehavior: Flickable.StopAtBounds
-        model: root.commits ?? []
+        // By hash, so a new log only adds the new commits (see KeyedModel).
+        model: KeyedModel {
+            id: commitRows
+            items: root.commits ?? []
+            keyField: "hash"
+        }
 
         ScrollBar.vertical: CustomScrollBar {
             uiScale: root.uiScale
@@ -40,8 +45,9 @@ Card {
 
         delegate: Card {
             id: row
-            required property var modelData
+            required property string key
             required property int index
+            readonly property var modelData: commitRows.byKey[key] ?? ({})
             readonly property bool current: root.currentIndex === index
             width: list.width - 10 * root.uiScale
             height: 44 * root.uiScale

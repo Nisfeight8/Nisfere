@@ -83,13 +83,19 @@ Rectangle {
                 spacing: 6 * root.uiScale
                 width: parent.width
 
+                // By name, so new data updates the rows (see KeyedModel).
+                KeyedModel {
+                    id: volumeRows
+                    items: DockerService.dockerVolumes
+                    keyField: "name"
+                }
                 Repeater {
-                    model: DockerService.dockerVolumes
+                    model: volumeRows
 
                     delegate: VolumeRow {
-                        required property var modelData
+                        required property string key
                         uiScale: root.uiScale
-                        vol: modelData
+                        vol: volumeRows.byKey[key] ?? ({})
                     }
                 }
             }

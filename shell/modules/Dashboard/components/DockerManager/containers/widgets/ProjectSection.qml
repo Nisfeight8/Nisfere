@@ -239,24 +239,38 @@ Card {
             topPadding: 4 * root.uiScale
             spacing: 1
 
-            // One set of compose files: the containers as they come.
+            // One set of compose files: the containers as they come. By id,
+            // so a poll updates the rows (see KeyedModel).
+            KeyedModel {
+                id: rows
+                items: root.stacks.length > 0 ? [] : (root.proj.containers ?? [])
+            }
             Repeater {
-                model: root.stacks.length > 0 ? [] : root.proj.containers
+                model: rows
                 delegate: ContainerRow {
-                    required property var modelData
+                    required property string key
                     uiScale: root.uiScale
                     listPage: root.listPage
-                    cd: modelData
+                    cd: rows.byKey[key] ?? ({})
                 }
             }
 
             // Several: each stack under its file's name, in the order they
             // were brought up, with its own up or stop.
+            KeyedModel {
+                id: stackModel
+                items: root.stacks
+                keyField: "key"
+            }
             Repeater {
-                model: root.stacks
+                model: stackModel
                 delegate: Column {
                     id: stackItem
-                    required property var modelData
+                    required property string key
+                    readonly property var modelData: stackModel.byKey[key] ?? ({
+                            files: [],
+                            missing: []
+                        })
                     readonly property var shown: root._stackContainers(modelData)
                     readonly property int running: shown.filter(c => c.status === "running").length
                     readonly property bool gone: (modelData.missing ?? []).length > 0
@@ -344,13 +358,17 @@ Card {
                             width: parent.width - x
                             spacing: 1
 
+                            KeyedModel {
+                                id: stackContainers
+                                items: stackItem.shown
+                            }
                             Repeater {
-                                model: stackItem.shown
+                                model: stackContainers
                                 delegate: ContainerRow {
-                                    required property var modelData
+                                    required property string key
                                     uiScale: root.uiScale
                                     listPage: root.listPage
-                                    cd: modelData
+                                    cd: stackContainers.byKey[key] ?? ({})
                                 }
                             }
                         }

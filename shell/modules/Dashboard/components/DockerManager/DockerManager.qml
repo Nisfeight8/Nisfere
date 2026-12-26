@@ -179,6 +179,8 @@ Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 active: imagesLoaded
+                // Made over a few frames, so the first visit doesn't freeze.
+                asynchronous: true
                 sourceComponent: Component {
                     ImagesWidget {
                         uiScale: root.uiScale
@@ -190,6 +192,8 @@ Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 active: volumesLoaded
+                // Made over a few frames, so the first visit doesn't freeze.
+                asynchronous: true
                 sourceComponent: Component {
                     VolumesWidget {
                         uiScale: root.uiScale

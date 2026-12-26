@@ -25,6 +25,13 @@ Item {
     property bool sortDescending: true
 
     property var displayList: []
+    // The rows of the list, by name, kept in step with displayList so a
+    // poll only updates them (see KeyedModel).
+    KeyedModel {
+        id: rows
+        items: root.displayList
+        keyField: "name"
+    }
     property var expandedGroups: ({})
     readonly property bool _anyOpen: dialog.isOpen || menu.isOpen
     readonly property real _maxMemMb: displayList.reduce((m, g) => Math.max(m, g.memMb), 1)
@@ -561,7 +568,7 @@ Item {
                     Layout.fillHeight: true
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    model: root.displayList
+                    model: rows
                     spacing: 2 * root.uiScale
                     ScrollBar.vertical: CustomScrollBar {
                         uiScale: root.uiScale
@@ -572,19 +579,19 @@ Item {
 
                     delegate: ProcessRow {
                         id: row
-                        required property var modelData
+                        required property string key
                         width: processList.width - 10 * root.uiScale
                         uiScale: root.uiScale
-                        group: modelData
+                        group: rows.byKey[key] ?? ({})
                         maxMemMb: root._maxMemMb
-                        expanded: !!root.expandedGroups[modelData.name]
-                        current: root.currentName === modelData.name
-                        ending: ProcessMonitorService.ending === modelData.name
-                        onToggled: root.toggleExpanded(modelData.name)
+                        expanded: !!root.expandedGroups[key]
+                        current: root.currentName === key
+                        ending: ProcessMonitorService.ending === key
+                        onToggled: root.toggleExpanded(row.key)
                         onPointed: inside => {
                             if (inside)
-                                root.currentName = row.modelData.name;
-                            else if (root.currentName === row.modelData.name)
+                                root.currentName = row.key;
+                            else if (root.currentName === row.key)
                                 root.currentName = "";
                         }
                         onOp: (op, arg, anchor) => root.runOp(op, arg, anchor)

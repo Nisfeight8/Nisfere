@@ -148,7 +148,8 @@ Rectangle {
         // Found from the key, not read from selectedEntry: in this handler
         // that binding may not have caught up yet and still names the file
         // selected before, so the diff asked for was always one behind.
-        const e = _files.find(f => f.key === selectedKey);
+        // While the page is made, the status can come before the files.
+        const e = (_files ?? []).find(f => f.key === selectedKey);
         if (!e)
             return;
         GitService.requestDiff(repoPath, e.path, e.section === "staged", e.section === "untracked");
@@ -238,9 +239,9 @@ Rectangle {
             break;
         case "discard":
             if (arg.section === "untracked")
-                dialog.ask("Delete " + Fmt.baseName(arg.path) + "?", arg.path + " isn't in git: deleting it can't be undone.", "Delete", "discardNow", arg);
+                dialog.make().ask("Delete " + Fmt.baseName(arg.path) + "?", arg.path + " isn't in git: deleting it can't be undone.", "Delete", "discardNow", arg);
             else
-                dialog.ask("Discard the changes?", "The changes to " + arg.path + " that aren't staged will be lost.", "Discard", "discardNow", arg);
+                dialog.make().ask("Discard the changes?", "The changes to " + arg.path + " that aren't staged will be lost.", "Discard", "discardNow", arg);
             break;
         case "discardNow":
             if (arg.section === "untracked")
@@ -317,17 +318,17 @@ Rectangle {
         const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
         if (dialog.isOpen) {
             if (enter)
-                dialog.confirm();
+                dialog.item.confirm();
             else if (event.key === Qt.Key_Escape)
-                dialog.cancel();
+                dialog.item.cancel();
             event.accepted = true;
             return;
         }
         if (root._anyOpen) {
             if (event.key === Qt.Key_Escape) {
-                menu.close();
-                branchPopup.close();
-                repoPopup.close();
+                menu.item?.close();
+                branchPopup.item?.close();
+                repoPopup.item?.close();
             }
             event.accepted = true;
             return;
@@ -445,9 +446,7 @@ Rectangle {
                     onTapped: {
                         if (GitReposService.repos.length === 0)
                             GitReposService.refresh();
-                        repoFilter.text = "";
-                        repoPopup.open(repoButton);
-                        repoFilter.input.forceActiveFocus();
+                        repoPopup.make().show(repoButton);
                     }
                 }
                 // The branch; a click lists the others and makes new ones.
@@ -461,8 +460,7 @@ Rectangle {
                     tooltipText: root.status?.upstream ? "Follows " + root.status.upstream : "Switch or create a branch"
                     onTapped: {
                         GitService.requestBranches(root.repoPath);
-                        branchInput.text = "";
-                        branchPopup.open(branchButton);
+                        branchPopup.make().show(branchButton);
                     }
                 }
 
@@ -563,7 +561,7 @@ Rectangle {
                     size: 30 * root.uiScale
                     icon: "ellipsis"
                     tooltipText: "More"
-                    onTapped: menu.open(moreButton)
+                    onTapped: menu.make().open(moreButton)
                 }
             }
         }
@@ -632,7 +630,13 @@ Rectangle {
                             anchors.margins: 6 * root.uiScale
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
-                            model: root._rows
+                            // By key, so a new status only changes the rows
+                            // that changed (see KeyedModel).
+                            model: KeyedModel {
+                                id: fileRows
+                                items: root._rows
+                                keyField: "key"
+                            }
                             spacing: 1
 
                             ScrollBar.vertical: CustomScrollBar {
@@ -641,7 +645,8 @@ Rectangle {
 
                             delegate: Loader {
                                 id: rowLoader
-                                required property var modelData
+                                required property string key
+                                readonly property var modelData: fileRows.byKey[key] ?? ({})
                                 width: fileList.width - 8 * root.uiScale
                                 sourceComponent: modelData.header ? headerRow : fileRow
 
@@ -757,130 +762,142 @@ Rectangle {
     }
 
     // ── Menus and the dialog ────────────────────────────────────────────
-    PopupBox {
+    // Each made when first opened (see OnDemand).
+    OnDemand {
         id: menu
-        uiScale: root.uiScale
-        alignRight: true
-        boxWidth: 230 * root.uiScale
+        sourceComponent: PopupBox {
+            id: menuBox
+            uiScale: root.uiScale
+            alignRight: true
+            boxWidth: 230 * root.uiScale
 
-        Column {
-            width: menu.innerWidth
+            Column {
+                width: menuBox.innerWidth
 
-            MenuEntry {
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "archive"
-                label: "Stash the changes"
-                enabled: root._changeCount > 0 && !root._busy
-                onTapped: {
-                    menu.close();
-                    root.runOp("stash");
+                MenuEntry {
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "archive"
+                    label: "Stash the changes"
+                    enabled: root._changeCount > 0 && !root._busy
+                    onTapped: {
+                        menuBox.close();
+                        root.runOp("stash");
+                    }
                 }
-            }
-            MenuEntry {
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "archive-restore"
-                label: "Bring back the last stash"
-                note: (root.status?.stashes ?? 0) > 0 ? String(root.status.stashes) : ""
-                enabled: (root.status?.stashes ?? 0) > 0 && !root._busy
-                onTapped: {
-                    menu.close();
-                    root.runOp("stashPop");
+                MenuEntry {
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "archive-restore"
+                    label: "Bring back the last stash"
+                    note: (root.status?.stashes ?? 0) > 0 ? String(root.status.stashes) : ""
+                    enabled: (root.status?.stashes ?? 0) > 0 && !root._busy
+                    onTapped: {
+                        menuBox.close();
+                        root.runOp("stashPop");
+                    }
                 }
-            }
-            MenuEntry {
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "terminal"
-                label: "Open in a terminal"
-                onTapped: {
-                    menu.close();
-                    root.runOp("terminal");
+                MenuEntry {
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "terminal"
+                    label: "Open in a terminal"
+                    onTapped: {
+                        menuBox.close();
+                        root.runOp("terminal");
+                    }
                 }
-            }
-            MenuEntry {
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "folder-open"
-                label: "Open the folder"
-                onTapped: {
-                    menu.close();
-                    root.runOp("folder");
+                MenuEntry {
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "folder-open"
+                    label: "Open the folder"
+                    onTapped: {
+                        menuBox.close();
+                        root.runOp("folder");
+                    }
                 }
-            }
-            MenuEntry {
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "copy"
-                label: "Copy the path"
-                onTapped: {
-                    menu.close();
-                    root.runOp("copyPath");
+                MenuEntry {
+                    width: parent.width
+                    uiScale: root.uiScale
+                    icon: "copy"
+                    label: "Copy the path"
+                    onTapped: {
+                        menuBox.close();
+                        root.runOp("copyPath");
+                    }
                 }
             }
         }
     }
 
     // Branches: the local ones, newest first; typing a name makes a new one.
-    PopupBox {
+    OnDemand {
         id: branchPopup
-        uiScale: root.uiScale
-        boxWidth: 300 * root.uiScale
-        onClosed: root.forceActiveFocus()
-        readonly property var branches: GitService.branchesByRepo[root.repoPath] ?? []
-
-        Column {
-            width: branchPopup.innerWidth
-            spacing: 4 * root.uiScale
-
-            InputField {
-                id: branchInput
-                width: parent.width
-                uiScale: root.uiScale
-                placeholderText: "New branch from here…"
-                onAccepted: newBranch.create()
-                onEscaped: branchPopup.close()
-            }
-            MenuEntry {
-                id: newBranch
-                visible: branchInput.text.trim() !== ""
-                width: parent.width
-                uiScale: root.uiScale
-                icon: "git-branch-plus"
-                label: "Create " + branchInput.text.trim()
-                function create() {
-                    const name = branchInput.text.trim();
-                    if (name === "")
-                        return;
-                    branchPopup.close();
-                    root.runOp("createBranch", name);
-                }
-                onTapped: create()
+        sourceComponent: PopupBox {
+            id: branchBox
+            uiScale: root.uiScale
+            boxWidth: 300 * root.uiScale
+            onClosed: root.forceActiveFocus()
+            readonly property var branches: GitService.branchesByRepo[root.repoPath] ?? []
+            // Opens with nothing typed.
+            function show(anchor) {
+                branchInput.text = "";
+                open(anchor);
             }
 
-            ListView {
-                id: branchList
-                width: parent.width
-                height: Math.min(contentHeight, 280 * root.uiScale)
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: branchPopup.branches.filter(b => branchInput.text.trim() === "" || b.name.toLowerCase().includes(branchInput.text.trim().toLowerCase()))
-                ScrollBar.vertical: CustomScrollBar {
+            Column {
+                width: branchBox.innerWidth
+                spacing: 4 * root.uiScale
+
+                InputField {
+                    id: branchInput
+                    width: parent.width
                     uiScale: root.uiScale
+                    placeholderText: "New branch from here…"
+                    onAccepted: newBranch.create()
+                    onEscaped: branchBox.close()
                 }
-                delegate: MenuEntry {
-                    required property var modelData
-                    width: branchList.width - 8 * root.uiScale
+                MenuEntry {
+                    id: newBranch
+                    visible: branchInput.text.trim() !== ""
+                    width: parent.width
                     uiScale: root.uiScale
-                    icon: modelData.current ? "check" : "git-branch"
-                    label: modelData.name
-                    checked: modelData.current
-                    note: modelData.gone ? "gone from remote" : Fmt.ago(modelData.date)
-                    onTapped: {
-                        branchPopup.close();
-                        if (!modelData.current)
-                            root.runOp("switch", modelData.name);
+                    icon: "git-branch-plus"
+                    label: "Create " + branchInput.text.trim()
+                    function create() {
+                        const name = branchInput.text.trim();
+                        if (name === "")
+                            return;
+                        branchBox.close();
+                        root.runOp("createBranch", name);
+                    }
+                    onTapped: create()
+                }
+
+                ListView {
+                    id: branchList
+                    width: parent.width
+                    height: Math.min(contentHeight, 280 * root.uiScale)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: branchBox.branches.filter(b => branchInput.text.trim() === "" || b.name.toLowerCase().includes(branchInput.text.trim().toLowerCase()))
+                    ScrollBar.vertical: CustomScrollBar {
+                        uiScale: root.uiScale
+                    }
+                    delegate: MenuEntry {
+                        required property var modelData
+                        width: branchList.width - 8 * root.uiScale
+                        uiScale: root.uiScale
+                        icon: modelData.current ? "check" : "git-branch"
+                        label: modelData.name
+                        checked: modelData.current
+                        note: modelData.gone ? "gone from remote" : Fmt.ago(modelData.date)
+                        onTapped: {
+                            branchBox.close();
+                            if (!modelData.current)
+                                root.runOp("switch", modelData.name);
+                        }
                     }
                 }
             }
@@ -888,70 +905,82 @@ Rectangle {
     }
 
     // Repositories: the recently opened first, then the rest by name.
-    PopupBox {
+    OnDemand {
         id: repoPopup
-        uiScale: root.uiScale
-        boxWidth: 340 * root.uiScale
-        onClosed: root.forceActiveFocus()
-        readonly property var repos: {
-            const recent = GitUsageService.recentPaths;
-            const rank = p => {
-                const i = recent.indexOf(p);
-                return i < 0 ? recent.length : i;
-            };
-            const query = repoFilter.text.trim().toLowerCase();
-            return GitReposService.repos.filter(r => query === "" || r.path.toLowerCase().includes(query)).sort((a, b) => rank(a.path) - rank(b.path) || a.name.localeCompare(b.name));
-        }
-
-        Column {
-            width: repoPopup.innerWidth
-            spacing: 4 * root.uiScale
-
-            InputField {
-                id: repoFilter
-                width: parent.width
-                uiScale: root.uiScale
-                placeholderText: "Find a repository…"
-                onEscaped: repoPopup.close()
-                onAccepted: {
-                    if (repoPopup.repos.length > 0) {
-                        repoPopup.close();
-                        root.runOp("repo", repoPopup.repos[0].path);
-                    }
-                }
+        sourceComponent: PopupBox {
+            id: repoBox
+            uiScale: root.uiScale
+            boxWidth: 340 * root.uiScale
+            onClosed: root.forceActiveFocus()
+            readonly property var repos: {
+                const recent = GitUsageService.recentPaths;
+                const rank = p => {
+                    const i = recent.indexOf(p);
+                    return i < 0 ? recent.length : i;
+                };
+                const query = repoFilter.text.trim().toLowerCase();
+                return GitReposService.repos.filter(r => query === "" || r.path.toLowerCase().includes(query)).sort((a, b) => rank(a.path) - rank(b.path) || a.name.localeCompare(b.name));
+            }
+            // Opens with nothing typed, ready for it.
+            function show(anchor) {
+                repoFilter.text = "";
+                open(anchor);
+                repoFilter.input.forceActiveFocus();
             }
 
-            ListView {
-                id: repoList
-                width: parent.width
-                height: Math.min(contentHeight, 320 * root.uiScale)
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: repoPopup.repos
-                ScrollBar.vertical: CustomScrollBar {
+            Column {
+                width: repoBox.innerWidth
+                spacing: 4 * root.uiScale
+
+                InputField {
+                    id: repoFilter
+                    width: parent.width
                     uiScale: root.uiScale
+                    placeholderText: "Find a repository…"
+                    onEscaped: repoBox.close()
+                    onAccepted: {
+                        if (repoBox.repos.length > 0) {
+                            repoBox.close();
+                            root.runOp("repo", repoBox.repos[0].path);
+                        }
+                    }
                 }
-                delegate: MenuEntry {
-                    required property var modelData
-                    width: repoList.width - 8 * root.uiScale
-                    uiScale: root.uiScale
-                    icon: "folder-git-2"
-                    label: modelData.name
-                    note: modelData.path.replace(/^\/home\/[^/]+/, "~").replace(/\/[^/]+$/, "")
-                    checked: modelData.path === root.repoPath
-                    onTapped: {
-                        repoPopup.close();
-                        if (modelData.path !== root.repoPath)
-                            root.runOp("repo", modelData.path);
+
+                ListView {
+                    id: repoList
+                    width: parent.width
+                    height: Math.min(contentHeight, 320 * root.uiScale)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: repoBox.repos
+                    ScrollBar.vertical: CustomScrollBar {
+                        uiScale: root.uiScale
+                    }
+                    delegate: MenuEntry {
+                        required property var modelData
+                        width: repoList.width - 8 * root.uiScale
+                        uiScale: root.uiScale
+                        icon: "folder-git-2"
+                        label: modelData.name
+                        note: modelData.path.replace(/^\/home\/[^/]+/, "~").replace(/\/[^/]+$/, "")
+                        checked: modelData.path === root.repoPath
+                        onTapped: {
+                            repoBox.close();
+                            if (modelData.path !== root.repoPath)
+                                root.runOp("repo", modelData.path);
+                        }
                     }
                 }
             }
         }
     }
 
-    ConfirmDialog {
+    OnDemand {
         id: dialog
-        uiScale: root.uiScale
-        onConfirmed: (op, arg) => root.runOp(op, arg)
+        sourceComponent: ConfirmDialog {
+            id: dialogBox
+            uiScale: root.uiScale
+            onConfirmed: (op, arg) => root.runOp(op, arg)
+        }
     }
 }

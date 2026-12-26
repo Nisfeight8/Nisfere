@@ -68,13 +68,18 @@ Card {
             topPadding: 4 * root.uiScale
             spacing: 1
 
+            // By id, so a poll updates the rows (see KeyedModel).
+            KeyedModel {
+                id: rows
+                items: root.containers
+            }
             Repeater {
-                model: root.containers
+                model: rows
                 delegate: ContainerRow {
-                    required property var modelData
+                    required property string key
                     uiScale: root.uiScale
                     listPage: root.listPage
-                    cd: modelData
+                    cd: rows.byKey[key] ?? ({})
                 }
             }
         }

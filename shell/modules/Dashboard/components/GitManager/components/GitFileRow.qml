@@ -63,8 +63,18 @@ Card {
             }
         }
 
+        // Made only while shown: three buttons with their tooltips cost
+        // most of a row, and most rows never show them.
+        Loader {
+            active: root._showActions
+            sourceComponent: actions
+        }
+    }
+
+    Component {
+        id: actions
+
         Row {
-            visible: root._showActions
             spacing: 0
 
             RowAction {
