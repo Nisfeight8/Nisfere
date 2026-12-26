@@ -19,8 +19,11 @@ Item {
     property real uiScale: 1
     // How thick the plain bar is.
     property real thickness: 3 * uiScale
-    // The wave flows while something plays, and lies still otherwise.
+    // The wave flows while something plays. When nothing does, it lies
+    // flat, a straight line, as in Material 3 (`flat`, unless told
+    // otherwise: a slider being dragged stops the flow but keeps the wave).
     property bool moving: false
+    property bool flat: !moving
     property string kind: Theme.style.meter ?? "ring"
     // Something to grab, like the music: thicker, so it is easy to see
     // and to hit.
@@ -208,7 +211,13 @@ Item {
                 id: wavy
 
                 readonly property real line: 3 * root.uiScale
-                readonly property real amplitude: (height - line) / 2
+                // Eased between the wave and the straight line.
+                property real amplitude: root.flat ? 0 : (height - line) / 2
+                Behavior on amplitude {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
                 readonly property real wavelength: 18 * root.uiScale
                 readonly property real gap: 4 * root.uiScale
                 readonly property real done: root._v * width

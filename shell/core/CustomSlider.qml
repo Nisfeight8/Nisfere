@@ -17,7 +17,7 @@ Slider {
     // meter is the plain one, as ControlSlider is. Where the style has
     // thick sliders, only a position in something (progress), like the
     // music, is drawn so; a setting keeps the thick slider. `moving` makes
-    // a wave flow.
+    // a wave flow; without it the wave is a straight line.
     property bool progress: false
     property bool moving: false
 
@@ -59,6 +59,7 @@ Slider {
             trackColor: control.trackColor
             uiScale: control.uiScale
             moving: control.moving && !control.pressed
+            flat: !control.moving
             bold: true
         }
         SliderTrack {
