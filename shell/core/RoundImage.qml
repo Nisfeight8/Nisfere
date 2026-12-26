@@ -18,7 +18,8 @@ Item {
     property real iconSize: size * 0.5
     property real iconOpacity: 1
     property color placeholderColor: Theme.backgroundAlt
-    readonly property bool hasPicture: source !== ""
+    // A picture that will not load shows the icon, not an empty disc.
+    readonly property bool hasPicture: source !== "" && picture.status !== Image.Error
 
     readonly property bool _cookie: Theme.style.meter === "wavy"
 
@@ -26,7 +27,8 @@ Item {
     implicitHeight: size
 
     // A rounded clip only clips to the bounding box, so the picture is cut
-    // with a mask instead.
+    // with a mask, as its own layer: the cut is drawn again whenever the
+    // picture changes, so one that loads late never leaves an empty disc.
     Image {
         id: picture
         anchors.fill: parent
@@ -34,9 +36,16 @@ Item {
         source: root.source
         asynchronous: true
         cache: false
-        visible: false
-        sourceSize.width: width * 2
-        sourceSize.height: height * 2
+        visible: root.hasPicture
+        // From size, known when it is made, not from the width a layout
+        // gives it later: a size that changes while the picture loads
+        // starts the load over.
+        sourceSize.width: Math.ceil(root.size * 2)
+        sourceSize.height: Math.ceil(root.size * 2)
+        layer.enabled: true
+        layer.effect: OpacityMask {
+            maskSource: mask
+        }
     }
     Item {
         id: mask
@@ -56,13 +65,6 @@ Item {
             color: "black" // style-check: ok a mask, only its shape counts
         }
     }
-    OpacityMask {
-        anchors.fill: parent
-        maskSource: mask
-        source: picture
-        visible: root.hasPicture
-    }
-
     // The ring, over the picture or around the icon's disc.
     Rectangle {
         anchors.fill: parent
