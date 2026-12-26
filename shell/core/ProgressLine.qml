@@ -179,7 +179,8 @@ Item {
             height: 1
             color: Qt.rgba(parent.pencil.r, parent.pencil.g, parent.pencil.b, 0.2)
         }
-        // The ink, with a thin second stroke under it, as a brush leaves.
+        // The ink, with a thin second stroke just peeking under its edge,
+        // as a brush leaves.
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * root._v
@@ -189,12 +190,12 @@ Item {
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: parent.ink * 0.6
+            anchors.verticalCenterOffset: parent.ink * 0.4
             x: parent.ink
             width: Math.max(0, parent.width * root._v - parent.ink * 2.5)
             height: Math.max(1, parent.ink * 0.3)
             radius: height / 2
-            color: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.55)
+            color: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.45)
         }
     }
 

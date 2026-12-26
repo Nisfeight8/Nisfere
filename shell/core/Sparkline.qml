@@ -223,8 +223,13 @@ Item {
                     return g;
                 };
                 _area(ctx, pts, true);
-                ctx.fillStyle = across(0.22);
+                ctx.fillStyle = across(0.3);
                 ctx.fill();
+                // Faded toward the bottom, so the fill has no hard edges.
+                ctx.globalCompositeOperation = "destination-in";
+                ctx.fillStyle = _fade(ctx, "black", "transparent");
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalCompositeOperation = "source-over";
                 _stroke(ctx, pts, true, across(1), 2.5 * s);
                 break;
             }
