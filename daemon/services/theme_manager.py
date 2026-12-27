@@ -17,13 +17,13 @@ import math
 import os
 import re
 import shutil
-import subprocess
 import threading
 import time
 from pathlib import Path
 
 from PIL import Image
 
+from . import hyprland
 from .config import NisfereConfig
 from .color_source import ColorSource
 from .color_utils import filter_darken, filter_lighten, palette_for_mode
@@ -754,19 +754,7 @@ class ThemeManager:
     @staticmethod
     def _screen_size() -> tuple[int, int]:
         """The largest screen, in real pixels: what a video is made to fit."""
-        try:
-            out = subprocess.run(
-                ["hyprctl", "monitors", "-j"], capture_output=True, check=True, timeout=5
-            ).stdout
-            monitors = [m for m in json.loads(out) if not m.get("disabled")]
-            if monitors:
-                return (
-                    max(int(m["width"]) for m in monitors),
-                    max(int(m["height"]) for m in monitors),
-                )
-        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
-            logger.debug("Cannot read the screen size: %s", e)
-        return _DEFAULT_SCREEN
+        return hyprland.screen_size() or _DEFAULT_SCREEN
 
     def _current_state(self):
         state = self.state.load()

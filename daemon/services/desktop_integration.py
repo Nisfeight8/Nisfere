@@ -11,6 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from . import hyprland
 from .color_utils import hue_to_papirus_color
 
 logger = logging.getLogger(__name__)
@@ -179,7 +180,7 @@ class DesktopIntegration:
     ) -> None:
         """
         Forces GTK3/4 apps to pick up the new theme, and updates the
-        live cursor (hyprctl setcursor) + GTK's own cursor settings.
+        live cursor (see reload_hyprland) + GTK's own cursor settings.
 
         gsettings alone doesn't work under Hyprland (or any non-GNOME
         compositor) — it writes to the dconf database, but nothing
@@ -302,20 +303,8 @@ class DesktopIntegration:
         Updates the live cursor for hyprcursor-aware apps and reloads Hyprland.
         """
         if cursor_theme:
-            try:
-                subprocess.run(
-                    ["hyprctl", "setcursor", cursor_theme, str(cursor_size)],
-                    check=False,
-                )
-                logger.debug("Hyprland live cursor updated.")
-            except Exception as e:
-                logger.warning("hyprctl setcursor failed (non-fatal): %s", e)
-
-        try:
-            subprocess.run(["hyprctl", "reload"], check=False)
-            logger.debug("Hyprland configuration reloaded.")
-        except Exception as e:
-            logger.warning("hyprctl reload failed: %s", e)
+            hyprland.set_cursor(cursor_theme, cursor_size)
+        hyprland.reload()
 
     def reload_thunar(self) -> None:
         """
