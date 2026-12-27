@@ -79,13 +79,13 @@ Singleton {
     // "Window" modes catch the drawer itself mid-close in the screenshot.
     property Timer _pendingCaptureTimer: Timer {
         interval: ShellState.drawerDelayInterval
-        property string pendingCmd: ""
-        onTriggered: root._run(pendingCmd)
+        property var pendingShot: null
+        onTriggered: pendingShot()
     }
 
-    function _scheduleCapture(bashCmd) {
+    function _scheduleCapture(shot) {
         root.isCapturing = true;
-        _pendingCaptureTimer.pendingCmd = bashCmd;
+        _pendingCaptureTimer.pendingShot = shot;
         _pendingCaptureTimer.restart();
     }
 
@@ -137,14 +137,30 @@ Singleton {
         _captureNow(mode, false);
     }
 
+    // The screen in use: grim alone would take all of them.
+    function _shootScreen() {
+        root._run(`grim -o '${HyprlandData.focusedMonitor?.name ?? ""}' '${root.lastCapture}'`);
+    }
+    // The focused window, or the whole screen when there is none.
+    function _shootWindow() {
+        HyprlandData.readActiveWindowArea(a => {
+            // Cancelled meanwhile.
+            if (!root.isCapturing)
+                return;
+            if (a)
+                root._run(`grim -g '${a.x},${a.y} ${a.width}x${a.height}' '${root.lastCapture}'`);
+            else
+                root._shootScreen();
+        });
+    }
+
     // `waited`: the dashboard is long gone, no need to wait for it.
     function _captureNow(mode, waited) {
-        const run = command => waited ? root._run(command) : root._scheduleCapture(command);
+        const run = shot => waited ? shot() : root._scheduleCapture(shot);
         switch (mode) {
         case "full":
             root.lastCapture = root._outputPath();
-            // The screen in use: grim alone would take all of them.
-            run(`grim -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" '${root.lastCapture}'`);
+            run(root._shootScreen);
             break;
         case "area":
             // The screen freezes and the area is picked, and marked up, on
@@ -157,13 +173,7 @@ Singleton {
             break;
         case "window":
             root.lastCapture = root._outputPath();
-            // Falls back to the whole monitor when no window is focused.
-            run(`geom=$(hyprctl activewindow -j | jq -r 'select(.size) | "\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])"')
-if [ -n "$geom" ]; then
-    grim -g "$geom" '${root.lastCapture}'
-else
-    grim -o "$(hyprctl activeworkspace -j | jq -r '.monitor')" '${root.lastCapture}'
-fi`);
+            run(root._shootWindow);
             break;
         }
     }

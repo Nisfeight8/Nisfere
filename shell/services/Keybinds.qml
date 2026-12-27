@@ -1,8 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Io
 
 // The shortcuts, read from Hyprland's binds, and the changes made to them.
 //
@@ -36,39 +34,28 @@ Singleton {
     property bool messageIsError: false
 
     function refresh() {
-        reader.running = true;
+        HyprlandData.readBinds(binds => {
+            if (!binds)
+                return;
+            root._binds = binds;
+            root._rebuild();
+        });
     }
 
     // ── Reading the binds ────────────────────────────────────────────
-    Process {
-        id: reader
-        command: ["hyprctl", "binds", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root._binds = JSON.parse(text);
-                    root._rebuild();
-                } catch (e) {
-                    console.warn("Keybinds: can't read the binds:", e);
-                }
-            }
-        }
-    }
     // Hyprland has the new keys once it has reloaded.
     Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "configreloaded") {
-                _reloadFallback.stop();
-                root.refresh();
-            }
+        target: HyprlandData
+        function onConfigReloaded() {
+            _reloadFallback.stop();
+            root.refresh();
         }
     }
     // In case Hyprland doesn't reload by itself when variables.lua changes.
     Timer {
         id: _reloadFallback
         interval: 2500
-        onTriggered: Quickshell.execDetached(["hyprctl", "reload"])
+        onTriggered: HyprlandData.reload()
     }
 
     readonly property var _keyNames: ({
@@ -327,7 +314,7 @@ Singleton {
         capturing = combo;
         say(combo.joined ? "Press the new modifiers with any key (Esc to cancel)" : "Press the new keys (Esc to cancel)", false);
         // No shortcut takes the keys first in this submap (keybinds.lua).
-        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.submap(\"nisfere-capture\")"]);
+        HyprlandData.enterSubmap("nisfere-capture");
         _captureTimeout.restart();
     }
     function stopCapture() {
@@ -335,7 +322,7 @@ Singleton {
             return;
         capturing = null;
         _captureTimeout.stop();
-        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.submap(\"reset\")"]);
+        HyprlandData.resetSubmap();
     }
     function isCapturing(combo) {
         return capturing !== null && !combo.off && capturing.binds[0].current === combo.binds[0].current;

@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls.impl
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import qs.core
 import qs.services
@@ -107,7 +106,7 @@ BarWidget {
         // once, so starting it again shows the one already running.
         const win = HyprlandData.windowList.find(w => w.mapped && DesktopEntryService.lookup(w.class) === entry);
         if (win)
-            Hyprland.dispatch(`hl.dsp.focus({ window = "address:${win.address}" })`);
+            HyprlandData.focusWindow(win.address);
         else
             entry.execute();
     }

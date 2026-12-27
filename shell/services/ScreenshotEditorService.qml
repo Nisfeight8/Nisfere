@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs.services
 
 // The screenshot editor's state (the editor itself is
@@ -35,7 +34,7 @@ Singleton {
         if (root.active || _freezeProc.running)
             return;
         root._onOpened = done ?? null;
-        root.screenName = Hyprland.focusedMonitor?.name ?? "";
+        root.screenName = HyprlandData.focusedMonitor?.name ?? "";
         _freezeProc.command = ["grim", "-o", root.screenName, root._frozenPath];
         _freezeProc.running = true;
     }
@@ -43,7 +42,7 @@ Singleton {
     function openFile(path) {
         if (root.active)
             return;
-        root.screenName = Hyprland.focusedMonitor?.name ?? "";
+        root.screenName = HyprlandData.focusedMonitor?.name ?? "";
         // The query makes Image read it again rather than from its cache.
         root.source = "file://" + path + "?" + Date.now();
         root.frozen = false;

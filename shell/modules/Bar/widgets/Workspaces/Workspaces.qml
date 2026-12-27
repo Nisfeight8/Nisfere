@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -10,8 +9,7 @@ BarWidget {
     padding: 0
     readonly property int workspacesPerMonitor: ShellState.workspacesPerMonitor
     readonly property string screenName: QsWindow.window?.screen?.name ?? ""
-    readonly property var monitorData: HyprlandData.monitors.values.find(m => m.name === screenName)
-    readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.id === monitorData?.id) ?? null
+    readonly property var monitor: HyprlandData.monitors.values.find(m => m.name === screenName) ?? null
     readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 1
     readonly property int baseWorkspaceId: Math.floor((currentWorkspaceId - 1) / workspacesPerMonitor) * workspacesPerMonitor + 1
 
@@ -129,7 +127,7 @@ BarWidget {
                 id: workspaces
                 model: ScriptModel {
                     id: workspaceModel
-                    values: Hyprland.workspaces.values.filter(ws => {
+                    values: HyprlandData.workspaces.values.filter(ws => {
                         return ws.id >= root.baseWorkspaceId && ws.id < root.baseWorkspaceId + root.workspacesPerMonitor;
                     }).sort((a, b) => a.id - b.id)
                 }

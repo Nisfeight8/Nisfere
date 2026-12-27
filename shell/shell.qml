@@ -4,7 +4,6 @@
 // rebuilt, and without it most theme icons can't be found.
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.modules.ScreenBorder
 import qs.modules.PowerMenu
 import qs.modules.Shortcuts
@@ -52,10 +51,7 @@ ShellRoot {
     // Recording a shortcut's new keys (Shortcuts.qml) puts Hyprland in a
     // submap without shortcuts: if the shell went down meanwhile, back to
     // the normal ones.
-    Process {
-        running: true
-        command: ["sh", "-c", "[ \"$(hyprctl submap)\" = nisfere-capture ] && hyprctl dispatch 'hl.dsp.submap(\"reset\")'; true"]
-    }
+    Component.onCompleted: HyprlandData.leaveSubmap("nisfere-capture")
 
     Connections {
         target: ShellState

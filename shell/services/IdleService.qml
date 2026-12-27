@@ -39,10 +39,10 @@ Singleton {
     readonly property bool _mediaHold: keepAwake || (keepAwakeForMedia && MediaService.isPlaying)
 
     function screensOn() {
-        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = \"on\" })"]);
+        HyprlandData.setScreensOn(true);
     }
     function screensOff() {
-        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = \"off\" })"]);
+        HyprlandData.setScreensOn(false);
     }
 
     // A monitor keeps the timeout it was made with, so each one is made

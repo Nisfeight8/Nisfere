@@ -1,7 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 // What the dock shows: the apps pinned to it, in their order, then the
 // open ones that aren't (if that is on), each with its windows.
@@ -149,10 +148,10 @@ Singleton {
         AppUsageService.recordLaunch(item.entry.name);
     }
     function focusWindow(win) {
-        Hyprland.dispatch(`hl.dsp.focus({ window = "address:${win.address}" })`);
+        HyprlandData.focusWindow(win.address);
     }
     function closeWindow(win) {
-        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${win.address}" })`);
+        HyprlandData.closeWindow(win.address);
     }
 
     // A click: start it, bring its window, or go round its windows.

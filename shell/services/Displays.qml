@@ -1,8 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Io
 
 // The screens, for Settings > Displays: what Hyprland has now, a copy that
 // the tab changes, and putting that copy in place.
@@ -32,28 +30,20 @@ Singleton {
     property bool messageIsError: false
 
     function refresh() {
-        reader.running = true;
+        HyprlandData.readMonitors(list => {
+            if (list)
+                root._read(list);
+        });
     }
     Component.onCompleted: refresh()
 
-    Process {
-        id: reader
-        command: ["hyprctl", "monitors", "all", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root._read(JSON.parse(text));
-                } catch (e) {
-                    console.warn("Displays: can't read the screens:", e);
-                }
-            }
-        }
-    }
     Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (["monitoradded", "monitoraddedv2", "monitorremoved", "monitorremovedv2", "configreloaded"].includes(event.name))
-                _refreshSoon.restart();
+        target: HyprlandData
+        function onScreenPlugged() {
+            _refreshSoon.restart();
+        }
+        function onConfigReloaded() {
+            _refreshSoon.restart();
         }
     }
     Timer {
@@ -297,19 +287,8 @@ Singleton {
     }
 
     // ── Putting it in place ──────────────────────────────────────────
-    // One hl.monitor() per screen, by name: here and now, these are exact.
-    // Both disabled and mirror are always given: a rule without them keeps
-    // a screen off, or still showing another one.
-    function _lua(configs) {
-        return configs.map(c => {
-            if (!c.enabled)
-                return "hl.monitor({ output = '" + c.name + "', disabled = true })";
-            const fields = ["output = '" + c.name + "'", "mode = '" + c.width + "x" + c.height + "@" + c.refresh + "'", "position = '" + c.x + "x" + c.y + "'", "scale = " + c.scale, "transform = " + c.transform, "disabled = false", "mirror = '" + c.mirror + "'"];
-            return "hl.monitor({ " + fields.join(", ") + " })";
-        }).join("\n");
-    }
     function _run(configs) {
-        Quickshell.execDetached(["hyprctl", "eval", _lua(configs)]);
+        HyprlandData.setMonitors(configs);
         _refreshSoon.restart();
     }
 

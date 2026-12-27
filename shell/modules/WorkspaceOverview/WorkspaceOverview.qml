@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -74,11 +73,7 @@ Item {
     readonly property string activeSpecial: HyprlandData.monitorSpecialWorkspaceByName[root.screenName] ?? ""
 
     // ── Monitor Context ────────────────────────────────────────────────────
-    readonly property HyprlandMonitor monitor: {
-        if (!monitorData) return null;
-        return Hyprland.monitors.values.find(m => m.id === monitorData.id) ?? null;
-    }
-    readonly property var monitorData: HyprlandData.monitors.values.find(m => m.name === root.screenName)
+    readonly property var monitorData: HyprlandData.monitors.values.find(m => m.name === root.screenName) ?? null
 
     // ── Sizes & Calculations (Per-Monitor Isolation) ──────────────────────
     readonly property var reserved: monitorData?.lastIpcObject?.reserved ?? [0, 0, 0, 0]
@@ -86,7 +81,7 @@ Item {
     readonly property real availHeight: root.height - reserved[1] - reserved[3]
 
     readonly property int workspacesShown: ShellState.workspacesPerMonitor
-    readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 1
+    readonly property int currentWorkspaceId: monitorData?.activeWorkspace?.id ?? 1
 
     // The block size of workspaces per monitor
     readonly property int monitorBlockSize: ShellState.workspacesPerMonitor
@@ -147,7 +142,7 @@ Item {
         if (targetIndex >= root.workspacesShown)
             return;
         const targetId = root.baseWorkspaceId + targetIndex;
-        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${targetId}" })`);
+        HyprlandData.focusWorkspace(targetId);
     }
 
     // ── Layer for Drag & Drop ─────────────────────────────────────────────
@@ -209,10 +204,10 @@ Item {
                         Layout.preferredHeight: root.tileHeight
                         overview: root
                         target: String(workspaceId)
-                        isActive: (root.monitor?.activeWorkspace?.id ?? -1) === workspaceId
+                        isActive: (root.monitorData?.activeWorkspace?.id ?? -1) === workspaceId
                         onActivated: {
                             ShellState.overviewOpen = false;
-                            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspaceId}" })`);
+                            HyprlandData.focusWorkspace(workspaceId);
                         }
                     }
                 }
@@ -252,7 +247,7 @@ Item {
                             isActive: specialItem._active
                             onActivated: {
                                 ShellState.overviewOpen = false;
-                                Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${specialItem._name}")`);
+                                HyprlandData.toggleSpecialWorkspace(specialItem._name);
                             }
                         }
                         Text {

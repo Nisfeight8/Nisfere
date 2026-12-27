@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs.services
 
 // Screen recording with gpu-screen-recorder: the GPU encodes (VAAPI on
@@ -163,29 +162,15 @@ Singleton {
         root.started(root.outputPath);
     }
 
-    // The focused window's area, read when recording is asked for.
-    property Process _windowProc: Process {
-        command: ["hyprctl", "activewindow", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let region = "";
-                try {
-                    const w = JSON.parse(text);
-                    if (w.size && w.at)
-                        region = `${w.size[0]}x${w.size[1]}+${w.at[0]}+${w.at[1]}`;
-                } catch (e) {}
-                // No window: the screen in use.
-                root._schedule(region !== "" ? root._command("region", region) : root._command(root._monitor()));
-            }
-        }
-    }
+    // While the focused window's area is being read.
+    property bool _readingWindow: false
 
     function _monitor() {
-        return Hyprland.focusedMonitor?.name ?? "screen";
+        return HyprlandData.focusedMonitor?.name ?? "screen";
     }
 
     // ── Public API ────────────────────────────────────────────────
-    readonly property bool busy: isRecording || countdown > 0 || _pendingStartTimer.running || _windowProc.running
+    readonly property bool busy: isRecording || countdown > 0 || _pendingStartTimer.running || _readingWindow
 
     function start(mode) {
         if (root.busy)
@@ -197,7 +182,12 @@ Singleton {
             root._schedule(root._command(root._monitor()));
             break;
         case "window":
-            _windowProc.running = true;
+            root._readingWindow = true;
+            HyprlandData.readActiveWindowArea(a => {
+                root._readingWindow = false;
+                // No window: the screen in use.
+                root._schedule(a ? root._command("region", `${a.width}x${a.height}+${a.x}+${a.y}`) : root._command(root._monitor()));
+            });
             break;
         case "area":
             AreaPickerService.request((x, y, w, h) => {

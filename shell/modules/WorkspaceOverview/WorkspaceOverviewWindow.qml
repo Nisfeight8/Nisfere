@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -223,9 +222,9 @@ Item {
                 root.released();
             } else if (mouse.button === Qt.LeftButton) {
                 ShellState.overviewOpen = false;
-                Hyprland.dispatch(`hl.dsp.focus({ window = "address:${root.windowData?.address}" })`);
+                HyprlandData.focusWindow(root.windowData?.address);
             } else if (mouse.button === Qt.MiddleButton) {
-                Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${root.windowData?.address}" })`);
+                HyprlandData.closeWindow(root.windowData?.address);
             }
         }
 

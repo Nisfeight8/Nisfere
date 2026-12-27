@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs.core
 import qs.services
 
@@ -62,11 +61,11 @@ Rectangle {
     Repeater {
         model: ScriptModel {
             values: ToplevelManager.toplevels.values.filter(t => {
-                const win = HyprlandData.windowByAddress[`0x${t.HyprlandToplevel.address}`];
+                const win = HyprlandData.windowByAddress[HyprlandData.addressOf(t)];
                 return tile.overview.keyOf(win) === tile.target;
             }).sort((a, b) => {
-                const floatA = HyprlandData.windowByAddress[`0x${a.HyprlandToplevel.address}`]?.floating ?? false;
-                const floatB = HyprlandData.windowByAddress[`0x${b.HyprlandToplevel.address}`]?.floating ?? false;
+                const floatA = HyprlandData.windowByAddress[HyprlandData.addressOf(a)]?.floating ?? false;
+                const floatB = HyprlandData.windowByAddress[HyprlandData.addressOf(b)]?.floating ?? false;
                 if (floatA !== floatB)
                     return floatA ? 1 : -1;
                 return 0;
@@ -76,7 +75,7 @@ Rectangle {
         delegate: WorkspaceOverviewWindow {
             id: winTile
             required property var modelData
-            readonly property string address: `0x${modelData.HyprlandToplevel.address}`
+            readonly property string address: HyprlandData.addressOf(modelData)
 
             toplevel: modelData
             windowData: HyprlandData.windowByAddress[address]
@@ -107,7 +106,7 @@ Rectangle {
                 winTile.parent = winTile.homeParent;
 
                 if (target !== "" && target !== from) {
-                    Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${target}", follow = false, window = "address:${winTile.address}" })`);
+                    HyprlandData.moveWindow(winTile.address, target);
                 } else {
                     winTile.x = winTile.initX;
                     winTile.y = winTile.initY;

@@ -6,8 +6,18 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
+// Everything the shell asks of Hyprland or tells it: the only file that
+// uses Quickshell.Hyprland or hyprctl. The rest of the shell goes through
+// the properties, signals and functions here.
 Singleton {
     id: root
+
+    // Hyprland has read its config again.
+    signal configReloaded
+    // A screen was plugged in or taken away.
+    signal screenPlugged
+    // The keyboard's layout changed, with the new one's full name.
+    signal keyboardLayoutChanged(string name)
 
     // ── 1. NATIVE API (Fast, no delays, contains everything except x, y, w, h)
     readonly property var toplevels: Hyprland.toplevels
@@ -87,6 +97,16 @@ Singleton {
         target: Hyprland
         function onRawEvent(event) {
             const n = `${event?.name ?? ""}`;
+            if (n === "configreloaded") {
+                root.configReloaded();
+            } else if (n === "monitoradded" || n === "monitorremoved") {
+                root.screenPlugged();
+            } else if (n === "activelayout") {
+                // "keyboard,layout"
+                const parts = event.data.split(",");
+                if (parts.length > 1)
+                    root.keyboardLayoutChanged(parts[1].trim());
+            }
             if (n.endsWith("v2"))
                 return;
 
@@ -169,7 +189,114 @@ Singleton {
         }
     }
 
-    // ── 6. HELPER FUNCTIONS FOR WALLPAPER AND ACTIVE WINDOW ─────────────
+    // ── 6. READING ONCE ─────────────────────────────────────────────────
+    // Each calls done(data) with what hyprctl answered, or done(null) when
+    // it can't be read.
+    function readMonitors(done) {
+        _read(["monitors", "all"], done);
+    }
+    function readBinds(done) {
+        _read(["binds"], done);
+    }
+    function readDevices(done) {
+        _read(["devices"], done);
+    }
+    // The focused window's area, { x, y, width, height }; null for no window.
+    function readActiveWindowArea(done) {
+        _read(["activewindow"], w => done(w?.at && w?.size ? {
+                x: w.at[0],
+                y: w.at[1],
+                width: w.size[0],
+                height: w.size[1]
+            } : null));
+    }
+
+    function _read(args, done) {
+        _reader.createObject(root, {
+            command: ["hyprctl", ...args, "-j"],
+            done: done
+        }).running = true;
+    }
+    Component {
+        id: _reader
+        Process {
+            id: readerProc
+            property var done
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    let data = null;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        console.warn("HyprlandData: can't read", readerProc.command.join(" ") + ":", e);
+                    }
+                    readerProc.done(data);
+                    readerProc.destroy();
+                }
+            }
+        }
+    }
+
+    // ── 7. DOING ────────────────────────────────────────────────────────
+    // Windows go by address ("0x..."), workspaces as Hyprland names them
+    // ("3", "special:magic").
+    function focusWindow(address) {
+        Hyprland.dispatch(`hl.dsp.focus({ window = "address:${address}" })`);
+    }
+    function closeWindow(address) {
+        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${address}" })`);
+    }
+    function moveWindow(address, workspace) {
+        Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${workspace}", follow = false, window = "address:${address}" })`);
+    }
+    function focusWorkspace(workspace) {
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = "${workspace}" })`);
+    }
+    // By its name without "special:".
+    function toggleSpecialWorkspace(name) {
+        Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name}")`);
+    }
+    function setScreensOn(on) {
+        Hyprland.dispatch(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`);
+    }
+    // A submap has its own shortcuts, see keybinds.lua.
+    function enterSubmap(name) {
+        Hyprland.dispatch(`hl.dsp.submap("${name}")`);
+    }
+    function resetSubmap() {
+        Hyprland.dispatch(`hl.dsp.submap("reset")`);
+    }
+    // Back to the normal shortcuts, only if that submap is the one in use.
+    function leaveSubmap(name) {
+        Quickshell.execDetached(["sh", "-c", `[ "$(hyprctl submap)" = "$1" ] && hyprctl dispatch 'hl.dsp.submap("reset")'`, "sh", name]);
+    }
+    // An index in the keyboard's layouts, or "next".
+    function switchKeyboardLayout(which) {
+        Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", String(which)]);
+    }
+    function reload() {
+        Quickshell.execDetached(["hyprctl", "reload"]);
+    }
+    // One hl.monitor() per screen, by name: here and now, these are exact.
+    // Both disabled and mirror are always given: a rule without them keeps
+    // a screen off, or still showing another one. The configs are those of
+    // Displays._configOf().
+    function setMonitors(configs) {
+        const lua = configs.map(c => {
+            if (!c.enabled)
+                return "hl.monitor({ output = '" + c.name + "', disabled = true })";
+            const fields = ["output = '" + c.name + "'", "mode = '" + c.width + "x" + c.height + "@" + c.refresh + "'", "position = '" + c.x + "x" + c.y + "'", "scale = " + c.scale, "transform = " + c.transform, "disabled = false", "mirror = '" + c.mirror + "'"];
+            return "hl.monitor({ " + fields.join(", ") + " })";
+        }).join("\n");
+        Quickshell.execDetached(["hyprctl", "eval", lua]);
+    }
+
+    // ── 8. HELPER FUNCTIONS FOR WALLPAPER AND ACTIVE WINDOW ─────────────
+    // The address of a window from Quickshell's ToplevelManager.
+    function addressOf(toplevel) {
+        return `0x${toplevel.HyprlandToplevel.address}`;
+    }
+
     function activeWindowForScreen(screenName) {
         const monitor = root.monitors.values.find(m => m.name === screenName);
         if (!monitor || !monitor.activeWorkspace)
