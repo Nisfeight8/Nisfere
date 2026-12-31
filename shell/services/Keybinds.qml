@@ -2,10 +2,11 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The shortcuts, read from Hyprland's binds, and the changes made to them.
+// The shortcuts, read from the compositor, and the changes made to them.
 //
 // Each bind's description, "Group: what it does" (see
-// dots/hypr/modules/keybinds.lua), says where it goes and what to call it.
+// dots/hypr/modules/keybinds.lua, and templates/nisfere-wm.toml.template for
+// nisfere-wm), says where it goes and what to call it.
 // Changed keys are saved in the hyprland settings ("keybinds": default
 // keys → { to: new keys, "" for off, desc }), which variables.lua passes to
 // keybinds.lua, and Hyprland reloads with them.
@@ -34,7 +35,7 @@ Singleton {
     property bool messageIsError: false
 
     function refresh() {
-        HyprlandData.readBinds(binds => {
+        Compositor.readBinds(binds => {
             if (!binds)
                 return;
             root._binds = binds;
@@ -45,7 +46,7 @@ Singleton {
     // ── Reading the binds ────────────────────────────────────────────
     // Hyprland has the new keys once it has reloaded.
     Connections {
-        target: HyprlandData
+        target: Compositor
         function onConfigReloaded() {
             _reloadFallback.stop();
             root.refresh();
@@ -55,7 +56,7 @@ Singleton {
     Timer {
         id: _reloadFallback
         interval: 2500
-        onTriggered: HyprlandData.reload()
+        onTriggered: Compositor.reload()
     }
 
     readonly property var _keyNames: ({
@@ -314,7 +315,7 @@ Singleton {
         capturing = combo;
         say(combo.joined ? "Press the new modifiers with any key (Esc to cancel)" : "Press the new keys (Esc to cancel)", false);
         // No shortcut takes the keys first in this submap (keybinds.lua).
-        HyprlandData.enterSubmap("nisfere-capture");
+        Compositor.enterSubmap("nisfere-capture");
         _captureTimeout.restart();
     }
     function stopCapture() {
@@ -322,7 +323,7 @@ Singleton {
             return;
         capturing = null;
         _captureTimeout.stop();
-        HyprlandData.resetSubmap();
+        Compositor.resetSubmap();
     }
     function isCapturing(combo) {
         return capturing !== null && !combo.off && capturing.binds[0].current === combo.binds[0].current;
@@ -445,6 +446,12 @@ Singleton {
             mods.push("ALT");
         if (event.modifiers & Qt.ShiftModifier)
             mods.push("SHIFT");
+        // In a window of another desktop Alt is there for Super, which the
+        // shortcut is saved with.
+        if (Compositor.altIsSuper && mods.includes("ALT") && !mods.includes("SUPER")) {
+            mods.splice(mods.indexOf("ALT"), 1);
+            mods.unshift("SUPER");
+        }
         const key = _hyprKey(event);
         if (key === "Escape" && mods.length === 0) {
             stopCapture();
@@ -472,7 +479,9 @@ Singleton {
         }
         const mine = combo.binds.map(b => b.current);
         for (const change of changes) {
-            const other = _binds.find(b => _current(b) === change.to && !mine.includes(change.to));
+            // "Minus" and "minus" are the same key.
+            const same = combo => combo.toLowerCase() === change.to.toLowerCase();
+            const other = _binds.find(b => same(_current(b)) && !mine.some(same));
             if (other) {
                 say(comboName(change.to) + " is already " + (other.description ? "“" + splitDescription(other.description).text + "”" : "taken"), true);
                 return;

@@ -1,3 +1,5 @@
+-- What starts here also starts with nisfere-wm: templates/nisfere-wm.toml.template
+-- has the same list, so change both.
 hl.on("hyprland.start", function()
     -- ── Environment propagation — needed for XDG portals/dbus-aware
     -- services to correctly see WAYLAND_DISPLAY/XDG_CURRENT_DESKTOP ──

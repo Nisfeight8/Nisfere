@@ -19,7 +19,7 @@ Variants {
         // At 0 the number goes at once but the window stays a while:
         // hiding the window would fade it out, and the shot that follows
         // would catch it fading.
-        visible: (count > 0 || linger.running) && HyprlandData.focusedMonitor?.name === modelData.name
+        visible: (count > 0 || linger.running) && Compositor.focusedMonitor?.name === modelData.name
         onCountChanged: {
             if (count > 0)
                 beat.restart();

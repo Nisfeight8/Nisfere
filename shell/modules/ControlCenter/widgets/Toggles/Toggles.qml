@@ -142,7 +142,8 @@ GridLayout {
             },
             {
                 comp: windowLayoutComp,
-                active: true
+                // Nisfere's own window manager has one layout.
+                active: Compositor.onHyprland
             }
         ];
 

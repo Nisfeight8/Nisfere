@@ -1,19 +1,26 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // What can be searched in Settings, read from the tabs themselves: every
 // SettingsSection, SettingRow and SettingSlider with a written title (not
 // one bound to an expression), with its description and the section it
 // is in. Settings made from a list (the idle timers, the desktop widgets,
-// the default apps, the shortcuts) are found by their tab's keywords.
+// the default apps, the shortcuts) are found by their tab's keywords. A
+// section for the other compositor, with `visible: root.onHyprland` or its
+// opposite, is left out.
 Item {
     id: root
 
     // Settings' tabModel: {key, title, icon, group, file, keywords}.
     property var tabs: []
+    property int _loaded: 0 // counts the files read
     // [{tab, kind, title, description, section}]
     readonly property var entries: {
+        // What the files are made of isn't noticed by itself: they load
+        // after this is first read.
+        root._loaded;
         let all = [];
         for (let i = 0; i < files.count; i++) {
             const f = files.objectAt(i);
@@ -33,7 +40,7 @@ Item {
             if (!m)
                 continue;
             const indent = m[1].length;
-            let title = "", description = "";
+            let title = "", description = "", hidden = false;
             // Its own properties: one level in, up to its first child.
             for (let j = i + 1; j < lines.length; j++) {
                 const line = lines[j];
@@ -50,15 +57,21 @@ Item {
                 const d = /^\s*description:\s*"([^"]*)"\s*$/.exec(line);
                 if (d)
                     description = d[1];
+                const v = /^\s*visible:\s*(!?)root\.onHyprland\s*$/.exec(line);
+                if (v)
+                    hidden = (v[1] === "") !== Compositor.onHyprland;
             }
             if (m[2] === "SettingsSection") {
                 while (sections.length > 0 && sections[sections.length - 1].indent >= indent)
                     sections.pop();
                 sections.push({
                     indent: indent,
-                    title: title
+                    title: title,
+                    hidden: hidden
                 });
             }
+            if (sections.some(s => s.hidden && s.indent <= indent))
+                continue;
             if (title === "")
                 continue;
             const outer = sections.filter(s => s.indent < indent && s.title !== "");
@@ -112,7 +125,10 @@ Item {
             required property var modelData
             property var found: []
             path: Quickshell.shellPath("modules/Dashboard/components/Settings/tabs/" + modelData.file)
-            onLoaded: found = root._parse(text(), modelData.key)
+            onLoaded: {
+                found = root._parse(text(), modelData.key);
+                root._loaded++;
+            }
         }
     }
 }

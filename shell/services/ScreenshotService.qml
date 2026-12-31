@@ -139,11 +139,11 @@ Singleton {
 
     // The screen in use: grim alone would take all of them.
     function _shootScreen() {
-        root._run(`grim -o '${HyprlandData.focusedMonitor?.name ?? ""}' '${root.lastCapture}'`);
+        root._run(`grim -o '${Compositor.focusedMonitor?.name ?? ""}' '${root.lastCapture}'`);
     }
     // The focused window, or the whole screen when there is none.
     function _shootWindow() {
-        HyprlandData.readActiveWindowArea(a => {
+        Compositor.readActiveWindowArea(a => {
             // Cancelled meanwhile.
             if (!root.isCapturing)
                 return;

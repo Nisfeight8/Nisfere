@@ -48,10 +48,18 @@
             "key": " ",
             "keyColor": "34", 
         },
+        // Under river only this can tell which window manager runs.
+        {
+            "type": "command",
+            "text": "nisfere-wm msg state >/dev/null 2>&1 && echo \"$(nisfere-wm --version) (Wayland)\"",
+            "key": " ",
+            "keyColor": "34",
+        },
         {
             "type": "wm",
+            "condition": { "succeeded": false },
             "key": " ",
-            "keyColor": "34", 
+            "keyColor": "34",
         },
          {
             "type": "theme",

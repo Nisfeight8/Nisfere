@@ -101,7 +101,7 @@ Singleton {
 
     property FileView historyFile: FileView {
         blockLoading: true
-        path: Paths.cacheFile("notifications.json")
+        path: Paths.cacheFile(Compositor.nested ? "notifications-nested.json" : "notifications.json")
 
         adapter: JsonAdapter {
             id: jsonAdapter

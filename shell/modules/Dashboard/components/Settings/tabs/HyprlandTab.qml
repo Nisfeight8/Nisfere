@@ -9,6 +9,9 @@ Item {
     property real uiScale: 1.0
 
     readonly property var hypr: ThemeState.hyprland
+    // Nisfere's own window manager has one layout, and river neither blurs nor
+    // fades windows: what it can't do doesn't show there.
+    readonly property bool onHyprland: Compositor.onHyprland
 
     function _debouncedSet(key, value) {
         ThemeActions.setSettingDebounced(key, value, "hyprland");
@@ -20,6 +23,7 @@ Item {
 
         // ── Layout ───────────────────────────────────────────
         SettingsSection {
+            visible: root.onHyprland
             uiScale: root.uiScale
             title: "Window Layout"
 
@@ -40,6 +44,24 @@ Item {
                         uiScale: root.uiScale
                     }
                 }
+            }
+        }
+
+        SettingsSection {
+            visible: !root.onHyprland
+            uiScale: root.uiScale
+            title: "Window Layout"
+
+            SettingSlider {
+                id: anchorSlider
+                uiScale: root.uiScale
+                title: "Anchor Width"
+                valueText: Math.round(anchorSlider.current * 100) + "%"
+                from: 0.2
+                to: 0.8
+                stepSize: 0.05
+                value: root.hypr.anchorWidth ?? 0.5
+                onMoved: root._debouncedSet("anchorWidth", Math.round(value * 100) / 100)
             }
         }
 
@@ -103,6 +125,7 @@ Item {
 
         // ── Opacity ──────────────────────────────────────────
         SettingsSection {
+            visible: root.onHyprland
             uiScale: root.uiScale
             title: "Opacity"
 
@@ -143,6 +166,7 @@ Item {
 
         // ── Blur ─────────────────────────────────────────────
         SettingsSection {
+            visible: root.onHyprland
             uiScale: root.uiScale
 
             SettingRow {

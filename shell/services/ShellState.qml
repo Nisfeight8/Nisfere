@@ -17,7 +17,7 @@ Singleton {
 
     // For IPC-triggered opens (keybinds), which don't have a "which
     // screen did this come from" of their own.
-    readonly property string focusedScreenName: HyprlandData.focusedMonitor?.name ?? ""
+    readonly property string focusedScreenName: Compositor.focusedMonitor?.name ?? ""
 
     property bool isLocked: false
     // The compositor says the lock covers every screen (Locker.qml).

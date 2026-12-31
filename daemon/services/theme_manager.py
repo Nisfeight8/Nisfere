@@ -23,7 +23,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import hyprland
+from . import compositor
 from .config import NisfereConfig
 from .color_source import ColorSource
 from .color_utils import filter_darken, filter_lighten, palette_for_mode
@@ -85,6 +85,8 @@ _DEFAULT_SETTINGS: dict = {
     },
     "hyprland": {
         "windowLayout": "dwindle",
+        # How much of the screen the anchor has, in nisfere-wm.
+        "anchorWidth": 0.5,
         "workspaceGaps": 20,
         "windowGapsIn": 6,
         "windowGapsOut": 20,
@@ -297,6 +299,7 @@ class ThemeManager:
         self._transition_end = 0.0
         self.state = StateManager(self.config.state_path)
         self.state.seed_defaults(_DEFAULT_SETTINGS)
+        self._render_missing()
         self.looks = LookStore(self.config.looks_dir)
         self.catalog = LookCatalog(self.config.catalog_url, self.config.cache_dir)
         self._background_jobs: dict[str, _LatestOnly] = {
@@ -313,6 +316,20 @@ class ThemeManager:
             self.config.cache_dir,
         ):
             d.mkdir(parents=True, exist_ok=True)
+
+    def _render_missing(self) -> None:
+        """An update can bring a template whose file isn't there until the
+        next change of theme. nisfere-wm, for one, starts nothing without its
+        own. Before the first theme there are no colors to write any with."""
+        state = self.state.load()
+        if not state or "background" not in state.style.get("shared", {}):
+            return
+        if not self.renderer.missing_targets():
+            return
+        try:
+            self.renderer.render_all(state.style)
+        except Exception as e:
+            logger.error("Failed to render the missing files: %s", e)
 
     # ── Public API ───────────────────────────────────────────────────────────
 
@@ -754,7 +771,7 @@ class ThemeManager:
     @staticmethod
     def _screen_size() -> tuple[int, int]:
         """The largest screen, in real pixels: what a video is made to fit."""
-        return hyprland.screen_size() or _DEFAULT_SCREEN
+        return compositor.screen_size() or _DEFAULT_SCREEN
 
     def _current_state(self):
         state = self.state.load()

@@ -104,9 +104,9 @@ BarWidget {
         }
         // Its window if it has one, else start it: apps like Spotify run
         // once, so starting it again shows the one already running.
-        const win = HyprlandData.windowList.find(w => w.mapped && DesktopEntryService.lookup(w.class) === entry);
+        const win = Compositor.windowList.find(w => w.mapped && DesktopEntryService.lookup(w.class) === entry);
         if (win)
-            HyprlandData.focusWindow(win.address);
+            Compositor.focusWindow(win.address);
         else
             entry.execute();
     }

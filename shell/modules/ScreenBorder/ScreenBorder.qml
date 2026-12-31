@@ -78,10 +78,10 @@ Variants {
             readonly property bool needsExclusiveFocus: _editingHere || _desktopMenuHere || (_isActiveScreen && (ShellState.overviewOpen || keyGrab || ShellState.dashboardWantsExclusiveFocus))
             readonly property bool needsOnDemandFocus: _isActiveScreen && (terminalOpenHere || _dashboardKeysHere || _controlCenterKeysHere || ShellState.dashboardWantsOnDemandFocus || ShellState.controlCenterWantsOnDemandFocus)
 
-            readonly property var _monitorData: screen ? HyprlandData.monitors.values.find(m => m.name === screen.name) : null
+            readonly property var _monitorData: screen ? Compositor.monitors.values.find(m => m.name === screen.name) : null
 
-            readonly property bool hasFullscreen: screen ? HyprlandData.hasFullscreenOnScreen(screen.name) : false
-            readonly property bool showingWallpaper: screen ? HyprlandData.isShowingWallpaper(screen.name) : false
+            readonly property bool hasFullscreen: screen ? Compositor.hasFullscreenOnScreen(screen.name) : false
+            readonly property bool showingWallpaper: screen ? Compositor.isShowingWallpaper(screen.name) : false
 
             onHasFullscreenChanged: {
                 if (!hasFullscreen || !_isActiveScreen)
@@ -109,10 +109,10 @@ Variants {
                 const bLeft = other.x, bRight = other.x + other.width;
                 return aLeft < bRight && bLeft < aRight;
             }
-            readonly property bool hasMonitorToLeft: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs((m.x + m.width) - _monitorData.x) < 2 && _yOverlaps(m)) : false
-            readonly property bool hasMonitorToRight: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.x - (_monitorData.x + _monitorData.width)) < 2 && _yOverlaps(m)) : false
-            readonly property bool hasMonitorAbove: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs((m.y + m.height) - _monitorData.y) < 2 && _xOverlaps(m)) : false
-            readonly property bool hasMonitorBelow: _monitorData ? HyprlandData.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.y - (_monitorData.y + _monitorData.height)) < 2 && _xOverlaps(m)) : false
+            readonly property bool hasMonitorToLeft: _monitorData ? Compositor.monitors.values.some(m => m.name !== _monitorData.name && Math.abs((m.x + m.width) - _monitorData.x) < 2 && _yOverlaps(m)) : false
+            readonly property bool hasMonitorToRight: _monitorData ? Compositor.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.x - (_monitorData.x + _monitorData.width)) < 2 && _yOverlaps(m)) : false
+            readonly property bool hasMonitorAbove: _monitorData ? Compositor.monitors.values.some(m => m.name !== _monitorData.name && Math.abs((m.y + m.height) - _monitorData.y) < 2 && _xOverlaps(m)) : false
+            readonly property bool hasMonitorBelow: _monitorData ? Compositor.monitors.values.some(m => m.name !== _monitorData.name && Math.abs(m.y - (_monitorData.y + _monitorData.height)) < 2 && _xOverlaps(m)) : false
 
             function hasMonitorAt(edge) {
                 switch (edge) {

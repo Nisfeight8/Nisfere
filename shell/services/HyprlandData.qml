@@ -6,9 +6,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Everything the shell asks of Hyprland or tells it: the only file that
-// uses Quickshell.Hyprland or hyprctl. The rest of the shell goes through
-// the properties, signals and functions here.
+// Hyprland's side of Compositor: everything the shell asks of Hyprland or
+// tells it, and the only file that uses Quickshell.Hyprland or hyprctl. The
+// rest of the shell goes through Compositor, never through this.
 Singleton {
     id: root
 
@@ -25,6 +25,7 @@ Singleton {
     readonly property var monitors: Hyprland.monitors
     readonly property bool usingLua: Hyprland.usingLua
     readonly property var focusedMonitor: Hyprland.focusedMonitor
+    readonly property int focusedWorkspaceId: Hyprland.focusedWorkspace?.id ?? -1
 
     // Build workspaceIds directly from the native API (no Process needed!)
     readonly property var workspaceIds: {
@@ -273,6 +274,9 @@ Singleton {
     // An index in the keyboard's layouts, or "next".
     function switchKeyboardLayout(which) {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", String(which)]);
+    }
+    function endSession() {
+        Quickshell.execDetached(["hyprshutdown"]);
     }
     function reload() {
         Quickshell.execDetached(["hyprctl", "reload"]);

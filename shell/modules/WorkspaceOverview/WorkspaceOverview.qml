@@ -67,13 +67,13 @@ Item {
     // and any other special workspace that has windows.
     readonly property string scratchpad: "special:magic"
     readonly property var specialWorkspaces: {
-        const names = HyprlandData.windowList.map(w => w.workspace?.name ?? "").filter(n => n.startsWith("special:") && n !== root.scratchpad);
+        const names = Compositor.windowList.map(w => w.workspace?.name ?? "").filter(n => n.startsWith("special:") && n !== root.scratchpad);
         return [root.scratchpad].concat([...new Set(names)].sort());
     }
-    readonly property string activeSpecial: HyprlandData.monitorSpecialWorkspaceByName[root.screenName] ?? ""
+    readonly property string activeSpecial: Compositor.monitorSpecialWorkspaceByName[root.screenName] ?? ""
 
     // ── Monitor Context ────────────────────────────────────────────────────
-    readonly property var monitorData: HyprlandData.monitors.values.find(m => m.name === root.screenName) ?? null
+    readonly property var monitorData: Compositor.monitors.values.find(m => m.name === root.screenName) ?? null
 
     // ── Sizes & Calculations (Per-Monitor Isolation) ──────────────────────
     readonly property var reserved: monitorData?.lastIpcObject?.reserved ?? [0, 0, 0, 0]
@@ -142,7 +142,7 @@ Item {
         if (targetIndex >= root.workspacesShown)
             return;
         const targetId = root.baseWorkspaceId + targetIndex;
-        HyprlandData.focusWorkspace(targetId);
+        Compositor.focusWorkspace(targetId);
     }
 
     // ── Layer for Drag & Drop ─────────────────────────────────────────────
@@ -207,7 +207,7 @@ Item {
                         isActive: (root.monitorData?.activeWorkspace?.id ?? -1) === workspaceId
                         onActivated: {
                             ShellState.overviewOpen = false;
-                            HyprlandData.focusWorkspace(workspaceId);
+                            Compositor.focusWorkspace(workspaceId);
                         }
                     }
                 }
@@ -247,13 +247,13 @@ Item {
                             isActive: specialItem._active
                             onActivated: {
                                 ShellState.overviewOpen = false;
-                                HyprlandData.toggleSpecialWorkspace(specialItem._name);
+                                Compositor.toggleSpecialWorkspace(specialItem._name);
                             }
                         }
                         Text {
                             Layout.preferredWidth: root.tileWidth
                             // An empty tile already shows its name.
-                            visible: HyprlandData.windowList.some(w => root.keyOf(w) === specialItem.modelData)
+                            visible: Compositor.windowList.some(w => root.keyOf(w) === specialItem.modelData)
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             text: specialItem.modelData === root.scratchpad ? "Scratchpad" : specialItem._name

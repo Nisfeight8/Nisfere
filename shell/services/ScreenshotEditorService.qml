@@ -34,7 +34,7 @@ Singleton {
         if (root.active || _freezeProc.running)
             return;
         root._onOpened = done ?? null;
-        root.screenName = HyprlandData.focusedMonitor?.name ?? "";
+        root.screenName = Compositor.focusedMonitor?.name ?? "";
         _freezeProc.command = ["grim", "-o", root.screenName, root._frozenPath];
         _freezeProc.running = true;
     }
@@ -42,7 +42,7 @@ Singleton {
     function openFile(path) {
         if (root.active)
             return;
-        root.screenName = HyprlandData.focusedMonitor?.name ?? "";
+        root.screenName = Compositor.focusedMonitor?.name ?? "";
         // The query makes Image read it again rather than from its cache.
         root.source = "file://" + path + "?" + Date.now();
         root.frozen = false;

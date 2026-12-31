@@ -18,6 +18,7 @@ from .color_utils import (
     filter_lua_bool,
     filter_rgb,
     filter_strip,
+    filter_whole,
     partner_color,
 )
 
@@ -34,6 +35,10 @@ _VALID_SCOPES = ("shared", "shell", "hyprland")
 _DEFAULT_TEMPLATE_MAP: dict = {
     "variables.lua.template": {
         "targets": ["~/.config/hypr/modules/variables.lua"],
+        "scope": "hyprland",
+    },
+    "nisfere-wm.toml.template": {
+        "targets": ["~/.config/nisfere-wm/nisfere.toml"],
         "scope": "hyprland",
     },
     "alacritty-colors.toml": {
@@ -82,6 +87,7 @@ class TemplateRenderer:
         self.env.filters["darken"] = filter_darken
         self.env.filters["rgb"] = filter_rgb
         self.env.filters["lua_bool"] = filter_lua_bool
+        self.env.filters["whole"] = filter_whole
         self.env.filters["partner"] = partner_color
 
         self.template_map = self._load_template_map()
@@ -147,6 +153,16 @@ class TemplateRenderer:
         return {"targets": targets, "scope": implied_scope}
 
     # ── Rendering ────────────────────────────────────────────────────────────
+
+    def missing_targets(self) -> list[Path]:
+        """The files that templates.json asks for and aren't there."""
+        return [
+            target
+            for name, entry in self.template_map.items()
+            if (self.templates_dir / name).exists()
+            for target in (Path(t).expanduser() for t in entry["targets"])
+            if not target.exists()
+        ]
 
     def render_all(self, style: dict) -> None:
         """

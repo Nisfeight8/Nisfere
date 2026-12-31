@@ -166,7 +166,7 @@ Singleton {
     property bool _readingWindow: false
 
     function _monitor() {
-        return HyprlandData.focusedMonitor?.name ?? "screen";
+        return Compositor.focusedMonitor?.name ?? "screen";
     }
 
     // ── Public API ────────────────────────────────────────────────
@@ -183,7 +183,7 @@ Singleton {
             break;
         case "window":
             root._readingWindow = true;
-            HyprlandData.readActiveWindowArea(a => {
+            Compositor.readActiveWindowArea(a => {
                 root._readingWindow = false;
                 // No window: the screen in use.
                 root._schedule(a ? root._command("region", `${a.width}x${a.height}+${a.x}+${a.y}`) : root._command(root._monitor()));

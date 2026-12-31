@@ -37,8 +37,9 @@ hl.curve("soft", { type = "bezier", points = { {0.25, 0.8}, {0.2, 1} } })
 --------------------------------------------------------------------------------
 -- 3. Motion Styles
 --------------------------------------------------------------------------------
--- One for each style of the shell (shell/services/Styles.qml). `time` is how
--- long everything takes next to the normal.
+-- One for each style of the shell (shell/services/Styles.qml), and the same in
+-- templates/nisfere-wm.toml.template for the shell's own window manager. `time`
+-- is how long everything takes next to the normal.
 local motions = {
     glass    = { time = 1,    window = "slide",     curve = "glide",  workspace = "slide",         workspace_curve = "springy" },
     material = { time = 1.1,  window = "popin 80%", curve = "bouncy", workspace = "slide",         workspace_curve = "springy" },

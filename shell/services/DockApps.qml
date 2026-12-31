@@ -98,7 +98,7 @@ Singleton {
     // entry's id, or "class:<class>" for windows no app owns.
     readonly property var _running: {
         const groups = {};
-        for (const w of HyprlandData.windowList) {
+        for (const w of Compositor.windowList) {
             if (!w.mapped)
                 continue;
             const entry = DesktopEntryService.lookup(w.class);
@@ -148,10 +148,10 @@ Singleton {
         AppUsageService.recordLaunch(item.entry.name);
     }
     function focusWindow(win) {
-        HyprlandData.focusWindow(win.address);
+        Compositor.focusWindow(win.address);
     }
     function closeWindow(win) {
-        HyprlandData.closeWindow(win.address);
+        Compositor.closeWindow(win.address);
     }
 
     // A click: start it, bring its window, or go round its windows.

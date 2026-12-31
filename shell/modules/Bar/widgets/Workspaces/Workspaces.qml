@@ -9,7 +9,7 @@ BarWidget {
     padding: 0
     readonly property int workspacesPerMonitor: ShellState.workspacesPerMonitor
     readonly property string screenName: QsWindow.window?.screen?.name ?? ""
-    readonly property var monitor: HyprlandData.monitors.values.find(m => m.name === screenName) ?? null
+    readonly property var monitor: Compositor.monitors.values.find(m => m.name === screenName) ?? null
     readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 1
     readonly property int baseWorkspaceId: Math.floor((currentWorkspaceId - 1) / workspacesPerMonitor) * workspacesPerMonitor + 1
 
@@ -24,7 +24,7 @@ BarWidget {
         const line = size => size * 1.35;
         const length = limit => all.reduce((sum, ws) => {
             const rows = Math.ceil(Math.min(limit, ws.toplevels.values.length) / 2);
-            return sum + 8 + row.spacing + line(widgetHeight * (ws.focused ? 0.75 : 0.5)) + rows * line(widgetHeight * 0.38);
+            return sum + 8 + row.spacing + line(widgetHeight * (ws.id === Compositor.focusedWorkspaceId ? 0.75 : 0.5)) + rows * line(widgetHeight * 0.38);
         }, 0);
         return [8, 6, 4, 2].find(limit => length(limit) <= maxLength) ?? 0;
     }
@@ -127,7 +127,7 @@ BarWidget {
                 id: workspaces
                 model: ScriptModel {
                     id: workspaceModel
-                    values: HyprlandData.workspaces.values.filter(ws => {
+                    values: Compositor.workspaces.values.filter(ws => {
                         return ws.id >= root.baseWorkspaceId && ws.id < root.baseWorkspaceId + root.workspacesPerMonitor;
                     }).sort((a, b) => a.id - b.id)
                 }

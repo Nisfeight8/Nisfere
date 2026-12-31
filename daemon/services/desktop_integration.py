@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import hyprland
+from . import compositor
 from .color_utils import hue_to_papirus_color
 
 logger = logging.getLogger(__name__)
@@ -180,7 +180,7 @@ class DesktopIntegration:
     ) -> None:
         """
         Forces GTK3/4 apps to pick up the new theme, and updates the
-        live cursor (see reload_hyprland) + GTK's own cursor settings.
+        live cursor (see reload_compositor) + GTK's own cursor settings.
 
         gsettings alone doesn't work under Hyprland (or any non-GNOME
         compositor) — it writes to the dconf database, but nothing
@@ -298,13 +298,11 @@ class DesktopIntegration:
             cursor_size,
         )
 
-    def reload_hyprland(self, cursor_theme: str = "", cursor_size: int = 24) -> None:
+    def reload_compositor(self, cursor_theme: str = "", cursor_size: int = 24) -> None:
         """
-        Updates the live cursor for hyprcursor-aware apps and reloads Hyprland.
+        Updates the live cursor and has the compositor take its new config.
         """
-        if cursor_theme:
-            hyprland.set_cursor(cursor_theme, cursor_size)
-        hyprland.reload()
+        compositor.apply(cursor_theme, cursor_size)
 
     def reload_thunar(self) -> None:
         """
@@ -340,6 +338,6 @@ class DesktopIntegration:
         """
         logger.info("Initiating full desktop reload...")
         self.reload_gtk(mode, cursor_theme, cursor_size)
-        self.reload_hyprland(cursor_theme, cursor_size)
+        self.reload_compositor(cursor_theme, cursor_size)
         self.reload_thunar()
         logger.info("Desktop reload complete.")

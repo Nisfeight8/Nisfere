@@ -18,6 +18,7 @@ local browser = 'app=$(xdg-settings get default-web-browser); gtk-launch "${app:
 -- written here, which stay the defaults.
 
 local overrides = vars.keybinds or {}
+local names = vars.keybindNames or {}
 local modOrder = { "SUPER", "CTRL", "ALT", "SHIFT" }
 
 -- The same combination always written the same way ("SUPER + SHIFT + F"),
@@ -43,7 +44,11 @@ local function canonical(keys)
 end
 
 local function bind(keys, action, opts)
-    local to = overrides[canonical(keys)]
+    local default = canonical(keys)
+    local to = overrides[default]
+    -- Changed for what nisfere-wm does with these keys, not for this.
+    local name = names[default] or ""
+    if name ~= "" and name ~= (opts and opts.description) then to = nil end
     if to == "" then return end -- turned off
     hl.bind(to or keys, action, opts)
 end

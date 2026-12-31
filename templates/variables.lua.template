@@ -87,6 +87,13 @@ return {
         ["{{ default }}"] = "{{ entry.to }}",
 {%- endfor %}
     },
+    -- What each of them was for: the same keys can do something else in
+    -- nisfere-wm, which has its shortcuts from the same settings.
+    keybindNames = {
+{%- for default, entry in (keybinds | default({})).items() %}
+        ["{{ default }}"] = "{{ entry.desc | default('') }}",
+{%- endfor %}
+    },
     ------------------
     ---- MONITORS ----
     ------------------

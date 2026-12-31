@@ -2,17 +2,18 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The screens, for Settings > Displays: what Hyprland has now, a copy that
-// the tab changes, and putting that copy in place.
+// The screens, for Settings > Displays: what the compositor has now, a
+// copy that the tab changes, and putting that copy in place.
 //
 // A change is tried at once and taken back after 15 seconds unless it is
 // kept, so a screen left black fixes itself. Kept ones are saved in the
 // hyprland settings ("monitors": by description, or by name for screens
-// without one), which variables.lua passes to monitors.lua.
+// without one), which variables.lua passes to monitors.lua, and
+// nisfere-wm.toml to nisfere-wm.
 Singleton {
     id: root
 
-    // As Hyprland has them: [{ name, description, key, output, modes, ... }]
+    // As the compositor has them: [{ name, description, key, output, modes, ... }]
     property var monitors: []
     // The copy being changed: [config], see _configOf().
     property var draft: []
@@ -30,7 +31,7 @@ Singleton {
     property bool messageIsError: false
 
     function refresh() {
-        HyprlandData.readMonitors(list => {
+        Compositor.readMonitors(list => {
             if (list)
                 root._read(list);
         });
@@ -38,7 +39,7 @@ Singleton {
     Component.onCompleted: refresh()
 
     Connections {
-        target: HyprlandData
+        target: Compositor
         function onScreenPlugged() {
             _refreshSoon.restart();
         }
@@ -288,7 +289,7 @@ Singleton {
 
     // ── Putting it in place ──────────────────────────────────────────
     function _run(configs) {
-        HyprlandData.setMonitors(configs);
+        Compositor.setMonitors(configs);
         _refreshSoon.restart();
     }
 
