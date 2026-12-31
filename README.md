@@ -12,13 +12,13 @@
 
 </div>
 
-A Hyprland desktop shell for developers — built-in Git, Docker, and SSH tools, dynamic wallpaper-based theming, and a proper embedded terminal, all in [Quickshell](https://quickshell.org).
+A desktop shell for developers, on Hyprland or on its own window manager — built-in Git, Docker, and SSH tools, dynamic wallpaper-based theming, and a proper embedded terminal, all in [Quickshell](https://quickshell.org).
 
 https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 
 ## Features
 
-- **Dynamic theming** — colors extracted straight from your wallpaper (custom chroma extraction), or pick from more than 60 bundled color schemes. Dark/light toggle, live-applies across the shell, Hyprland itself, and the embedded terminal.
+- **Dynamic theming** — colors extracted straight from your wallpaper (custom chroma extraction), or pick from more than 60 bundled color schemes. Dark/light toggle, live-applies across the shell, the window manager, and the embedded terminal.
 - **Your own themes** — save the wallpaper, colors, style, bar and window look together under a name, switch between them with one click, and undo it. Export one to a `.nisfere` file to share it, import the ones you get, or install a ready-made one from [nisfere-themes](https://github.com/Nisfeight8/nisfere-themes) (Settings → Themes, or type `@theme` in the launcher to switch; stored in `~/.config/nisfere/looks`).
 - **Dropdown terminal** — multi-tab, built on an embedded [QMLTermWidget](https://github.com/Swordfish90/qmltermwidget) (own patched fork — see [Credits](#credits)), theme-aware, keyboard-triggered (`SUPER+grave` by default).
 - **Dock** — macOS-style: pinned + running apps together, click to focus (cycles through multiple windows of the same app), right-click to pin/unpin.
@@ -34,14 +34,25 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 ## Requirements
 
 - Arch Linux (this installs system packages via `pacman`/`yay`)
-- Willingness to hand your session over to Hyprland — this is a full desktop environment, not a theme layered on top of something else
+- Willingness to hand your session over to it — this is a full desktop environment, not a theme layered on top of something else
+
+## Two desktops to choose from
+
+`install.sh` asks which one you want. The shell, the themes and the settings are the same in both, and with both installed you pick at the login.
+
+- **Hyprland** — the one Nisfere was made for. Blur, rounded windows, and the most tried of the two. Take this one if you aren't sure.
+- **Nisfere's own** — `nisfere-wm`, a window manager on [river](https://codeberg.org/river/river). One window stays in its place while the rest scroll next to it, and windows come back where they were after a restart. It is new: no blur, and the round corners are drawn by the frame around the windows.
+
+The installer downloads and builds [nisfere-wm](https://github.com/Nisfeight8/nisfere-wm) for you. If you have a checkout of it, in a folder `nisfere-wm` next to this one or in your home folder (or where `NISFERE_WM_DIR` says), it builds that instead.
 
 ## What gets installed
 
 `install.sh` pulls everything through `yay`, grouped roughly like this:
 
-- **Core** — Hyprland, Quickshell, qt6-5compat
-- **Session/portals** — xdg-desktop-portal (+ hyprland/gtk backends), xdg-user-dirs
+- **Core** — Quickshell, qt6-5compat
+- **For Hyprland** — Hyprland, hyprshutdown, xdg-desktop-portal-hyprland
+- **For Nisfere's own** — nisfere-wm, river, Xwayland, xdg-desktop-portal-wlr, and Rust to build it
+- **Session/portals** — xdg-desktop-portal (+ gtk backend), xdg-user-dirs
 - **Networking & Bluetooth** — NetworkManager, bluez/bluez-utils
 - **Audio** — PipeWire (+ pulse/alsa/jack compat), WirePlumber
 - **Theming** — adw-gtk-theme, Papirus icons (+ papirus-folders), Breeze, qtengine, Bibata cursors, Noto (+ Nerd Font, emoji, CJK) fonts
@@ -80,12 +91,18 @@ git pull
 ./install.sh --update
 ```
 
-This re-syncs the daemon, shell, templates, color schemes (yours stay) and icon theme. It doesn't install new packages or touch your dotfiles (`~/.config/hypr` and friends); run `./install.sh` without flags for those — it backs up the existing files first.
+**Adding the other desktop later**, or updating `nisfere-wm` (nothing is removed):
+```bash
+./install.sh --update --desktop=nisfere    # or hyprland, or both
+```
+
+An update re-syncs the daemon, shell, templates, color schemes (yours stay) and icon theme. It doesn't install new packages or touch your dotfiles (`~/.config/hypr` and friends); run `./install.sh` without flags for those — it backs up the existing files first.
 
 **If something goes wrong:**
 - A failed install step prints the end of its log and the path to the full one
 - Daemon — `journalctl --user -u nisfere-daemon -f`
 - Shell — `~/.cache/nisfere/quickshell.log`
+- Nisfere's own desktop — `~/.local/state/nisfere-wm/session.log`
 - Qt apps lost their icons or colors after a Qt update — rebuild the theme plugin: `yay -S --rebuild qtengine`
 
 ## Keybinds (defaults)
@@ -117,13 +134,15 @@ This re-syncs the daemon, shell, templates, color schemes (yours stay) and icon 
 | `SUPER + F` / `SUPER + Shift + F` | Fullscreen / maximize |
 | `SUPER + Shift + 1…0` / `SUPER + Alt + 1…0` | Move window to workspace / without following |
 
-Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) — every shell action goes through `qs ipc call <target> <action>`, so remapping anything is just editing that file.
+Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) — every shell action goes through `qs ipc call <target> <action>`, so remapping anything is just editing that file. Settings → Shortcuts changes them too, in both desktops.
+
+The shell's shortcuts are the same in Nisfere's own desktop. Those for windows differ where the layout does: `SUPER + /` shows the ones in use.
 
 ## Architecture
 
 - **Shell** — QML, [Quickshell](https://quickshell.org), lives in `shell/`
 - **Daemon** — Python, owns theming/state (`daemon/`), talks to the shell over a Unix socket, socket-activated via systemd `--user`
-- **Templates** — Jinja2, render theme values into Hyprland config, GTK, the terminal's colorscheme, etc. (`templates/`, `templates.json`)
+- **Templates** — Jinja2, render theme values into the config of Hyprland and nisfere-wm, GTK, the terminal's colorscheme, etc. (`templates/`, `templates.json`)
 
 ## Configuration
 
@@ -135,7 +154,7 @@ Full list in [`dots/hypr/modules/keybinds.lua`](dots/hypr/modules/keybinds.lua) 
 
 ### Your own templates
 
-`templates/` holds the Jinja2 templates that get rendered on every theme change (Hyprland config, GTK, the terminal's colorscheme, etc.), and `templates.json` maps each one to where it gets written. Drop your own `.template` file into `templates/`, add an entry to `templates.json` pointing at the file(s) it should render to, and the daemon renders it automatically alongside everything else — no code changes needed. Any `{{ variable }}` from the active theme's `colors`/`special` values (see below) is available inside it.
+`templates/` holds the Jinja2 templates that get rendered on every theme change (the window managers' config, GTK, the terminal's colorscheme, etc.), and `templates.json` maps each one to where it gets written. Drop your own `.template` file into `templates/`, add an entry to `templates.json` pointing at the file(s) it should render to, and the daemon renders it automatically alongside everything else — no code changes needed. Any `{{ variable }}` from the active theme's `colors`/`special` values (see below) is available inside it.
 
 ### Your own color schemes
 
@@ -185,5 +204,6 @@ A few things planned but not built yet:
 ## Credits
 
 - [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org) — this shell wouldn't exist without either
+- [river](https://codeberg.org/river/river) — what Nisfere's own window manager runs on
 - [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes) — the source of many of the bundled color schemes, with small changes for contrast. Each one belongs to its own author
 - [Swordfish90/qmltermwidget](https://github.com/Swordfish90/qmltermwidget) — the embedded terminal is built on this; nisfere uses its own small patched fork (fixes a live-colorscheme-reload bug upstream doesn't have fixed yet) — see `packaging/qmltermwidget-nisfere/`
