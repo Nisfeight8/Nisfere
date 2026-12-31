@@ -9,6 +9,7 @@ import qs.modules.PowerMenu
 import qs.modules.Shortcuts
 import qs.modules.Locker
 import qs.modules.PolkitDialog
+import qs.modules.SharePicker
 import qs.modules.AreaPicker
 import qs.modules.Countdown
 import qs.modules.ScreenshotEditor
@@ -48,10 +49,13 @@ ShellRoot {
     // Asks for the password when an app needs root (pkexec, updates...).
     PolkitDialog {}
 
+    // What to share when a program asks for the screen.
+    SharePicker {}
+
     // Recording a shortcut's new keys (Shortcuts.qml) puts Hyprland in a
     // submap without shortcuts: if the shell went down meanwhile, back to
     // the normal ones.
-    Component.onCompleted: HyprlandData.leaveSubmap("nisfere-capture")
+    Component.onCompleted: Compositor.leaveSubmap("nisfere-capture")
 
     Connections {
         target: ShellState
@@ -69,9 +73,9 @@ ShellRoot {
     property var _nightLight: NightLightService
     // Lock, screens off and suspend when idle, and the lock before sleep.
     property var _idle: IdleService
-    property var _lockGuard: LockGuard
+    property var _lockGuard: Compositor.nested ? null : LockGuard
     // Low and critical battery warnings, and Power Saver when low.
-    property var _batteryAlerts: BatteryAlerts
+    property var _batteryAlerts: Compositor.nested ? null : BatteryAlerts
     // Pauses a video wallpaper while it can't be seen.
     property var _liveWallpaper: LiveWallpaper
 }

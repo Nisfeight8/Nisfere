@@ -109,7 +109,7 @@ switch_off() {
     systemctl --user restart nisfere-daemon.socket
 
     echo
-    log "Normal mode ON. Daemon socket is listening again via systemd; the daemon service itself starts automatically on first connection. Start quickshell yourself now, or it'll come up on your next Hyprland login via exec-once:"
+    log "Normal mode ON. Daemon socket is listening again via systemd; the daemon service itself starts automatically on first connection. Start quickshell yourself now, or it'll come up on your next login:"
     echo "    quickshell"
 }
 

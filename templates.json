@@ -5,6 +5,12 @@
     ],
     "scope": "hyprland"
   },
+  "nisfere-wm.toml.template": {
+    "targets": [
+      "~/.config/nisfere-wm/nisfere.toml"
+    ],
+    "scope": "hyprland"
+  },
   "alacritty-colors.toml": {
     "targets": [
       "~/.config/alacritty/colors.toml"

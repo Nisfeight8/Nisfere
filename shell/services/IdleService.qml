@@ -36,13 +36,13 @@ Singleton {
         keepAwake = !keepAwake;
     }
 
-    readonly property bool _mediaHold: keepAwake || (keepAwakeForMedia && MediaService.isPlaying)
+    readonly property bool _mediaHold: Compositor.nested || keepAwake || (keepAwakeForMedia && MediaService.isPlaying)
 
     function screensOn() {
-        HyprlandData.setScreensOn(true);
+        Compositor.setScreensOn(true);
     }
     function screensOff() {
-        HyprlandData.setScreensOn(false);
+        Compositor.setScreensOn(false);
     }
 
     // A monitor keeps the timeout it was made with, so each one is made

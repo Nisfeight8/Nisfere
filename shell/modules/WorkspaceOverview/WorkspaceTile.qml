@@ -21,7 +21,7 @@ Rectangle {
     signal activated
 
     readonly property bool _dropTarget: overview.draggingTarget === target
-    readonly property int windowCount: HyprlandData.windowList.filter(w => overview.keyOf(w) === tile.target).length
+    readonly property int windowCount: Compositor.windowList.filter(w => overview.keyOf(w) === tile.target).length
 
     radius: Theme.radius
     color: Theme.backgroundAlt
@@ -61,11 +61,11 @@ Rectangle {
     Repeater {
         model: ScriptModel {
             values: ToplevelManager.toplevels.values.filter(t => {
-                const win = HyprlandData.windowByAddress[HyprlandData.addressOf(t)];
+                const win = Compositor.windowByAddress[Compositor.addressOf(t)];
                 return tile.overview.keyOf(win) === tile.target;
             }).sort((a, b) => {
-                const floatA = HyprlandData.windowByAddress[HyprlandData.addressOf(a)]?.floating ?? false;
-                const floatB = HyprlandData.windowByAddress[HyprlandData.addressOf(b)]?.floating ?? false;
+                const floatA = Compositor.windowByAddress[Compositor.addressOf(a)]?.floating ?? false;
+                const floatB = Compositor.windowByAddress[Compositor.addressOf(b)]?.floating ?? false;
                 if (floatA !== floatB)
                     return floatA ? 1 : -1;
                 return 0;
@@ -75,10 +75,10 @@ Rectangle {
         delegate: WorkspaceOverviewWindow {
             id: winTile
             required property var modelData
-            readonly property string address: HyprlandData.addressOf(modelData)
+            readonly property string address: Compositor.addressOf(modelData)
 
             toplevel: modelData
-            windowData: HyprlandData.windowByAddress[address]
+            windowData: Compositor.windowByAddress[address]
             tileScale: tile.overview.tileScale
 
             xOffset: (-tile.overview.reserved[0] - (tile.overview.monitorData?.x ?? 0)) * tile.overview.tileScale
@@ -106,7 +106,7 @@ Rectangle {
                 winTile.parent = winTile.homeParent;
 
                 if (target !== "" && target !== from) {
-                    HyprlandData.moveWindow(winTile.address, target);
+                    Compositor.moveWindow(winTile.address, target);
                 } else {
                     winTile.x = winTile.initX;
                     winTile.y = winTile.initY;

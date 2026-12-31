@@ -69,7 +69,7 @@ Singleton {
     // per-screen active-window check now lives in one place,
     // ActiveWindow bar widget instead of being copy-pasted here too.
 
-    readonly property bool anyScreenShowingWallpaper: HyprlandData.anyScreenShowingWallpaper
+    readonly property bool anyScreenShowingWallpaper: Compositor.anyScreenShowingWallpaper
 
     // Only run cava (and all the per-frame parsing above) while
     // something is actually going to consume `bars`/`bass`/`level` —

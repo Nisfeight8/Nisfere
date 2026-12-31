@@ -133,10 +133,10 @@ Item {
         {
             group: "System",
             icon: "layout-grid",
-            title: "Hyprland",
+            title: Compositor.onHyprland ? "Hyprland" : "Windows",
             key: "hyprland",
             file: "HyprlandTab.qml",
-            keywords: "windows gaps borders blur shadow opacity cursor layout"
+            keywords: Compositor.onHyprland ? "windows gaps borders blur shadow opacity cursor layout" : "gaps borders shadow glow cursor layout anchor"
         },
         {
             group: "System",
@@ -506,7 +506,7 @@ Item {
                         uiScale: root.uiScale
                         icon: "search-x"
                         title: "No setting matches"
-                        hint: "Try another word, like blur, font or battery"
+                        hint: "Try another word, like gaps, font or battery"
                     }
                 }
             }

@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.core
+import qs.services
 
 Item {
     id: wsItem
 
-    required property var modelData   // HyprlandWorkspace
+    required property var modelData   // one of Compositor.workspaces
 
-    readonly property bool isFocused: modelData.focused
+    readonly property bool isFocused: modelData.id === Compositor.focusedWorkspaceId
     readonly property var myWindows: modelData.toplevels.values
     readonly property int windowsCount: myWindows.length
 

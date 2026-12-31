@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Wayland
 
 import qs.core
 import qs.services
@@ -18,7 +17,7 @@ BarWidget {
     property bool captureActive: false
 
     readonly property string screenName: hostWindow?.screen?.name ?? ""
-    readonly property var activeWin: HyprlandData.activeWindowForScreen(screenName)
+    readonly property var activeWin: Compositor.activeWindowForScreen(screenName)
     readonly property bool hasWindow: activeWin !== null
     readonly property string windowClass: (hasWindow && activeWin.lastIpcObject.class) ? activeWin.lastIpcObject.class : ""
     readonly property string windowTitle: hasWindow ? activeWin.title : "Desktop"
@@ -121,11 +120,12 @@ BarWidget {
                 text: root.hasWindow ? root.windowTitle : "You are viewing the Desktop."
                 wrapMode: Text.Wrap
             }
-            ScreencopyView {
+            WindowPreview {
                 id: captureView
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8 * winPopup.uiScale
-                captureSource: root.captureActive ? (root.activeWin?.wayland ?? null) : null
+                toplevel: root.captureActive ? (root.activeWin?.wayland ?? null) : null
+                address: root.activeWin?.address ?? ""
                 constraintSize: Qt.size(320 * winPopup.uiScale, 200 * winPopup.uiScale)
                 live: true
                 visible: false

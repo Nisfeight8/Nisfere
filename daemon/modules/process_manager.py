@@ -39,6 +39,8 @@ _PROTECTED_NAMES = {
     "systemd",
     "Hyprland",
     "hyprland",
+    "river",
+    "nisfere-wm",
     "quickshell",
     "qs",
     "dbus-daemon",

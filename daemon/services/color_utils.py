@@ -39,6 +39,12 @@ def filter_lua_bool(value) -> str:
     return "true" if value else "false"
 
 
+def filter_whole(value, low: int, high: int) -> int:
+    """A whole number inside its range, for a config that would refuse
+    another."""
+    return max(low, min(high, round(value)))
+
+
 def partner_color(base: str, fallback: str) -> str:
     """
     The second color of the styles in two colors: base turned a little around

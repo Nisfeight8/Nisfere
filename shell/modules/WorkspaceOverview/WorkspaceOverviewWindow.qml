@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
 import qs.core
 import qs.services
 
@@ -18,8 +17,11 @@ Item {
     property bool live: false
     property bool dragActive: false
 
-    readonly property real initX: Math.max((windowData?.at?.[0] ?? 0), 0) * tileScale + xOffset
-    readonly property real initY: Math.max((windowData?.at?.[1] ?? 0), 0) * tileScale + yOffset
+    // x, y, width and height: where the compositor says to draw it here, or
+    // else where the window is.
+    readonly property var area: windowData?.overview ?? [windowData?.at?.[0] ?? 0, windowData?.at?.[1] ?? 0, windowData?.size?.[0] ?? 100, windowData?.size?.[1] ?? 100]
+    readonly property real initX: Math.max(area[0], 0) * tileScale + xOffset
+    readonly property real initY: Math.max(area[1], 0) * tileScale + yOffset
     // Renamed from tileWidth/tileHeight — those names collided
     // confusingly with panel.tileWidth/tileHeight in Overview.qml,
     // which is a DIFFERENT thing (the whole workspace box's size, not
@@ -30,8 +32,8 @@ Item {
     // in a workspace render the same size, losing the whole point of
     // the overview (showing each window's actual relative size/position
     // within its workspace).
-    readonly property real scaledWidth: Math.max(1, (windowData?.size?.[0] ?? 100)) * tileScale
-    readonly property real scaledHeight: Math.max(1, (windowData?.size?.[1] ?? 100)) * tileScale
+    readonly property real scaledWidth: Math.max(1, area[2]) * tileScale
+    readonly property real scaledHeight: Math.max(1, area[3]) * tileScale
 
     Drag.active: root.dragActive
     Drag.hotSpot.x: width / 2
@@ -84,7 +86,8 @@ Item {
         return entry ? DesktopEntryService.resolveIconPath(entry.icon, entry.id) : "";
     }
 
-    readonly property real _cornerRadius: Theme.radius
+    // Less on a small one, or it would look like an egg.
+    readonly property real _cornerRadius: Math.min(Theme.radius, Math.min(width, height) / 4)
 
     // ClippingRectangle (Quickshell.Widgets, needs Qt 6.7+) properly
     // clips ANY content to its rounded shape automatically — replaces
@@ -110,19 +113,12 @@ Item {
             }
         }
 
-        ScreencopyView {
+        WindowPreview {
             id: preview
             anchors.centerIn: parent
-            captureSource: (root.previewsEnabled && root.toplevel && ShellState.overviewOpen) ? root.toplevel : null
+            toplevel: (root.previewsEnabled && ShellState.overviewOpen) ? root.toplevel : null
+            address: root.windowData?.address ?? ""
             live: root.live
-
-            // Delayed via Qt.callLater — calling captureFrame() immediately
-            // in onCompleted fires before the recording context is fully
-            // established (ScreencopyView logs "Cannot capture frame, as
-            // no recording context is ready"). Pushing it to the next
-            // event loop tick gives it time to finish setting up first.
-            Component.onCompleted: if (!live)
-                Qt.callLater(() => captureFrame())
 
             readonly property real srcAspect: {
                 const w = root.windowData?.size?.[0] ?? 0;
@@ -222,9 +218,9 @@ Item {
                 root.released();
             } else if (mouse.button === Qt.LeftButton) {
                 ShellState.overviewOpen = false;
-                HyprlandData.focusWindow(root.windowData?.address);
+                Compositor.focusWindow(root.windowData?.address);
             } else if (mouse.button === Qt.MiddleButton) {
-                HyprlandData.closeWindow(root.windowData?.address);
+                Compositor.closeWindow(root.windowData?.address);
             }
         }
 

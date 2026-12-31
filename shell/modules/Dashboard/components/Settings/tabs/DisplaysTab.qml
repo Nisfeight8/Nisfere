@@ -309,7 +309,8 @@ Item {
             DisplayChoices {
                 uiScale: root.uiScale
                 locked: root._locked
-                visible: (root._config?.enabled ?? false) && root._mirrorTargets.length > 0 && !(root._onlyPlaced && root._config.mirror === "")
+                // River can't show one screen on another.
+                visible: Compositor.onHyprland && (root._config?.enabled ?? false) && root._mirrorTargets.length > 0 && !(root._onlyPlaced && root._config.mirror === "")
                 title: "Mirror"
                 options: [
                     {

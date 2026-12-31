@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 #
-# install.sh — Nisfere shell installer
+# install.sh — Nisfere installer
 #
-# Installs: Hyprland config, qtengine, GTK settings (all from
+# Asks which desktop to install: the shell on Hyprland, on Nisfere's own
+# window manager (nisfere-wm, on river), or both, to pick at the login.
+#
+# Installs: the desktop picked, qtengine, GTK settings (from
 # dots/), the daemon + Quickshell shell + templates/color-schemes
 # (~/.config/nisfere), all required packages (via yay), fonts,
 # systemd --user socket-activated service for the daemon, XDG user
@@ -27,6 +30,14 @@
 #                           dirs, sudoers/docker/SDDM prompts, the
 #                           default-theme apply). Combine with
 #                           --dry-run to preview an update too.
+#   ./install.sh --desktop=hyprland|nisfere|both
+#                           answers the question of which desktop. With
+#                           --update it adds that desktop to an install
+#                           that has the other. Nothing is ever removed.
+#
+# nisfere-wm is downloaded from its own repo, at $NISFERE_WM_VERSION. A
+# checkout of it is built instead when there is one: a folder nisfere-wm next
+# to this one or in $HOME, or wherever $NISFERE_WM_DIR says.
 #
 # For active development against a git checkout, use dev-mode.sh
 # instead (switches ~/.config/nisfere between this install and a
@@ -37,11 +48,17 @@ set -euo pipefail
 
 DRY_RUN=0
 UPDATE_MODE=0
+DESKTOP="" # hyprland, nisfere or both; empty until it is known
 for arg in "$@"; do
     case "$arg" in
         --dry-run) DRY_RUN=1 ;;
         --update) UPDATE_MODE=1 ;;
-        *) ;;
+        --desktop=hyprland | --desktop=nisfere | --desktop=both) DESKTOP="${arg#*=}" ;;
+        *)
+            echo "Unknown option: $arg" >&2
+            echo "Usage: $0 [--dry-run] [--update] [--desktop=hyprland|nisfere|both]" >&2
+            exit 1
+            ;;
     esac
 done
 
@@ -81,7 +98,7 @@ print_logo() {
 | .` || |\__ \ _|| _||   / _| 
 |_|\_|___|___/_| |___|_|_\___|
 EOF
-    echo -e "\033[0m\033[2m  Hyprland shell — installer\033[0m"
+    echo -e "\033[0m\033[2m  Desktop shell — installer\033[0m"
     echo
 }
 
@@ -254,6 +271,102 @@ if [[ $UPDATE_MODE -eq 1 ]]; then
     fi
 fi
 
+# ── Which desktop ────────────────────────────────────────────────────────────
+
+# The nisfere-wm that goes with this version of the shell: a tag, so that work
+# in progress there doesn't reach new installs. Raise it with each release.
+NISFERE_WM_VERSION="v0.1.0"
+NISFERE_WM_REPO="https://github.com/Nisfeight8/nisfere-wm.git"
+
+# Where nisfere-wm's checkout is. Fails when there is none.
+find_nisfere_wm() {
+    local dir
+    for dir in "${NISFERE_WM_DIR:-}" "$REPO_DIR/../nisfere-wm" "$HOME/nisfere-wm"; do
+        if [[ -n "$dir" && -f "$dir/packaging/PKGBUILD" ]]; then
+            (cd "$dir" && pwd)
+            return 0
+        fi
+    done
+    return 1
+}
+
+choose_desktop() {
+    # No one to ask.
+    if [[ ! -t 0 ]]; then
+        DESKTOP=hyprland
+        warn "Can't ask which desktop without a terminal: installing on Hyprland. --desktop= picks another."
+        return 0
+    fi
+
+    echo
+    echo "Which desktop do you want Nisfere on?"
+    echo "  1) Hyprland"
+    echo "  2) Nisfere's own window manager (nisfere-wm, on river; new, still being tried)"
+    echo "  3) Both, and you pick at the login"
+    local answer
+    while [[ -z "$DESKTOP" ]]; do
+        read -r -p "$(echo -e '\033[1;33m[nisfere]\033[0m')  1, 2 or 3 [1] " answer
+        case "$answer" in
+            1 | "") DESKTOP=hyprland ;;
+            2) DESKTOP=nisfere ;;
+            3) DESKTOP=both ;;
+        esac
+    done
+}
+
+on_hyprland() { [[ "$DESKTOP" == hyprland || "$DESKTOP" == both ]]; }
+on_nisfere() { [[ "$DESKTOP" == nisfere || "$DESKTOP" == both ]]; }
+
+# What starts the desktops installed, for a text console.
+start_commands() {
+    case "$DESKTOP" in
+        nisfere) echo "nisfere-session" ;;
+        both) echo "start-hyprland or nisfere-session" ;;
+        *) echo "start-hyprland" ;;
+    esac
+}
+
+if [[ -n "${NISFERE_WM_DIR:-}" && ! -f "$NISFERE_WM_DIR/packaging/PKGBUILD" ]]; then
+    err "NISFERE_WM_DIR is $NISFERE_WM_DIR, but nisfere-wm isn't there."
+    exit 1
+fi
+[[ $UPDATE_MODE -eq 0 && -z "$DESKTOP" ]] && choose_desktop
+
+HYPRLAND_PACKAGES=(
+    hyprland
+    xdg-desktop-portal-hyprland
+    hyprshutdown
+)
+
+# What nisfere-wm's own package needs, so that pacman finds it all there.
+NISFERE_WM_PACKAGES=(
+    river
+    libxkbcommon
+    xorg-xwayland
+    xdg-desktop-portal-wlr
+    grim
+    slurp
+)
+
+# Built quietly and installed in the foreground, as qmltermwidget below.
+install_nisfere_wm() {
+    step "Building nisfere-wm, Nisfere's own window manager"
+    local src
+    if src="$(find_nisfere_wm)"; then
+        log "Using your checkout, as it is now: $src"
+    else
+        src="$HOME/.cache/nisfere/nisfere-wm"
+        run rm -rf "$src"
+        run mkdir -p "${src%/*}"
+        run_quiet "Downloading nisfere-wm $NISFERE_WM_VERSION" git clone --depth 1 --branch "$NISFERE_WM_VERSION" "$NISFERE_WM_REPO" "$src"
+    fi
+    run_quiet "Compiling nisfere-wm" bash -c 'cd "$1" && makepkg -f --noconfirm' _ "$src/packaging"
+    log "Installing nisfere-wm (uses sudo — visible here, not hidden)..."
+    run bash -c 'cd "$1" && sudo pacman -U --noconfirm $(makepkg --packagelist)' _ "$src/packaging"
+    # What was downloaded has done its work, and the build is large.
+    [[ "$src" != "$HOME/.cache/nisfere/nisfere-wm" ]] || run rm -rf "$src"
+}
+
 if [[ $DRY_RUN -eq 0 ]]; then
     log "Full build/install logs are being written to $LOG_FILE (only shown here if a step fails)."
     log "Requesting sudo access up front, so it doesn't interrupt a step later..."
@@ -286,9 +399,7 @@ else
 fi
 
 PACKAGES=(
-    hyprland
     xdg-desktop-portal
-    xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     xdg-user-dirs
     bluez
@@ -353,7 +464,6 @@ PACKAGES=(
     cliphist
     hyprpicker
     wlsunset
-    hyprshutdown
     gpu-screen-recorder
     grim
     slurp
@@ -364,6 +474,13 @@ PACKAGES=(
     python-pillow
     python-numpy
 )
+
+on_hyprland && PACKAGES+=("${HYPRLAND_PACKAGES[@]}")
+if on_nisfere; then
+    PACKAGES+=("${NISFERE_WM_PACKAGES[@]}")
+    # To build it. rustup gives it too, and the two don't go together.
+    pacman -T rust >/dev/null || PACKAGES+=(rust)
+fi
 
 step "Installing ${#PACKAGES[@]} packages via yay (this can take a few minutes on a fresh system)"
 run_quiet "Installing packages (pacman + AUR)" yay -S --needed --noconfirm "${PACKAGES[@]}"
@@ -417,8 +534,10 @@ run xdg-user-dirs-update
 
 run mkdir -p "$HOME/.config"
 
-step "Installing dotfiles (hypr, fontconfig, qtengine, gtk, bpytop, alacritty, fastfetch)"
-install_dotdir "hypr"
+on_nisfere && install_nisfere_wm
+
+step "Installing dotfiles (fontconfig, qtengine, gtk, bpytop, alacritty, fastfetch, and hypr for Hyprland)"
+on_hyprland && install_dotdir "hypr"
 install_dotdir "fontconfig"
 install_dotdir "qtengine"
 install_dotdir "gtk-3.0"
@@ -454,6 +573,30 @@ install_zsh() {
 }
 install_zsh
 
+elif [[ -n "$DESKTOP" ]]; then
+
+# --update --desktop=...: the desktop that isn't there yet.
+if on_hyprland; then
+    step "Adding Hyprland"
+    run_quiet "Installing Hyprland" yay -S --needed --noconfirm "${HYPRLAND_PACKAGES[@]}"
+    # One that is there stays as it is, as in every update.
+    if [[ -f "$HOME/.config/hypr/hyprland.lua" ]]; then
+        log "Your ~/.config/hypr stays as it is."
+    else
+        # The daemon may have written the colors there already: they stay.
+        run mkdir -p "$HOME/.config/hypr"
+        run cp -r --update=none "$REPO_DIR/dots/hypr/." "$HOME/.config/hypr/"
+    fi
+fi
+if on_nisfere; then
+    step "Adding what nisfere-wm needs"
+    pacman -T rust >/dev/null || NISFERE_WM_PACKAGES+=(rust)
+    run_quiet "Installing river and the rest" yay -S --needed --noconfirm "${NISFERE_WM_PACKAGES[@]}"
+    install_nisfere_wm
+fi
+
+elif pacman -Q nisfere-wm >/dev/null 2>&1; then
+    log "nisfere-wm itself stays as it is: --update --desktop=nisfere builds it again."
 fi # end one-time setup (UPDATE_MODE -eq 0)
 
 # The folder is replaced, but the color schemes the user has added stay.
@@ -650,7 +793,7 @@ else
             run sudo systemctl enable sddm.service
             log "SDDM installed and enabled — will show a login screen starting your NEXT boot."
         else
-            warn "Skipped — you'll start Hyprland manually (start-hyprland) from a TTY each boot, or via the prompt at the end of this script for right now."
+            warn "Skipped — you'll start the desktop yourself ($(start_commands)) from a TTY each boot, or via the prompt at the end of this script for right now."
         fi
     fi
 fi
@@ -665,11 +808,20 @@ run systemctl --user daemon-reload
 
 if [[ $UPDATE_MODE -eq 0 ]]; then
     run systemctl --user enable --now nisfere-daemon.socket
+    # Installed over an older one: that daemon doesn't know the new templates.
+    if systemctl --user is-active --quiet nisfere-daemon.service; then
+        run systemctl --user restart nisfere-daemon.socket
+    fi
     log "Daemon socket enabled and listening (daemon service itself starts on-demand, on first connection)."
 else
     if [[ $DRY_RUN -eq 0 ]] && systemctl --user is-active --quiet nisfere-daemon.socket; then
         log "Restarting nisfere-daemon.socket to pick up the updated daemon code..."
         run systemctl --user restart nisfere-daemon.socket
+        # At its start it writes the files that new templates are for.
+        run systemctl --user start nisfere-daemon.service
+    elif on_nisfere; then
+        log "Starting the daemon, which writes nisfere-wm's settings..."
+        run systemctl --user start nisfere-daemon.service
     else
         log "Daemon socket isn't currently active — nothing to restart, it'll come up fresh (with the updated code) next time it's started."
     fi
@@ -769,6 +921,17 @@ fi
 
 fi # end first-run defaults (UPDATE_MODE -eq 0)
 
+# Without this file nisfere-wm starts with no shell in it.
+if on_nisfere && [[ $DRY_RUN -eq 0 ]]; then
+    for _ in $(seq 1 20); do
+        [[ -s "$HOME/.config/nisfere-wm/nisfere.toml" ]] && break
+        sleep 0.5
+    done
+    if [[ ! -s "$HOME/.config/nisfere-wm/nisfere.toml" ]]; then
+        warn "The daemon hasn't written ~/.config/nisfere-wm/nisfere.toml, and without it Nisfere's own desktop starts empty. See 'journalctl --user -u nisfere-daemon' before you log in to it."
+    fi
+fi
+
 step "Done"
 if [[ $DRY_RUN -eq 1 ]]; then
     log "Dry run complete — nothing was changed."
@@ -786,7 +949,7 @@ if [[ $UPDATE_MODE -eq 0 ]]; then
     echo "Next steps:"
     echo "  1. Drop at least one wallpaper image into ~/Pictures/Wallpapers/"
     echo "     (a default static theme is already applied, but no wallpaper is set yet)."
-    echo "  2. Quickshell starts with Hyprland (~/.config/hypr/modules/autostart.lua)."
+    echo "  2. The shell starts with the desktop: $(start_commands), or its entry at the login."
     echo "     Its log is in ~/.cache/nisfere/quickshell.log."
     echo "  3. systemctl --user status nisfere-daemon.socket nisfere-daemon.service"
     echo "     -> the .socket should show 'active (listening)'; the .service starts"
@@ -794,38 +957,66 @@ if [[ $UPDATE_MODE -eq 0 ]]; then
     echo "  4. journalctl --user -u nisfere-daemon -f   -> daemon logs, if anything looks off."
 fi
 
-if [[ $DRY_RUN -eq 1 ]]; then
-    warn "Skipping the Hyprland reload / launch step in dry-run mode."
-elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-    log "Detected an active Hyprland session — reloading config."
-    run hyprctl reload
+# Same allocator settings as dots/hypr/modules/autostart.lua, which
+# explains them. Without them quickshell uses about twice the memory.
+QUICKSHELL_ENV="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
 
-    # Same allocator settings as dots/hypr/modules/autostart.lua, which
-    # explains them. Without them quickshell uses about twice the memory.
-    QUICKSHELL_ENV="MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+start_quickshell() {
+    run bash -c "mkdir -p '$HOME/.cache/nisfere' && $QUICKSHELL_ENV quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
+}
 
-    if [[ $UPDATE_MODE -eq 1 ]] && pgrep -x quickshell >/dev/null 2>&1; then
+# In a session: the shell with the new files.
+refresh_quickshell() {
+    if ! pgrep -x quickshell >/dev/null 2>&1; then
+        log "Quickshell isn't running — starting it in the background."
+        start_quickshell
+    elif [[ $UPDATE_MODE -eq 1 ]]; then
         log "Restarting Quickshell to pick up the updated shell..."
         run pkill -x quickshell
         sleep 0.3
-        run bash -c "mkdir -p '$HOME/.cache/nisfere' && $QUICKSHELL_ENV quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
-    elif ! pgrep -x quickshell >/dev/null 2>&1; then
-        log "Quickshell isn't running — starting it in the background."
-        run bash -c "mkdir -p '$HOME/.cache/nisfere' && $QUICKSHELL_ENV quickshell > '$HOME/.cache/nisfere/quickshell.log' 2>&1 &"
+        start_quickshell
     else
         log "Quickshell is already running — leaving it as is."
     fi
-elif [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]]; then
-    warn "Detected an SSH session — can't launch a Wayland/Hyprland session from here (no real seat/display to render into). Log in on the actual console/TTY and run 'Hyprland', or reboot into it."
-elif [[ $UPDATE_MODE -eq 1 ]]; then
-    warn "Not currently inside a Hyprland session — nothing running to restart. The update will take effect next time you start Hyprland."
-else
+}
+
+launch_desktop() {
+    local answer
     echo
-    read -r -p "$(echo -e '\033[1;33m[nisfere]\033[0m')  Launch Hyprland now? (replaces this shell session) [y/N] " launch_now
-    if [[ "$launch_now" =~ ^[Yy]$ ]]; then
-        log "Launching Hyprland via start-hyprland..."
-        exec start-hyprland
+    if [[ "$DESKTOP" == both ]]; then
+        read -r -p "$(echo -e '\033[1;33m[nisfere]\033[0m')  Launch a desktop now? (replaces this shell session) 1) Hyprland, 2) Nisfere's own, Enter for no: " answer
+        case "$answer" in
+            1) answer=start-hyprland ;;
+            2) answer=nisfere-session ;;
+            *) answer="" ;;
+        esac
     else
-        log "Skipped — log out and start a Hyprland session (or reboot) whenever you're ready."
+        read -r -p "$(echo -e '\033[1;33m[nisfere]\033[0m')  Launch the desktop now? (replaces this shell session) [y/N] " answer
+        if [[ "$answer" =~ ^[Yy]$ ]]; then answer="$(start_commands)"; else answer=""; fi
     fi
+    if [[ -n "$answer" ]]; then
+        log "Launching $answer..."
+        exec "$answer"
+    fi
+    log "Skipped — log out and start the desktop (or reboot) whenever you're ready."
+}
+
+if [[ $DRY_RUN -eq 1 ]]; then
+    warn "Skipping the reload / launch step in dry-run mode."
+elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    log "Detected an active Hyprland session — reloading config."
+    run hyprctl reload
+    refresh_quickshell
+elif [[ "${XDG_CURRENT_DESKTOP:-}" == Nisfere && -n "${WAYLAND_DISPLAY:-}" ]]; then
+    # nisfere-wm sees by itself when its settings change.
+    refresh_quickshell
+    if on_nisfere; then
+        log "The nisfere-wm just installed runs from your next login."
+    fi
+elif [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]]; then
+    warn "Detected an SSH session — can't launch a desktop from here (no real seat/display to render into). Log in on the actual console/TTY and run $(start_commands), or reboot into it."
+elif [[ $UPDATE_MODE -eq 1 ]]; then
+    warn "Not currently inside the desktop — nothing running to restart. The update will take effect the next time you log in."
+else
+    launch_desktop
 fi

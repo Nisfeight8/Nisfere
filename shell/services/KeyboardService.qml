@@ -31,10 +31,10 @@ Singleton {
     }
 
     function changeLayout(index) {
-        HyprlandData.switchKeyboardLayout(index);
+        Compositor.switchKeyboardLayout(index);
     }
     function toggleLayout() {
-        HyprlandData.switchKeyboardLayout("next");
+        Compositor.switchKeyboardLayout("next");
     }
     function getFull(code) {
         return layoutMap[code]?.full || code.toUpperCase();
@@ -48,16 +48,23 @@ Singleton {
     }
 
     Connections {
-        target: HyprlandData
+        target: Compositor
         function onKeyboardLayoutChanged(name) {
             keyboardService.currentLayout = keyboardService._codeOf(name);
         }
+        // It can have other layouts now.
+        function onConfigReloaded() {
+            keyboardService._read();
+        }
     }
-    Component.onCompleted: HyprlandData.readDevices(devices => {
-        const kb = devices?.keyboards?.find(k => k.main);
-        if (!kb)
-            return;
-        currentLayout = _codeOf(kb.active_keymap);
-        availableLayouts = kb.layout ? kb.layout.split(",") : [];
-    })
+    Component.onCompleted: _read()
+    function _read() {
+        Compositor.readDevices(devices => {
+            const kb = devices?.keyboards?.find(k => k.main);
+            if (!kb)
+                return;
+            currentLayout = _codeOf(kb.active_keymap);
+            availableLayouts = kb.layout ? kb.layout.split(",") : [];
+        });
+    }
 }

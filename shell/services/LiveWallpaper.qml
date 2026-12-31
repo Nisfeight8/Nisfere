@@ -18,7 +18,7 @@ Singleton {
     readonly property bool active: ThemeState.video !== "" && (ThemeState.shell.liveWallpapers ?? true)
     readonly property bool pauseOnBattery: ThemeState.shell.livePauseOnBattery ?? false
     // One video plays on every screen: it runs while any of them shows it.
-    readonly property bool shouldPlay: !ShellState.isLocked && HyprlandData.anyScreenShowingWallpaper && !(pauseOnBattery && UPower.onBattery)
+    readonly property bool shouldPlay: !ShellState.isLocked && Compositor.anyScreenShowingWallpaper && !(pauseOnBattery && UPower.onBattery)
 
     onShouldPlayChanged: _tell()
     onActiveChanged: {
