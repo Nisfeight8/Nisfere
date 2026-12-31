@@ -1,9 +1,10 @@
 #!/bin/sh
 # Asks what to share when a program wants the screen. xdg-desktop-portal-wlr
-# runs it (templates/nisfere-wm-share.conf.template): what there is to share comes in, a line each, and
-# the line that was picked goes out, or nothing for no.
+# runs it (templates/nisfere-wm-share.conf.template): what there is to share
+# comes in, a line each, and the line that was picked goes out, or nothing for no.
 #
-# The shell shows it (SharePicker.qml). Without the shell, a click picks a screen.
+# The shell shows it (SharePicker.qml). Without the shell, nisfere-wm asks with
+# its own: a click on a window, or Enter for the whole screen.
 
 folder=$(mktemp -d "$XDG_RUNTIME_DIR/nisfere-share.XXXXXX") || exit 1
 trap 'rm -rf "$folder"' EXIT
@@ -20,9 +21,6 @@ case $(timeout 5 qs ipc call share pick "$folder" 2>/dev/null) in
 ok) timeout 125 cat "$folder/answer" ;;
 # It is asking for another program.
 busy) ;;
-*)
-    screen=$(slurp -f %o -or) && [ -n "$screen" ] &&
-        grep -m 1 -E "^Monitor: $screen( |\$)" "$folder/choices"
-    ;;
+*) /usr/lib/nisfere-wm/share-picker <"$folder/choices" ;;
 esac
 exit 0
