@@ -146,6 +146,10 @@ autostart = [
 "Super+Shift+L" = { spawn = ["sh", "-c", '[ -n "$NISFERE_NESTED" ] || systemctl suspend'], description = "Shell: Suspend", locked = true }
 "Super+grave" = { spawn = "qs ipc call terminal toggle", description = "Shell: Terminal drawer" }
 "Super+slash" = { spawn = "qs ipc call shortcuts toggle", description = "Shell: Shortcuts (this list)" }
+"Super+Tab" = { spawn = "qs ipc call overview toggle", description = "Workspaces: Overview" }
+"Super+O" = { spawn = "qs ipc call overview toggle", description = "Workspaces: Overview" }
+# In the same group as the rest of the shell's.
+"Super+Shift+E" = { do = "quit", description = "Shell: End the session" }
 
 # Looks.
 "Super+T" = { spawn = "qs ipc call search toggle looks", description = "Look: Themes" }

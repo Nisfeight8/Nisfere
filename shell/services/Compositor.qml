@@ -19,7 +19,7 @@ Singleton {
     // Only the one in use is ever loaded.
     readonly property var _backend: onHyprland ? HyprlandData : NisfereWmData
 
-    // A shell being tried next to the real desktop (nisfere-wm's run.sh).
+    // A shell being tried next to the real desktop (try-wm.sh).
     // It leaves alone what belongs to the whole computer, which the real
     // one takes care of: sleep, the night light, the battery's warnings.
     readonly property bool nested: Quickshell.env("NISFERE_NESTED") === "1"

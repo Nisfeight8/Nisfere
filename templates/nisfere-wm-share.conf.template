@@ -1,0 +1,5 @@
+# How xdg-desktop-portal-wlr asks what to share in nisfere-wm: with the shell's
+# own picker. Written by Nisfere.
+[screencast]
+chooser_type=dmenu
+chooser_cmd=sh "$HOME/.config/nisfere/shell/modules/SharePicker/share-picker"

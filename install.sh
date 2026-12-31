@@ -275,7 +275,7 @@ fi
 
 # The nisfere-wm that goes with this version of the shell: a tag, so that work
 # in progress there doesn't reach new installs. Raise it with each release.
-NISFERE_WM_VERSION="v0.1.0"
+NISFERE_WM_VERSION="v0.2.0"
 NISFERE_WM_REPO="https://github.com/Nisfeight8/nisfere-wm.git"
 
 # Where nisfere-wm's checkout is. Fails when there is none.
@@ -320,8 +320,8 @@ on_nisfere() { [[ "$DESKTOP" == nisfere || "$DESKTOP" == both ]]; }
 # What starts the desktops installed, for a text console.
 start_commands() {
     case "$DESKTOP" in
-        nisfere) echo "nisfere-session" ;;
-        both) echo "start-hyprland or nisfere-session" ;;
+        nisfere) echo "nisfere-wm-session" ;;
+        both) echo "start-hyprland or nisfere-wm-session" ;;
         *) echo "start-hyprland" ;;
     esac
 }
@@ -595,8 +595,12 @@ if on_nisfere; then
     install_nisfere_wm
 fi
 
-elif pacman -Q nisfere-wm >/dev/null 2>&1; then
-    log "nisfere-wm itself stays as it is: --update --desktop=nisfere builds it again."
+elif wm_installed="$(pacman -Q nisfere-wm 2>/dev/null)"; then
+    if [[ "$wm_installed" == "nisfere-wm ${NISFERE_WM_VERSION#v}-"* ]]; then
+        log "nisfere-wm itself stays as it is: --update --desktop=nisfere builds it again."
+    else
+        warn "This shell goes with nisfere-wm ${NISFERE_WM_VERSION#v}, and you have ${wm_installed#* }. Update that too, before you log in to it again: $0 --update --desktop=nisfere"
+    fi
 fi # end one-time setup (UPDATE_MODE -eq 0)
 
 # The folder is replaced, but the color schemes the user has added stay.
@@ -924,11 +928,11 @@ fi # end first-run defaults (UPDATE_MODE -eq 0)
 # Without this file nisfere-wm starts with no shell in it.
 if on_nisfere && [[ $DRY_RUN -eq 0 ]]; then
     for _ in $(seq 1 20); do
-        [[ -s "$HOME/.config/nisfere-wm/nisfere.toml" ]] && break
+        [[ -s "$HOME/.config/nisfere-wm/conf.d/nisfere.toml" ]] && break
         sleep 0.5
     done
-    if [[ ! -s "$HOME/.config/nisfere-wm/nisfere.toml" ]]; then
-        warn "The daemon hasn't written ~/.config/nisfere-wm/nisfere.toml, and without it Nisfere's own desktop starts empty. See 'journalctl --user -u nisfere-daemon' before you log in to it."
+    if [[ ! -s "$HOME/.config/nisfere-wm/conf.d/nisfere.toml" ]]; then
+        warn "The daemon hasn't written ~/.config/nisfere-wm/conf.d/nisfere.toml, and without it Nisfere's own desktop starts empty. See 'journalctl --user -u nisfere-daemon' before you log in to it."
     fi
 fi
 
@@ -987,7 +991,7 @@ launch_desktop() {
         read -r -p "$(echo -e '\033[1;33m[nisfere]\033[0m')  Launch a desktop now? (replaces this shell session) 1) Hyprland, 2) Nisfere's own, Enter for no: " answer
         case "$answer" in
             1) answer=start-hyprland ;;
-            2) answer=nisfere-session ;;
+            2) answer=nisfere-wm-session ;;
             *) answer="" ;;
         esac
     else
@@ -1007,8 +1011,9 @@ elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     log "Detected an active Hyprland session — reloading config."
     run hyprctl reload
     refresh_quickshell
-elif [[ "${XDG_CURRENT_DESKTOP:-}" == Nisfere && -n "${WAYLAND_DISPLAY:-}" ]]; then
-    # nisfere-wm sees by itself when its settings change.
+elif [[ "${XDG_CURRENT_DESKTOP:-}" =~ ^(nisfere-wm|Nisfere)$ && -n "${WAYLAND_DISPLAY:-}" ]]; then
+    # nisfere-wm sees by itself when its settings change. Up to 0.1.0 the
+    # session was called Nisfere.
     refresh_quickshell
     if on_nisfere; then
         log "The nisfere-wm just installed runs from your next login."

@@ -6,6 +6,8 @@ Description=Nisfere shell daemon
 # so ordering relative to the graphical session no longer matters the
 # same way. Kept anyway as a sane logical dependency.
 After=graphical-session.target nisfere-daemon.socket
+# It ends with the session: the next one can be another desktop.
+PartOf=graphical-session.target
 Requires=nisfere-daemon.socket
 
 [Service]

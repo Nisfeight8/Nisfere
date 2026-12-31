@@ -38,12 +38,12 @@ https://github.com/user-attachments/assets/e6272d91-d5a1-4698-995e-2340cf681514
 
 ## Two desktops to choose from
 
-`install.sh` asks which one you want. The shell, the themes and the settings are the same in both, and with both installed you pick at the login.
+`install.sh` asks which one you want. The shell, the themes and the settings are the same in both, and with both installed you pick at the login: **Hyprland** or **nisfere-wm**.
 
 - **Hyprland** — the one Nisfere was made for. Blur, rounded windows, and the most tried of the two. Take this one if you aren't sure.
-- **Nisfere's own** — `nisfere-wm`, a window manager on [river](https://codeberg.org/river/river). One window stays in its place while the rest scroll next to it, and windows come back where they were after a restart. It is new: no blur, and the round corners are drawn by the frame around the windows.
+- **Nisfere's own** — [nisfere-wm](https://github.com/Nisfeight8/nisfere-wm), a window manager on [river](https://codeberg.org/river/river). One window stays in its place while the rest scroll next to it, and windows come back where they were after a restart. It is new: no blur, and the round corners are drawn by the frame around the windows.
 
-The installer downloads and builds [nisfere-wm](https://github.com/Nisfeight8/nisfere-wm) for you. If you have a checkout of it, in a folder `nisfere-wm` next to this one or in your home folder (or where `NISFERE_WM_DIR` says), it builds that instead.
+The installer downloads and builds `nisfere-wm` for you. If you have a checkout of it, in a folder `nisfere-wm` next to this one or in your home folder (or where `NISFERE_WM_DIR` says), it builds that instead, and `./try-wm.sh` runs this shell in it, in a window of the desktop you are in.
 
 ## What gets installed
 

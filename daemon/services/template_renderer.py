@@ -38,8 +38,16 @@ _DEFAULT_TEMPLATE_MAP: dict = {
         "scope": "hyprland",
     },
     "nisfere-wm.toml.template": {
-        "targets": ["~/.config/nisfere-wm/nisfere.toml"],
+        "targets": ["~/.config/nisfere-wm/conf.d/nisfere.toml"],
         "scope": "hyprland",
+    },
+    "nisfere-wm.env.template": {
+        "targets": ["~/.config/nisfere-wm/conf.d/nisfere.env"],
+        "scope": "shared",
+    },
+    "nisfere-wm-share.conf.template": {
+        "targets": ["~/.config/xdg-desktop-portal-wlr/nisfere-wm"],
+        "scope": "shared",
     },
     "alacritty-colors.toml": {
         "targets": ["~/.config/alacritty/colors.toml"],

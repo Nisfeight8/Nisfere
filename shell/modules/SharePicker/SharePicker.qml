@@ -9,7 +9,7 @@ import qs.services
 
 // What to share when a program asks for the screen (a call in the browser,
 // OBS): a whole screen or one window. Only in Nisfere's own session: there
-// nisfere-wm's share-picker, which the portal runs, asks for it. Hyprland's
+// share-picker, which the portal runs in nisfere-wm, asks for it. Hyprland's
 // portal has a picker of its own.
 //
 // They talk through a folder that share-picker makes: "choices" has a line for
