@@ -482,6 +482,16 @@ if on_nisfere; then
 fi
 
 step "Installing ${#PACKAGES[@]} packages via yay (this can take a few minutes on a fresh system)"
+# Before all the others. Many of them need some "jack", and yay would first
+# install pacman's own choice for it (jack2) with what the AUR packages need:
+# then this one can't be installed any more. --ask 4 lets it take the place of
+# a jack2 that is there, which --noconfirm alone refuses.
+if ! pacman -Q pipewire-jack >/dev/null 2>&1; then
+    if pacman -Q jack2 >/dev/null 2>&1; then
+        warn "pipewire-jack takes the place of jack2: the two can't be installed together."
+    fi
+    run sudo pacman -S --needed --noconfirm --ask 4 pipewire-jack
+fi
 run_quiet "Installing packages (pacman + AUR)" yay -S --needed --noconfirm "${PACKAGES[@]}"
 
 log "Enabling NetworkManager.service (system-level, not --user)..."
