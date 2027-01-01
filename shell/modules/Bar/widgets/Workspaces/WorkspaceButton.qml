@@ -7,9 +7,10 @@ import qs.services
 Item {
     id: wsItem
 
-    required property var modelData   // one of Compositor.workspaces
+    required property var modelData   // one of Compositor.workspaces, or in its shape
 
-    readonly property bool isFocused: modelData.id === Compositor.focusedWorkspaceId
+    property bool isFocused: modelData.id === Compositor.focusedWorkspaceId
+    property string glyph: isFocused ? "󰮯" : "󰊠"
     readonly property var myWindows: modelData.toplevels.values
     readonly property int windowsCount: myWindows.length
 
@@ -52,13 +53,7 @@ Item {
             color: wsItem.isFocused ? Theme.selected : Theme.foreground
             font.family: Theme.fontName
             font.pixelSize: wsItem.isFocused ? wsItem.glyphSizeFocused : wsItem.glyphSizeUnfocused
-            text: {
-                if (wsItem.isFocused)
-                    return "󰮯";
-                else
-                    return "󰊠";
-                return "";
-            }
+            text: wsItem.glyph
             Behavior on font.pixelSize {
                 Anim {
                     type: Anim.Press

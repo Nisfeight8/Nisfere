@@ -13,19 +13,39 @@ BarWidget {
     readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 1
     readonly property int baseWorkspaceId: Math.floor((currentWorkspaceId - 1) / workspacesPerMonitor) * workspacesPerMonitor + 1
 
+    // The scratchpad (SUPER+S), after the workspaces: only while something is
+    // in it, or it is open.
+    readonly property string scratchpad: "special:magic"
+    readonly property bool scratchpadOpen: Compositor.monitorSpecialWorkspaceByName[screenName] === scratchpad
+    // As text, which stays the same when a window changes something else, so
+    // the icons aren't made again every time.
+    readonly property string _scratchpadApps: JSON.stringify(Compositor.windowList.filter(w => w.workspace?.name === scratchpad).map(w => w.class ?? ""))
+    readonly property var scratchpadWorkspace: ({
+            id: 0,
+            toplevels: {
+                values: JSON.parse(_scratchpadApps).map(app => ({
+                            lastIpcObject: {
+                                class: app
+                            }
+                        }))
+            },
+            activate: () => Compositor.toggleSpecialWorkspace("magic")
+        })
+    readonly property bool scratchpadShown: scratchpadOpen || scratchpadWorkspace.toplevels.values.length > 0
+
     // The room there is in a vertical bar, where not every icon may fit.
     property real maxLength: 0
     readonly property int _maxIcons: {
         if (!vertical)
             return -1;
-        const all = workspaceModel.values;
+        const all = scratchpadShown ? [...workspaceModel.values, scratchpadWorkspace] : workspaceModel.values;
         // From the sizes in WorkspaceButton, not from the buttons: those
         // depend on the result.
         const line = size => size * 1.35;
         const length = limit => all.reduce((sum, ws) => {
             const rows = Math.ceil(Math.min(limit, ws.toplevels.values.length) / 2);
-            return sum + 8 + row.spacing + line(widgetHeight * (ws.id === Compositor.focusedWorkspaceId ? 0.75 : 0.5)) + rows * line(widgetHeight * 0.38);
-        }, 0);
+            return sum + 8 + row.spacing + line(widgetHeight * (ws.id === Compositor.focusedWorkspaceId || ws.id === 0 && scratchpadOpen ? 0.75 : 0.5)) + rows * line(widgetHeight * 0.38);
+        }, scratchpadShown ? 1 + row.spacing : 0);
         return [8, 6, 4, 2].find(limit => length(limit) <= maxLength) ?? 0;
     }
 
@@ -41,6 +61,9 @@ BarWidget {
 
             // Null while another monitor has the focus.
             readonly property Item focusedButton: {
+                // It lies over the workspace, so it is the one in use.
+                if (scratchpadButton.isFocused)
+                    return scratchpadButton;
                 row.revision;
                 for (let i = 0; i < workspaces.count; i++) {
                     const button = workspaces.itemAt(i);
@@ -137,6 +160,21 @@ BarWidget {
                 delegate: WorkspaceButton {
                     maxIcons: root._maxIcons
                 }
+            }
+
+            InfoDivider {
+                visible: root.scratchpadShown
+                vertical: !root.vertical
+                width: root.vertical ? root.widgetHeight : 1
+                height: root.vertical ? 1 : scratchpadButton.height
+            }
+            WorkspaceButton {
+                id: scratchpadButton
+                visible: root.scratchpadShown
+                modelData: root.scratchpadWorkspace
+                isFocused: root.scratchpadOpen && Compositor.focusedMonitor?.name === root.screenName
+                glyph: "󰏗"
+                maxIcons: root._maxIcons
             }
         }
     }
