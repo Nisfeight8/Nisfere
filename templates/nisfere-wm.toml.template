@@ -8,29 +8,7 @@
 } -%}
 {%- set border = borderColors.get(windowBorderColor, accent) -%}
 {%- set hard = shadowOffset | default(0) -%}
-{#- The same styles as in dots/hypr/modules/animations.lua, which `time` and the
-    curves are from. River can't make a window smaller or see-through: in place
-    of a popin a window comes from nearby (`travel`, in widths of its own; 1 is
-    the edge of the screen), and in place of a fade a workspace just changes. -#}
-{%- set curves = {
-    "glide": [0.25, 0.9, 0.3, 1.0],
-    "springy": [0.3, 1.15, 0.4, 1.0],
-    "bouncy": [0.34, 1.3, 0.4, 1.0],
-    "soft": [0.25, 0.8, 0.2, 1.0],
-} -%}
-{%- set motions = {
-    "glass":    { "time": 1,    "curve": "glide",  "travel": 1.0,  "slide": true,  "workspace_curve": "springy" },
-    "material": { "time": 1.1,  "curve": "bouncy", "travel": 0.2,  "slide": true,  "workspace_curve": "springy" },
-    "minimal":  { "time": 0.7,  "curve": "glide",  "travel": 0.1,  "slide": false, "workspace_curve": "glide" },
-    "outline":  { "time": 0.9,  "curve": "glide",  "travel": 1.0,  "slide": true,  "workspace_curve": "glide" },
-    "frosted":  { "time": 1.35, "curve": "soft",   "travel": 0.1,  "slide": true,  "workspace_curve": "soft" },
-    "manga":    { "time": 0.7,  "curve": "glide",  "travel": 0.08, "slide": true,  "workspace_curve": "glide" },
-    "neon":     { "time": 0.95, "curve": "glide",  "travel": 0.15, "slide": true,  "workspace_curve": "glide" },
-    "terminal": { "time": 0.6,  "curve": "glide",  "travel": 0.02, "slide": false, "workspace_curve": "glide" },
-    "aurora":   { "time": 1.15, "curve": "soft",   "travel": 0.12, "slide": true,  "workspace_curve": "soft" },
-    "paper":    { "time": 0.9,  "curve": "glide",  "travel": 0.06, "slide": true,  "workspace_curve": "glide" },
-} -%}
-{%- set motion = motions.get(windowMotion | default("glass"), motions.glass) -%}
+{#- `motion` is the style's, from motion.json. -#}
 {%- set speed = [animationSpeed | default(1), 0.1] | max -%}
 # Written by Nisfere from its settings, again at every change: edits are lost.
 # Your own go in config.toml, next to this file, and win over these.
@@ -95,10 +73,12 @@ disable_while_typing = true
 [motion]
 enabled = {{ animationsEnabled | default(true) | lua_bool }}
 duration = {{ [motion.time / speed, 10] | min }}
-curve = {{ curves[motion.curve] }}
-workspace_curve = {{ curves[motion.workspace_curve] }}
-travel = {{ motion.travel }}
-slide_workspaces = {{ motion.slide | lua_bool }}
+curve = {{ motion.windows }}
+workspace_curve = {{ motion.workspaces }}
+travel = {{ motion.nisfere_wm.travel }}
+scale = {{ motion.nisfere_wm.scale }}
+fade = {{ motion.nisfere_wm.fade | lua_bool }}
+slide_workspaces = {{ motion.nisfere_wm.slide_workspaces | lua_bool }}
 
 # The same as in dots/hypr/modules/keybinds.lua: change both. Those for windows
 # and workspaces are nisfere-wm's own, in its default.toml.

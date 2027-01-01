@@ -50,7 +50,14 @@ return {
     ------------------
     animationsEnabled     = {{ animationsEnabled | default(true) | lua_bool }},
     animationSpeed        = {{ animationSpeed | default(1) }},
-    windowMotion          = "{{ windowMotion | default("glass") }}",
+    -- From templates/motion.json.
+    motion = {
+        time = {{ motion.time }},
+        windows = "{{ motion.hyprland.windows }}",
+        windows_curve = { {{ motion.windows | join(", ") }} },
+        workspaces = "{{ motion.hyprland.workspaces }}",
+        workspaces_curve = { {{ motion.workspaces | join(", ") }} },
+    },
     ------------------
     ---- SHADOW ------
     ------------------

@@ -275,7 +275,7 @@ fi
 
 # The nisfere-wm that goes with this version of the shell: a tag, so that work
 # in progress there doesn't reach new installs. Raise it with each release.
-NISFERE_WM_VERSION="v0.3.0"
+NISFERE_WM_VERSION="v0.4.0"
 NISFERE_WM_REPO="https://github.com/Nisfeight8/nisfere-wm.git"
 
 # Where nisfere-wm's checkout is. Fails when there is none.

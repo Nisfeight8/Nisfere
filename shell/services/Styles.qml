@@ -1,9 +1,12 @@
 pragma Singleton
+import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // The shell's visual styles. Everything that makes one look different
 // from another is here: to add a style, add it below. Widgets read these
-// through Theme, never directly.
+// through Theme, never directly. How each one moves is in
+// templates/motion.json, which the window managers have it from too.
 //
 // radius, outline, opacity and windows are only starting points. The user can
 // change them in the settings, and each style remembers its own.
@@ -73,15 +76,6 @@ Singleton {
                 // Search fields like a command line: a prompt and a block
                 // cursor.
                 consoleInput: false,
-                // Motion: how long everything takes next to the normal,
-                // how much it overshoots ("none", "some" or "lots"), and
-                // the curve panels open with. How windows move is in
-                // dots/hypr/modules/animations.lua.
-                motion: {
-                    duration: 1,
-                    bounce: "some",
-                    open: [0.38, 1, 0.22, 1, 1, 1]
-                },
                 // What Hyprland's own settings are set to along with the
                 // style (see ThemeActions.setStyle).
                 windows: {
@@ -122,11 +116,6 @@ Singleton {
                 thickSliders: true,
                 meter: "wavy",
                 consoleInput: false,
-                motion: {
-                    duration: 1.1,
-                    bounce: "lots",
-                    open: [0.25, 0.9, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 0,
                     windowGapsIn: 6,
@@ -165,11 +154,6 @@ Singleton {
                 thickSliders: false,
                 meter: "thin",
                 consoleInput: false,
-                motion: {
-                    duration: 0.7,
-                    bounce: "none",
-                    open: [0.25, 0.9, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 1,
                     windowGapsIn: 4,
@@ -208,11 +192,6 @@ Singleton {
                 thickSliders: false,
                 meter: "outlined",
                 consoleInput: false,
-                motion: {
-                    duration: 0.9,
-                    bounce: "none",
-                    open: [0.2, 0.9, 0.2, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 2,
                     windowGapsIn: 6,
@@ -251,11 +230,6 @@ Singleton {
                 thickSliders: false,
                 meter: "frosted",
                 consoleInput: false,
-                motion: {
-                    duration: 1.35,
-                    bounce: "none",
-                    open: [0.25, 0.8, 0.2, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 1,
                     windowGapsIn: 8,
@@ -294,11 +268,6 @@ Singleton {
                 thickSliders: false,
                 meter: "segments",
                 consoleInput: false,
-                motion: {
-                    duration: 0.7,
-                    bounce: "none",
-                    open: [0.25, 0.9, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 3,
                     windowGapsIn: 7,
@@ -337,11 +306,6 @@ Singleton {
                 thickSliders: false,
                 meter: "glow",
                 consoleInput: false,
-                motion: {
-                    duration: 0.95,
-                    bounce: "some",
-                    open: [0.16, 1, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 2,
                     windowGapsIn: 8,
@@ -380,11 +344,6 @@ Singleton {
                 thickSliders: false,
                 meter: "text",
                 consoleInput: true,
-                motion: {
-                    duration: 0.6,
-                    bounce: "none",
-                    open: [0.25, 0.9, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 1,
                     windowGapsIn: 3,
@@ -423,11 +382,6 @@ Singleton {
                 thickSliders: false,
                 meter: "gradient",
                 consoleInput: false,
-                motion: {
-                    duration: 1.15,
-                    bounce: "some",
-                    open: [0.16, 1, 0.3, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 3,
                     windowGapsIn: 8,
@@ -466,11 +420,6 @@ Singleton {
                 thickSliders: false,
                 meter: "sketch",
                 consoleInput: false,
-                motion: {
-                    duration: 0.9,
-                    bounce: "none",
-                    open: [0.2, 0.8, 0.2, 1, 1, 1]
-                },
                 windows: {
                     windowBorderSize: 0,
                     windowGapsIn: 10,
@@ -489,5 +438,23 @@ Singleton {
 
     function get(name) {
         return presets[name] ?? presets[fallback];
+    }
+
+    // How a style moves. Its curves come as Easing.BezierSpline takes them.
+    function motionOf(name) {
+        const styles = _motion.styles;
+        const motion = styles[name] ?? styles[fallback];
+        const curve = name => _motion.curves[name].concat([1, 1]);
+        return Object.assign({}, motion, {
+            panels: curve(motion.panels),
+            windows: curve(motion.windows)
+        });
+    }
+
+    readonly property var _motion: JSON.parse(_motionFile.text())
+
+    property FileView _motionFile: FileView {
+        path: Quickshell.shellDir + "/../templates/motion.json"
+        blockLoading: true
     }
 }

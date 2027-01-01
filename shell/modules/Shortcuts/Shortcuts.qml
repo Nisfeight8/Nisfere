@@ -2,31 +2,19 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import qs.core
 import qs.services
 
 // Every shortcut, as Hyprland has them (see Keybinds.qml). Changed keys
 // show in the accent color; Edit goes to Settings > Shortcuts.
-PanelWindow {
+OverlayWindow {
     id: win
 
+    opened: ShellState.shortcutsOpened
+    onClickedOutside: ShellState.closeShortcuts()
+
     screen: Quickshell.screens.find(s => s.name === ShellState.activeScreenName) ?? Quickshell.screens[0]
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-
-    readonly property real uiScale: Theme.scaleFor(screen)
     Component.onCompleted: Keybinds.refresh()
-
-    WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
 
     Shortcut {
         sequence: "Escape"
@@ -49,20 +37,6 @@ PanelWindow {
             heights[i] += group.rows.length + 2;
         }
         return cols;
-    }
-
-    TileBackground {
-        anchors.fill: parent
-        strength: 0.65
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.scrim
-            opacity: 0.4
-        }
-    }
-    MouseArea {
-        anchors.fill: parent
-        onClicked: ShellState.closeShortcuts()
     }
 
     Item {

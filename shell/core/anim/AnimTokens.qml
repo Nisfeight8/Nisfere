@@ -9,13 +9,13 @@ import qs.services
 QtObject {
     id: root
 
-    // Each style has its own pace and bounce (see Styles.qml), and the user
+    // Each style has its own pace and bounce (templates/motion.json), and the user
     // can speed everything up or turn it off. Read straight from the state:
     // StyleSettings animates itself with these.
-    readonly property var _motion: Styles.get(ThemeState.shell.style).motion
+    readonly property var _motion: Styles.motionOf(ThemeState.shell.style)
     readonly property string _bounce: _motion.bounce
     readonly property bool enabled: ThemeState.shared.animationsEnabled ?? true
-    readonly property real _factor: enabled ? _motion.duration / Math.max(0.1, ThemeState.shared.animationSpeed ?? 1) : 0
+    readonly property real _factor: enabled ? _motion.time / Math.max(0.1, ThemeState.shared.animationSpeed ?? 1) : 0
 
     function _ms(normal) {
         return Math.round(normal * _factor);
@@ -34,6 +34,11 @@ QtObject {
     // Closing a drawer/popup: shorter than opening and accelerating, so
     // it leaves right away instead of creeping through a long tail.
     readonly property int durationSpatialExit: _ms(250)
+
+    // Where what opens over the whole screen comes from: its scale there, and
+    // how far below its place, in heights of the screen.
+    readonly property real overlayScale: _motion.overlay.scale
+    readonly property real overlayRise: _motion.overlay.rise
 
     // Widgets/rows that resize to fit their content.
     readonly property int durationResize: _ms(250)
@@ -78,7 +83,9 @@ QtObject {
     readonly property var curveFastToggle: _bounce === "lots" ? [0.34, 1.4, 0.5, 1, 1, 1] : curveStandardDecel
     readonly property var curvePress: _bounce === "lots" ? [0.34, 1.8, 0.5, 1, 1, 1] : curveFastEffects
     // Opening a panel. Never past the target: it would come off its edge.
-    readonly property var curveOpen: _motion.open
+    readonly property var curveOpen: _motion.panels
+    // What opens over the whole screen: as the windows of the style do.
+    readonly property var curveOverlay: _motion.windows
     readonly property var curveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
 
     readonly property var curveFastEffects: [0.31, 0.94, 0.34, 1, 1, 1]

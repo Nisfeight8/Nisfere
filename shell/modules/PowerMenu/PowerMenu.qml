@@ -1,25 +1,20 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
 import qs.core
 import qs.services
 
-PanelWindow {
+OverlayWindow {
     id: powerMenu
 
-    visible: ShellState.powerMenuOpened
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-
-    readonly property real uiScale: Theme.scaleFor(screen)
+    opened: ShellState.powerMenuOpened
+    onClickedOutside: ShellState.powerMenuOpened = false
 
     // Which action is currently highlighted for keyboard navigation —
     // reset to 0 every time the menu opens, so it never remembers an
     // odd position from a previous session.
     property int currentIndex: 0
-    onVisibleChanged: {
-        if (visible)
+    onOpenedChanged: {
+        if (opened)
             currentIndex = 0;
     }
 
@@ -67,16 +62,6 @@ PanelWindow {
         item.action();
     }
 
-    WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
     Shortcut {
         sequence: "Escape"
         onActivated: ShellState.powerMenuOpened = false
@@ -105,21 +90,6 @@ PanelWindow {
         // grammar even though both keys conventionally "confirm".
         sequence: "Enter"
         onActivated: powerMenu._activateCurrent()
-    }
-
-    TileBackground {
-        anchors.fill: parent
-        strength: 0.65 // the desktop stays visible in every style
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.scrim
-            opacity: 0.4
-        }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: ShellState.powerMenuOpened = false
     }
 
     ColumnLayout {

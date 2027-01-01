@@ -8,6 +8,8 @@ import qs.services
 Item {
     id: root
     property var screen: null
+    // On its way in or out: 0 is in its place, 1 is gone.
+    property real offset: 0
     readonly property string screenName: screen?.name ?? ""
 
     anchors.fill: parent
@@ -162,6 +164,11 @@ Item {
         }
         implicitWidth: column.implicitWidth + 32
         implicitHeight: column.implicitHeight + 32
+        // As OverlayWindow moves what is in it.
+        scale: 1 - (1 - AnimTokens.overlayScale) * root.offset
+        transform: Translate {
+            y: root.height * AnimTokens.overlayRise * root.offset
+        }
 
         Surface {
             anchors.fill: parent

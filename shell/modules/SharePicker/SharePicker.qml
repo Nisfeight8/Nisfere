@@ -19,6 +19,8 @@ Scope {
     id: root
 
     property string _folder: ""
+    // Still there while it closes, for the pictures.
+    property string _pictures: ""
     property var choices: []
 
     // "Monitor: eDP-1 And its description", "Window: The title (its id)"
@@ -71,23 +73,23 @@ Scope {
             root.choices = choicesFile.text().split("\n").map(root._read).filter(c => c !== null);
             if (root.choices.length === 0)
                 return "nothing to share";
+            root._pictures = folder;
             root._folder = folder;
             _forget.restart();
             return "ok";
         }
     }
 
-    LazyLoader {
-        active: root._folder !== ""
+    OverlayLoader {
+        opened: root._folder !== ""
 
-        PanelWindow {
+        // Clicks outside don't cancel, as with the password.
+        OverlayWindow {
             id: win
 
-            screen: Quickshell.screens.find(s => s.name === ShellState.focusedScreenName) ?? Quickshell.screens[0]
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
+            opened: root._folder !== ""
 
-            readonly property real uiScale: Theme.scaleFor(screen)
+            screen: Quickshell.screens.find(s => s.name === ShellState.focusedScreenName) ?? Quickshell.screens[0]
             readonly property int columns: Math.max(1, Math.min(3, root.choices.length))
             readonly property real cardWidth: 230 * uiScale
             readonly property real cardHeight: 180 * uiScale
@@ -98,30 +100,6 @@ Scope {
                 current = GridNav.move(current, root.choices.length, columns, dx, dy);
                 const top = Math.floor(current / columns) * (cardHeight + gap);
                 view.contentY = Math.max(0, Math.min(Math.max(top + cardHeight - view.height, view.contentY), top));
-            }
-
-            WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
-            TileBackground {
-                anchors.fill: parent
-                strength: 0.65
-                Rectangle {
-                    anchors.fill: parent
-                    color: Theme.scrim
-                    opacity: 0.4
-                }
-            }
-            // Clicks outside don't cancel, as with the password.
-            MouseArea {
-                anchors.fill: parent
             }
 
             Item {
@@ -248,7 +226,7 @@ Scope {
                                         id: screenPicture
                                         anchors.fill: parent
                                         visible: card.isScreen
-                                        source: card.isScreen ? "file://" + root._folder + "/" + card.modelData.screen + ".png" : ""
+                                        source: card.isScreen ? "file://" + root._pictures + "/" + card.modelData.screen + ".png" : ""
                                         fillMode: Image.PreserveAspectFit
                                         asynchronous: true
                                         cache: false

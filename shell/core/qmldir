@@ -95,3 +95,5 @@ ChoiceButtons 1.0 ChoiceButtons.qml
 KeyedModel 1.0 KeyedModel.qml
 OnDemand 1.0 OnDemand.qml
 WindowPreview 1.0 WindowPreview.qml
+OverlayWindow 1.0 OverlayWindow.qml
+OverlayLoader 1.0 OverlayLoader.qml

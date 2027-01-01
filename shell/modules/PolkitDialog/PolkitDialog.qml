@@ -57,15 +57,15 @@ Scope {
     // The request being answered, while there is one.
     property var flow: agent?.isActive ? agent.flow : null
 
-    PanelWindow {
+    OverlayWindow {
         id: win
 
-        visible: root.flow !== null
+        opened: root.flow !== null
+        // The request is gone with the answer, and its words with it.
+        animateClose: false
+        // Clicks outside don't cancel: a missed click shouldn't throw away the
+        // request.
         screen: Quickshell.screens.find(s => s.name === ShellState.focusedScreenName) ?? Quickshell.screens[0]
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-
-        readonly property real uiScale: Theme.scaleFor(screen)
         readonly property var flow: root.flow
         readonly property var identities: flow?.identities ?? []
         // Wrong password: shown until something is typed again.
@@ -105,34 +105,9 @@ Scope {
             }
         }
 
-        WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-
         Shortcut {
             sequence: "Escape"
             onActivated: win.cancel()
-        }
-
-        TileBackground {
-            anchors.fill: parent
-            strength: 0.65
-            // Same dimming as the power menu, so the card stands out on any wallpaper.
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.scrim
-                opacity: 0.4
-            }
-        }
-        // Clicks outside don't cancel: a missed click shouldn't throw away the request.
-        MouseArea {
-            anchors.fill: parent
         }
 
         // A panel of its own, not a card: cards are see-through, meant to sit

@@ -1,0 +1,90 @@
+{
+    "about": [
+        "How each style moves: the one place for it. The shell reads it (Styles.qml), and the daemon gives it to the templates of Hyprland and nisfere-wm as `motion`.",
+        "curves: the two middle points of a Bezier curve. Above 1 it goes past its target and back.",
+        "time: how long everything takes, next to the normal.",
+        "bounce: how much the shell's small things overshoot: none, some or lots.",
+        "panels, windows, workspaces: the curve of each. Never one past its target for panels: they would come off their edge.",
+        "overlay: how what opens over the whole screen (the power menu, the overview) comes: from what scale, and from how far below, in heights of the screen. It fades too.",
+        "hyprland: its own names for how windows and workspaces come.",
+        "nisfere_wm: [motion] in its settings, as close to Hyprland's as it goes: windows come from `travel` (in widths of their own; 1 is the edge of the screen), from `scale` of their size, and see-through with `fade`. Where Hyprland fades a workspace, here it just changes."
+    ],
+    "curves": {
+        "glide": [0.25, 0.9, 0.3, 1.0],
+        "springy": [0.3, 1.15, 0.4, 1.0],
+        "bouncy": [0.34, 1.3, 0.4, 1.0],
+        "soft": [0.25, 0.8, 0.2, 1.0]
+    },
+    "styles": {
+        "glass": {
+            "time": 1, "bounce": "some",
+            "panels": "glide", "windows": "glide", "workspaces": "springy",
+            "overlay": { "scale": 1, "rise": 0.15 },
+            "hyprland": { "windows": "slide", "workspaces": "slide" },
+            "nisfere_wm": { "travel": 1, "scale": 1, "fade": true, "slide_workspaces": true }
+        },
+        "material": {
+            "time": 1, "bounce": "lots",
+            "panels": "glide", "windows": "bouncy", "workspaces": "springy",
+            "overlay": { "scale": 0.8, "rise": 0 },
+            "hyprland": { "windows": "popin 80%", "workspaces": "slide" },
+            "nisfere_wm": { "travel": 0, "scale": 0.8, "fade": true, "slide_workspaces": true }
+        },
+        "minimal": {
+            "time": 0.7, "bounce": "none",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 1, "rise": 0 },
+            "hyprland": { "windows": "popin 90%", "workspaces": "fade" },
+            "nisfere_wm": { "travel": 0, "scale": 0.9, "fade": true, "slide_workspaces": false }
+        },
+        "outline": {
+            "time": 0.9, "bounce": "none",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 1, "rise": 0.15 },
+            "hyprland": { "windows": "slide", "workspaces": "slide" },
+            "nisfere_wm": { "travel": 1, "scale": 1, "fade": true, "slide_workspaces": true }
+        },
+        "frosted": {
+            "time": 1.35, "bounce": "none",
+            "panels": "soft", "windows": "soft", "workspaces": "soft",
+            "overlay": { "scale": 1, "rise": 0.05 },
+            "hyprland": { "windows": "popin 90%", "workspaces": "slidefade 20%" },
+            "nisfere_wm": { "travel": 0, "scale": 0.9, "fade": true, "slide_workspaces": true }
+        },
+        "manga": {
+            "time": 0.7, "bounce": "none",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 0.92, "rise": 0 },
+            "hyprland": { "windows": "popin 92%", "workspaces": "slide" },
+            "nisfere_wm": { "travel": 0, "scale": 0.92, "fade": true, "slide_workspaces": true }
+        },
+        "neon": {
+            "time": 0.95, "bounce": "some",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 0.85, "rise": 0 },
+            "hyprland": { "windows": "popin 85%", "workspaces": "slide" },
+            "nisfere_wm": { "travel": 0, "scale": 0.85, "fade": true, "slide_workspaces": true }
+        },
+        "terminal": {
+            "time": 0.6, "bounce": "none",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 1, "rise": 0 },
+            "hyprland": { "windows": "popin 98%", "workspaces": "fade" },
+            "nisfere_wm": { "travel": 0, "scale": 0.98, "fade": true, "slide_workspaces": false }
+        },
+        "aurora": {
+            "time": 1.15, "bounce": "some",
+            "panels": "soft", "windows": "soft", "workspaces": "soft",
+            "overlay": { "scale": 1, "rise": 0.05 },
+            "hyprland": { "windows": "popin 88%", "workspaces": "slidefade 15%" },
+            "nisfere_wm": { "travel": 0, "scale": 0.88, "fade": true, "slide_workspaces": true }
+        },
+        "paper": {
+            "time": 0.9, "bounce": "none",
+            "panels": "glide", "windows": "glide", "workspaces": "glide",
+            "overlay": { "scale": 1, "rise": 0.05 },
+            "hyprland": { "windows": "popin 94%", "workspaces": "slidefade 10%" },
+            "nisfere_wm": { "travel": 0, "scale": 0.94, "fade": true, "slide_workspaces": true }
+        }
+    }
+}

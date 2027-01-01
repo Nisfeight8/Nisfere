@@ -29,15 +29,13 @@ ShellRoot {
     ScreenshotEditor {}
     ScreenBorder {}
 
-    LazyLoader {
-        id: powerMenuLoader
-
-        activeAsync: ShellState.powerMenuOpened
+    OverlayLoader {
+        opened: ShellState.powerMenuOpened
         PowerMenu {}
     }
 
-    LazyLoader {
-        activeAsync: ShellState.shortcutsOpened
+    OverlayLoader {
+        opened: ShellState.shortcutsOpened
         Shortcuts {}
     }
 

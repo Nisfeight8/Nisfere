@@ -66,6 +66,13 @@ hl.layer_rule({
     no_anim = true,
 })
 
+-- The shell moves what it shows by itself, the same on every window manager.
+hl.layer_rule({
+    name = "shell-motion",
+    match = { namespace = "^nisfere-shell$" },
+    no_anim = true,
+})
+
 -- Blur behind the shell, only while its panels are see-through. The shell
 -- is one layer as big as the screen: ignore_alpha leaves out the parts
 -- where it draws nothing.

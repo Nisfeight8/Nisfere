@@ -17,11 +17,10 @@ FocusScope {
 
     visible: root.offset < 1.0
     opacity: 1.0 - root.offset
-    scale: 0.95 + (0.05 * (1.0 - root.offset))
-    transformOrigin: Item.Center
 
     OpenCloseOffset {
         id: motion
+        animType: Anim.Overlay
         // Waits for the content, so it doesn't pop in mid-animation.
         opened: root.shouldBeActive && contentLoader.item !== null
     }

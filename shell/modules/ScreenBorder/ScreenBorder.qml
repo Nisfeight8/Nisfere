@@ -128,7 +128,7 @@ Variants {
             }
 
             WlrLayershell.keyboardFocus: needsExclusiveFocus ? WlrKeyboardFocus.Exclusive : (needsOnDemandFocus ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
-            WlrLayershell.namespace: "nisfere-shell" // for the blur rule in decoration.lua
+            WlrLayershell.namespace: "nisfere-shell" // for the rules in decoration.lua
             WlrLayershell.layer: (isAnyUIOpen || osd.shown || notificationPopup.shown) ? WlrLayer.Overlay : WlrLayer.Top
 
             anchors {
@@ -170,6 +170,7 @@ Variants {
                 sourceComponent: Component {
                     WorkspaceOverview {
                         screen: visualWindow.screen
+                        offset: overviewLoader.offset
                     }
                 }
             }

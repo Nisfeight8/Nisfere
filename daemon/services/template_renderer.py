@@ -172,6 +172,14 @@ class TemplateRenderer:
             if not target.exists()
         ]
 
+    def _motion(self, style: str) -> dict:
+        """How the windows of a style move, from motion.json, with its curves
+        in place of their names."""
+        known = json.loads((self.templates_dir / "motion.json").read_text())
+        motion = known["styles"].get(style) or known["styles"]["glass"]
+        curves = {k: known["curves"][motion[k]] for k in ("windows", "workspaces")}
+        return {**motion, **curves}
+
     def render_all(self, style: dict) -> None:
         """
         style: {"shared": {...}, "shell": {...}, "hyprland": {...}}
@@ -183,6 +191,7 @@ class TemplateRenderer:
         """
         shared = style.get("shared", {})
         failed: list[str] = []
+        motion = self._motion(style.get("hyprland", {}).get("windowMotion", "glass"))
 
         for template_name, entry in self.template_map.items():
             src = self.templates_dir / template_name
@@ -192,6 +201,7 @@ class TemplateRenderer:
                 continue
 
             template_vars = {**shared, **style.get(entry["scope"], {})}
+            template_vars["motion"] = motion
 
             try:
                 template = self.env.from_string(src.read_text())

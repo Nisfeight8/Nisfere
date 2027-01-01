@@ -36,6 +36,8 @@ NumberAnimation {
         Resize,
         // Panels sliding in. See AnimTokens.curveOpen.
         Open,
+        // What opens over the whole screen. See AnimTokens.curveOverlay.
+        Overlay,
         // Buttons that change size when pressed or hovered.
         Press
     }
@@ -77,6 +79,7 @@ NumberAnimation {
         case Anim.Resize:
             return AnimTokens.durationResize;
         case Anim.Open:
+        case Anim.Overlay:
             return AnimTokens.durationDefaultSpatial;
         case Anim.Press:
             return AnimTokens.durationPress;
@@ -106,6 +109,8 @@ NumberAnimation {
             return AnimTokens.curveFastToggle;
         case Anim.Open:
             return AnimTokens.curveOpen;
+        case Anim.Overlay:
+            return AnimTokens.curveOverlay;
         case Anim.Press:
             return AnimTokens.curvePress;
         case Anim.SpatialExit:

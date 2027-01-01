@@ -43,7 +43,14 @@ return {
     ------------------
     animationsEnabled     = true,
     animationSpeed        = 1.0,
-    windowMotion          = "glass",
+    -- From templates/motion.json.
+    motion = {
+        time = 1,
+        windows = "slide",
+        windows_curve = { 0.25, 0.9, 0.3, 1.0 },
+        workspaces = "slide",
+        workspaces_curve = { 0.3, 1.15, 0.4, 1.0 },
+    },
     ------------------
     ---- SHADOW ------
     ------------------
