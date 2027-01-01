@@ -109,6 +109,8 @@ _DEFAULT_SETTINGS: dict = {
         "windowBorderGradient": False,
         "cursorTheme": "Bibata-Modern-Ice",
         "cursorSize": 24,
+        # Fullscreen games show their frames at once.
+        "gameTearing": False,
     },
 }
 
@@ -160,7 +162,7 @@ _POSITION = re.compile(r"-?\d{1,6}x-?\d{1,6}")
 
 def _validate_monitors(value) -> None:
     """The screens set in Settings > Displays: {name or description: {output,
-    mode, position, scale, transform, disabled, mirror}}. They end up as Lua
+    mode, position, scale, transform, disabled, mirror, vrr}}. They end up as Lua
     values in variables.lua, read by monitors.lua."""
     if not isinstance(value, dict) or len(value) > 32:
         raise ValueError("'monitors' must be a table of at most 32 screens")
@@ -186,6 +188,9 @@ def _validate_monitors(value) -> None:
         mirror = m.get("mirror")
         if mirror != "" and not _lua_safe(mirror):
             raise ValueError(f"'monitors': bad mirror for {key!r}: {mirror!r}")
+        # Adaptive sync. Only there once it was used.
+        if not isinstance(m.get("vrr", False), bool):
+            raise ValueError(f"'monitors': {key!r} needs vrr, true or false")
 
 
 # The terminal picked in Settings > Default Apps: the program to run, as

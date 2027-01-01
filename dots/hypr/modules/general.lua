@@ -24,7 +24,9 @@ hl.config({
 
         resize_on_border = true,
         hover_icon_on_border = true,
-        allow_tearing = false,
+        -- Settings > Hyprland. Only for fullscreen games that ask for it, and
+        -- those of windowrules.lua.
+        allow_tearing = vars.gameTearing or false,
     },
 
     dwindle = {

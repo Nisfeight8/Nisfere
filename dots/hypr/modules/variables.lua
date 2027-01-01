@@ -64,6 +64,7 @@ return {
     ------------------
     cursorTheme           = "Bibata-Modern-Classic",
     cursorSize            = 24,
+    gameTearing           = false,
     ------------------
     ---- FONT --------
     ------------------

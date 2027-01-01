@@ -25,6 +25,11 @@ for _, m in pairs(vars.monitors or {}) do
             disabled = false,
             mirror = m.mirror,
         }
+        -- Adaptive sync. Only when it was ever set in there: misc.vrr decides
+        -- for the others.
+        if m.vrr ~= nil then
+            rule.vrr = m.vrr and 1 or 0
+        end
         hl.monitor(rule)
     end
 end

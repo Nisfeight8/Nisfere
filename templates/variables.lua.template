@@ -71,6 +71,7 @@ return {
     ------------------
     cursorTheme           = "{{ cursorTheme }}",
     cursorSize            = {{ cursorSize }},
+    gameTearing           = {{ gameTearing | default(false) | lua_bool }},
     ------------------
     ---- FONT --------
     ------------------
@@ -108,7 +109,7 @@ return {
     -- the ones without one). The others get monitors.lua's default.
     monitors = {
 {%- for key, m in (monitors | default({})).items() %}
-        ["{{ key }}"] = { output = "{{ m.output }}", mode = "{{ m.mode }}", position = "{{ m.position }}", scale = {{ m.scale }}, transform = {{ m.transform }}, disabled = {{ m.disabled | lua_bool }}, mirror = "{{ m.mirror }}" },
+        ["{{ key }}"] = { output = "{{ m.output }}", mode = "{{ m.mode }}", position = "{{ m.position }}", scale = {{ m.scale }}, transform = {{ m.transform }}, disabled = {{ m.disabled | lua_bool }}, mirror = "{{ m.mirror }}"{% if m.vrr is defined %}, vrr = {{ m.vrr | lua_bool }}{% endif %} },
 {%- endfor %}
     },
 }

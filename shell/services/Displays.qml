@@ -19,7 +19,7 @@ Singleton {
     property var draft: []
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(monitors.map(m => _configOf(m)))
 
-    // Saved ones: { key: { output, mode, position, scale, transform, disabled, mirror } }
+    // Saved ones: { key: { output, mode, position, scale, transform, disabled, mirror, vrr } }
     readonly property var saved: ThemeState.hyprland.monitors ?? ({})
 
     // Waiting for Keep, with the configs to go back to.
@@ -104,7 +104,10 @@ Singleton {
                 scale: m.scale,
                 transform: m.transform,
                 disabled: m.disabled,
-                mirror: m.mirrorOf !== undefined && m.mirrorOf !== "none" && byId[m.mirrorOf] ? byId[m.mirrorOf] : ""
+                mirror: m.mirrorOf !== undefined && m.mirrorOf !== "none" && byId[m.mirrorOf] ? byId[m.mirrorOf] : "",
+                // Adaptive sync, on or off now; undefined when the compositor
+                // doesn't do it.
+                vrr: m.vrr
             };
         });
         monitors.sort((a, b) => a.x - b.x || a.y - b.y || a.name.localeCompare(b.name));
@@ -125,7 +128,8 @@ Singleton {
             y: m.y,
             scale: Math.round(m.scale * 1e6) / 1e6,
             transform: m.transform,
-            mirror: m.mirror
+            mirror: m.mirror,
+            vrr: m.vrr
         };
     }
     function monitorOf(name) {
@@ -309,8 +313,15 @@ Singleton {
             return;
         _tick.stop();
         _before = null;
+        // Nothing says beforehand whether a screen has adaptive sync: it was
+        // tried, and is still off.
+        const without = draft.filter(c => c.vrr && monitorOf(c.name)?.vrr === false).map(c => c.name);
+        if (without.length > 0)
+            draft = draft.map(c => without.includes(c.name) ? Object.assign({}, c, {
+                    vrr: false
+                }) : c);
         _save(draft);
-        say("Kept and remembered", false);
+        say(without.length > 0 ? "Kept, but without adaptive sync: " + without.join(", ") + " can't do it" : "Kept and remembered", false);
     }
     function revert() {
         if (!confirming)
@@ -348,6 +359,9 @@ Singleton {
                 disabled: !c.enabled,
                 mirror: c.mirror
             };
+            // Only once it was used.
+            if (c.vrr || c.vrr === false && saved[m.key]?.vrr !== undefined)
+                next[m.key].vrr = c.vrr;
         }
         ThemeActions.setSetting("monitors", next, "hyprland");
     }

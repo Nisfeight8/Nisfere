@@ -103,9 +103,26 @@ autostart = [
 "{{ key }}" = { on = false }
 {%- else %}
 {%- set place = m.position.split("x") %}
-"{{ key }}" = { {% if m.mode != "preferred" %}mode = "{{ m.mode }}", {% endif %}{% if place | length == 2 %}position = [{{ place[0] }}, {{ place[1] }}], {% endif %}scale = {{ m.scale }}, rotation = {{ m.transform % 4 * 90 }}, flipped = {{ "true" if m.transform >= 4 else "false" }} }
+"{{ key }}" = { {% if m.mode != "preferred" %}mode = "{{ m.mode }}", {% endif %}{% if place | length == 2 %}position = [{{ place[0] }}, {{ place[1] }}], {% endif %}scale = {{ m.scale }}, rotation = {{ m.transform % 4 * 90 }}, flipped = {{ "true" if m.transform >= 4 else "false" }}{% if m.vrr is defined %}, adaptive_sync = {{ m.vrr | lua_bool }}{% endif %} }
 {%- endif %}
 {%- endfor %}
+{#- Only when it is on, as adaptive_sync above is only there once it was used: a
+    nisfere-wm before 0.5.0 knows neither, and would refuse the whole file. #}
+{%- if gameTearing | default(false) %}
+
+# Settings > Windows > Games.
+[games]
+tearing = true
+
+# Few of them ask for it: the same rule as in Hyprland's windowrules.lua.
+[[rules]]
+app = "steam_app_*"
+tearing = true
+
+[[rules]]
+app = "gamescope"
+tearing = true
+{%- endif %}
 
 [keys]
 

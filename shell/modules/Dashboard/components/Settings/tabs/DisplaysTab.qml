@@ -328,6 +328,21 @@ Item {
                                 })
                         })))
             }
+            SettingRow {
+                visible: (root._config?.enabled ?? false) && root._config.vrr !== undefined
+                uiScale: root.uiScale
+                title: "Adaptive sync"
+                description: "FreeSync, G-Sync: the screen waits for each frame of a game. Not every screen can, and some flicker"
+                ToggleSwitch {
+                    checked: root._config?.vrr ?? false
+                    uiScale: root.uiScale
+                    enabled: !root._locked
+                    opacity: enabled ? 1 : 0.4
+                    onToggled: Displays.change(root.selected, {
+                        vrr: !checked
+                    })
+                }
+            }
             // Kept settings for this screen, with the way back to automatic.
             SettingRow {
                 visible: root._monitor !== null && (root._monitor.key in Displays.saved)

@@ -289,6 +289,24 @@ Item {
             }
         }
 
+        // ── Games ────────────────────────────────────────────
+        SettingsSection {
+            visible: Compositor.canTear
+            uiScale: root.uiScale
+            title: "Games"
+
+            SettingRow {
+                uiScale: root.uiScale
+                title: "Tearing"
+                description: "Fullscreen games answer sooner, but the picture can look torn. Turn off VSync in the game too"
+                ToggleSwitch {
+                    checked: root.hypr.gameTearing ?? false
+                    uiScale: root.uiScale
+                    onToggled: ThemeActions.setSetting("gameTearing", !checked, "hyprland")
+                }
+            }
+        }
+
         // ── Cursor ───────────────────────────────────────────
         SettingsSection {
             uiScale: root.uiScale

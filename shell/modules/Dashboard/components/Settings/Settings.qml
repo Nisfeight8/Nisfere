@@ -128,7 +128,7 @@ Item {
             title: "Displays",
             key: "displays",
             file: "DisplaysTab.qml",
-            keywords: "monitor screen resolution refresh rate scale rotation mirror arrangement"
+            keywords: "monitor screen resolution refresh rate scale rotation mirror arrangement adaptive sync vrr freesync gsync"
         },
         {
             group: "System",
@@ -136,7 +136,7 @@ Item {
             title: Compositor.onHyprland ? "Hyprland" : "Windows",
             key: "hyprland",
             file: "HyprlandTab.qml",
-            keywords: Compositor.onHyprland ? "windows gaps borders blur shadow opacity cursor layout" : "gaps borders shadow glow cursor layout anchor"
+            keywords: Compositor.onHyprland ? "windows gaps borders blur shadow opacity cursor layout games tearing vsync" : "gaps borders shadow glow cursor layout anchor games tearing vsync"
         },
         {
             group: "System",

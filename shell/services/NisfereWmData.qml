@@ -79,6 +79,7 @@ Singleton {
     }
     // The scratchpad is workspace 0 there, and here what Hyprland calls it.
     readonly property string _scratchpad: "special:magic"
+    readonly property bool canTear: _state.screens.some(s => s.tearing !== undefined)
     readonly property int focusedWorkspaceId: _state.screens.find(s => s.name === _state.focused_screen)?.workspace ?? -1
     property var _workspaceObjects: ({}) // number → the object in workspaces
     property var _windowObjects: ({}) // id → the object in a workspace's toplevels
@@ -278,6 +279,7 @@ Singleton {
                     transform: s.transform,
                     disabled: !s.on,
                     mirrorOf: "none",
+                    vrr: s.adaptive_sync,
                     availableModes: s.modes.map(m => `${m[0]}x${m[1]}@${(m[2] / 1000).toFixed(2)}Hz`)
                 }));
         const waiting = _forMonitors;
@@ -443,7 +445,9 @@ Singleton {
                 position: [c.x, c.y],
                 scale: c.scale,
                 rotation: c.transform % 4 * 90,
-                flipped: c.transform >= 4
+                flipped: c.transform >= 4,
+                // Left out when undefined, for one that doesn't know it.
+                adaptive_sync: c.vrr
             } : {
                 on: false
             };

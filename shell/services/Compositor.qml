@@ -19,6 +19,10 @@ Singleton {
     // Only the one in use is ever loaded.
     readonly property var _backend: onHyprland ? HyprlandData : NisfereWmData
 
+    // Whether it can show a game's frames at once: a nisfere-wm before 0.5.0
+    // doesn't know of that.
+    readonly property bool canTear: _backend.canTear
+
     // A shell being tried next to the real desktop (try-wm.sh).
     // It leaves alone what belongs to the whole computer, which the real
     // one takes care of: sleep, the night light, the battery's warnings.

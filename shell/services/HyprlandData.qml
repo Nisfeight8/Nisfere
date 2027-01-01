@@ -27,6 +27,8 @@ Singleton {
     readonly property var focusedMonitor: Hyprland.focusedMonitor
     readonly property int focusedWorkspaceId: Hyprland.focusedWorkspace?.id ?? -1
 
+    readonly property bool canTear: true
+
     // Build workspaceIds directly from the native API (no Process needed!)
     readonly property var workspaceIds: {
         let ids = [];
@@ -290,6 +292,8 @@ Singleton {
             if (!c.enabled)
                 return "hl.monitor({ output = '" + c.name + "', disabled = true })";
             const fields = ["output = '" + c.name + "'", "mode = '" + c.width + "x" + c.height + "@" + c.refresh + "'", "position = '" + c.x + "x" + c.y + "'", "scale = " + c.scale, "transform = " + c.transform, "disabled = false", "mirror = '" + c.mirror + "'"];
+            if (c.vrr !== undefined)
+                fields.push("vrr = " + (c.vrr ? 1 : 0));
             return "hl.monitor({ " + fields.join(", ") + " })";
         }).join("\n");
         Quickshell.execDetached(["hyprctl", "eval", lua]);
