@@ -69,8 +69,14 @@ class DevShellSocket:
 
         systemd_sock = self._get_systemd_socket()
         if systemd_sock is not None:
+            # The file is systemd's, which goes on listening on it when we
+            # stop. Python would delete it, and after a logout and a login
+            # the shell would find nothing to connect to.
             server = await asyncio.start_unix_server(
-                self._handle_client, sock=systemd_sock, limit=_MAX_COMMAND_BYTES
+                self._handle_client,
+                sock=systemd_sock,
+                limit=_MAX_COMMAND_BYTES,
+                cleanup_socket=False,
             )
             logger.info("Socket listening via systemd activation on %s", self.path)
         else:
