@@ -305,8 +305,7 @@ class ThemeManager:
         self._background_jobs: dict[str, _LatestOnly] = {
             name: _LatestOnly() for name in ("papirus", "desktop", "live")
         }
-        # A video wallpaper plays again after a restart or a new login.
-        self._sync_live_later()
+        self._background_jobs["live"].start(self._restore_wallpaper)
 
     def _ensure_dirs(self) -> None:
         for d in (
@@ -737,6 +736,15 @@ class ThemeManager:
         """Makes mpvpaper match the state, in the background: making a
         video fit the screen can take a while."""
         self._background_jobs["live"].start(self._sync_live)
+
+    def _restore_wallpaper(self) -> None:
+        """After a restart or a new login: the picture where there is none,
+        and a video plays again."""
+        state = self.state.load()
+        if state and state.wallpaper and Path(state.wallpaper).is_file():
+            if seconds := self.desktop.restore_wallpaper(state.wallpaper):
+                self._transition_end = time.monotonic() + seconds
+        self._sync_live()
 
     def _sync_live(self) -> None:
         state = self.state.load()

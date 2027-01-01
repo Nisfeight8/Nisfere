@@ -36,7 +36,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("trash-empty 30")
 
     -- ── Daemon + shell ──────────────────────────────────────────
-    hl.exec_cmd("systemctl --user start nisfere-daemon")
+    -- Again, if it runs: it is to know this session, and the commands here
+    -- don't wait for each other.
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; systemctl --user restart nisfere-daemon")
     -- MALLOC_CONF: quickshell uses jemalloc, whose defaults keep a lot of
     -- freed memory around (one set of arenas per CPU core). Fewer arenas
     -- and a faster purge return it to the system.

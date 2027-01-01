@@ -6,9 +6,11 @@ just OS-facing side effects. Threading policy for these lives with the
 caller (ThemeManager), not here, so it stays in one place.
 """
 
+import json
 import logging
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from . import compositor
@@ -21,6 +23,10 @@ logger = logging.getLogger(__name__)
 WALLPAPER_SECONDS = 1.5
 PREVIEW_SECONDS = 0.3
 _TRANSITION_FPS = "60"
+# How long awww may take to start with the session, and then to bring back
+# the picture it had itself.
+_AWWW_START_SECONDS = 15
+_AWWW_RESTORE_SECONDS = 1.5
 
 # Same UI font as qtengine's config.json, so GTK and Qt apps match.
 GTK_FONT = "Noto Sans 11"
@@ -53,9 +59,52 @@ class DesktopIntegration:
         )
         if meanwhile:
             meanwhile()
-        awww.wait()
-        self._shown = path
+        if awww.wait() == 0:
+            self._shown = path
         return seconds
+
+    def restore_wallpaper(self, path: str) -> float:
+        """
+        awww brings back the last picture of each screen by itself, but it
+        has none for a screen it hasn't seen: after an install, where the
+        theme was set with no desktop running, and with a new monitor. Puts
+        `path` on those, and returns as apply_wallpaper does. Waits for awww.
+        """
+        end = time.monotonic() + _AWWW_START_SECONDS
+        while (empty := self._empty_screens()) is None:
+            if time.monotonic() > end:
+                return 0
+            time.sleep(0.5)
+        if not empty:
+            return 0
+        time.sleep(_AWWW_RESTORE_SECONDS)
+        empty = self._empty_screens()
+        if not empty:
+            return 0
+        subprocess.run(
+            [
+                "awww", "img", path,
+                "--outputs", ",".join(empty),
+                "--transition-type", "fade",
+                "--transition-duration", str(PREVIEW_SECONDS),
+            ],
+            check=False,
+        )
+        return PREVIEW_SECONDS
+
+    @staticmethod
+    def _empty_screens() -> list[str] | None:
+        """The screens awww shows no picture on, or None while it can't
+        say: it isn't running, or has no screen yet."""
+        try:
+            result = subprocess.run(
+                ["awww", "query", "--json"],
+                capture_output=True, timeout=5, check=True,
+            )
+            screens = [s for group in json.loads(result.stdout).values() for s in group]
+            return [s["name"] for s in screens if "image" not in s["displaying"]] if screens else None
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
+            return None
 
     def has_font(self, family: str) -> bool:
         try:
